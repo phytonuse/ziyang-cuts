@@ -56,6 +56,21 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .intake-status { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
 .intake-status.err { color: #f87171; }
 .hp-wrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
+.price-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+.price-card.featured { border-color: rgba(232,202,130,0.65); background: rgba(232,202,130,0.05); }
+.price-name { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+.price-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+.price-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.price-note { font-size: 13px; color: #d8dee9; margin: 0; }
+.offer-box { margin-top: 16px; text-align: left; border: 1px solid rgba(232,202,130,0.55); background: var(--card); border-radius: 14px; padding: 16px; }
+.offer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.offer-title { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+.offer-close { background: transparent; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.offer-tiers { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #e2e8f0; }
+.offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+.offer-tier strong { color: var(--gold); white-space: nowrap; }
+.mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -70,8 +85,28 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       <span class="badge">2 opening hook options on request</span>
     </div>
     <section class="grid">
-      <article class="card"><h2>Before / After · Executive Talking-Head</h2><p class="meta">Restrained B2B pacing, leveled audio, sharp captions. Source footage: World Economic Forum (CC BY 3.0).</p><video src="assets/sample_b2b_before_after.mp4" controls playsinline preload="metadata"></video></article>
-<article class="card"><h2>Short-Form Pacing · Dynamic Captions</h2><p class="meta">Tight cut rhythm and high-legibility mobile subtitles for Reels / Shorts / TikTok.</p><video src="assets/sample_shortform_pacing.mp4" controls playsinline preload="metadata"></video></article>
+      <article class="card"><h2>Before / After · Executive Talking-Head</h2><p class="meta">Restrained B2B pacing, leveled audio, sharp captions. Source footage: World Economic Forum (CC BY 3.0).</p><video src="assets/sample_b2b_before_after.mp4" poster="assets/sample_b2b_before_after_poster.jpg" controls playsinline preload="metadata"></video></article>
+<article class="card"><h2>Short-Form Pacing · Dynamic Captions</h2><p class="meta">Tight cut rhythm and high-legibility mobile subtitles for Reels / Shorts / TikTok.</p><video src="assets/sample_shortform_pacing.mp4" poster="assets/sample_shortform_pacing_poster.jpg" controls playsinline preload="metadata"></video></article>
+    </section>
+    <section class="pricing-grid" aria-label="Transparent rates">
+      <div class="price-card featured">
+        <div class="price-name">3-Clip Starter Pack</div>
+        <div class="price-val">$49</div>
+        <p class="price-sub">CN ¥99 · TW NT$690 · HK HK$290</p>
+        <p class="price-note">3 edited vertical clips, 48h delivery, Brand Kit locked.</p>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Monthly Partner (12 Clips)</div>
+        <div class="price-val">$561<span style="font-size:14px;color:var(--muted);font-weight:500;">/mo</span></div>
+        <p class="price-sub">CN ¥4,069/mo · Zero watermarks</p>
+        <p class="price-note">2 opening hook options on request, editable XML + clean SRT.</p>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Dedicated Async (30 Clips)</div>
+        <div class="price-val">$1,200–$2,500<span style="font-size:14px;color:var(--muted);font-weight:500;">/mo</span></div>
+        <p class="price-sub">CN ¥3,980–¥6,800/mo · Non-exclusive</p>
+        <p class="price-note">Solo under NDA, 2 rounds of timestamped revisions (Brand Kit locked).</p>
+      </div>
     </section>
     <section class="cta">
       <h2>Want to see how a cut looks on your own voice?</h2>

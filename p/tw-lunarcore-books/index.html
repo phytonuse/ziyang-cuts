@@ -58,6 +58,21 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .intake-status { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
 .intake-status.err { color: #f87171; }
 .hp-wrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
+.price-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+.price-card.featured { border-color: rgba(232,202,130,0.65); background: rgba(232,202,130,0.05); }
+.price-name { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+.price-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+.price-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.price-note { font-size: 13px; color: #d8dee9; margin: 0; }
+.offer-box { margin-top: 16px; text-align: left; border: 1px solid rgba(232,202,130,0.55); background: var(--card); border-radius: 14px; padding: 16px; }
+.offer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.offer-title { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+.offer-close { background: transparent; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.offer-tiers { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #e2e8f0; }
+.offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+.offer-tier strong { color: var(--gold); white-space: nowrap; }
+.mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -80,19 +95,38 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       </div>
       <div id="fb-thanks" class="fb-thanks" hidden>收到，謝謝！我馬上回覆你。</div>
     </section>
+    <section id="quick-offer" class="offer-box" hidden>
+      <div class="offer-head"><span class="offer-title">透明報價 · 15 秒鎖定檔期</span><button id="offer-close" type="button" class="offer-close" aria-label="Close">&times;</button></div>
+      <div class="offer-tiers"><div class="offer-tier"><span>首單體驗包（3 支）</span><strong class="js-trial-price">NT$690</strong></div><div class="offer-tier"><span>月度合作（12 支 / 月）</span><strong>HK$8,976</strong></div><div class="offer-tier"><span>專屬異步剪輯（30 支 / 月）</span><strong>2 輪時間碼修改</strong></div></div>
+      <form id="spec-intake-form" class="intake-form" novalidate>
+        <input id="spec-email" class="intake-input" type="email" name="email" maxlength="160" required placeholder="你的聯繫信箱（必填）">
+        <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// 節目或原片連結（選填）">
+        <input class="intake-input" type="text" name="note" maxlength="600" placeholder="想換開場鉤子 / 預計月產量（選填）">
+        <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
+        <button id="spec-intake-submit" class="btn" type="submit" style="margin-top:2px;">一鍵鎖定報價 / 試剪</button>
+        <div id="spec-intake-status" class="intake-status" hidden></div>
+      </form>
+      <a class="mail-fallback" href="mailto:ziyangli283@gmail.com?subject=%E9%97%9C%E6%96%BC%E3%80%8A%E6%9C%88%E6%A0%B8%E4%B8%AD%EF%BC%8C%E8%AB%8B%E5%8B%BF%E6%89%93%E6%93%BE%E3%80%8B%E7%9B%B4%E5%BC%8F%E7%9F%AD%E5%BD%B1%E9%9F%B3%E5%90%88%E4%BD%9C&amp;body=%E6%9D%8E%E6%A2%93%E6%8F%9A%E4%BD%A0%E5%A5%BD%EF%BC%8C%E7%9C%8B%E4%BA%86%E3%80%8A%E6%9C%88%E6%A0%B8%E4%B8%AD%EF%BC%8C%E8%AB%8B%E5%8B%BF%E6%89%93%E6%93%BE%E3%80%8B%E7%9A%84%2030%20%E7%A7%92%E5%88%87%E7%89%87%E6%A8%A3%E7%89%87%EF%BC%8C%E6%83%B3%E8%81%8A%E8%81%8A%E5%BE%8C%E7%BA%8C%E5%88%87%E7%89%87%20%2F%20%E9%A6%96%E5%96%AE%E9%AB%94%E9%A9%97%E5%8C%85%20NT%24690%EF%BC%883%20%E6%94%AF%EF%BC%89%E3%80%82">或直接寫信至 ziyangli283@gmail.com</a>
+    </section>
     <p class="spec-note">李梓揚 · 獨立短影音剪輯師。<br>本支無浮水印可直接下載發布。如果想把每期長節目穩定切成直式短影音，首單體驗包 <span class="js-trial-price">NT$690</span>（3 支），滿意再聊包月；老客戶轉介紹新創作者成交，雙方各贈 2 支精剪。</p>
     <footer><a href="../../" style="color:#e8ca82;text-decoration:none;">查看更多剪輯樣片 &rarr;</a></footer>
   </main>
   <script>
   (function(){
     var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
+    var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
     var slug = "tw-lunarcore-books";
     var locale = "zh-TW";
     var geoMode = "hant";
     var showName = "\u6708\u6838\u4e2d\uff0c\u8acb\u52ff\u6253\u64fe";
+    var offerZone = "tw_hk";
+    var offerOkMsg = "\u5df2\u6536\u5230\uff01\u6211\u6703\u5728 24 \u5c0f\u6642\u5167\u56de\u8986\u4f60\u7684\u4fe1\u7bb1\u4e26\u9644\u4e0a\u5b8c\u6574\u5831\u50f9\u8207\u6392\u671f\u3002";
+    var offerErrMsg = "\u9001\u51fa\u5931\u6557\uff0c\u8acb\u6aa2\u67e5\u4fe1\u7bb1\u683c\u5f0f\u6216 https:// \u9023\u7d50\uff0c\u4e5f\u53ef\u76f4\u63a5\u5beb\u4fe1\u7d66\u6211\u3002";
+    var offerBtnLabel = "\u4e00\u9375\u9396\u5b9a\u5831\u50f9 / \u8a66\u526a";
     var leadLabel = "Sandra \u00b7 \u6708\u6838\u4e2d\uff0c\u8acb\u52ff\u6253\u64fe";
     var contactEmail = "ziyangli283@gmail.com";
     var activeGeo = "";
+    var selectedPlan = "starter_3";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
     var vid = "";
@@ -111,7 +145,7 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       return activeGeo ? (locale + "|" + activeGeo) : locale;
     }
     function emit(evt, meta) {
-      if (qaMuted || sent[evt]) return;
+      if (!endpoint || qaMuted || sent[evt]) return;
       sent[evt] = true;
       var payload = { s: slug, e: evt, v: vid };
       if (leadLabel) payload.l = leadLabel;
@@ -126,7 +160,20 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
         fetch(endpoint, { method: "POST", mode: "cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: body }).catch(function(){});
       } catch (_err) {}
     }
-    if (geoMode !== "none") {
+    var offerBox = document.getElementById("quick-offer");
+    var offerClose = document.getElementById("offer-close");
+    var specEmail = document.getElementById("spec-email");
+    function openQuickOffer(planCode) {
+      selectedPlan = planCode || "starter_3";
+      if (!offerBox) return;
+      offerBox.hidden = false;
+      try { offerBox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_s) {}
+      if (specEmail) setTimeout(function(){ try { specEmail.focus(); } catch (_f) {} }, 180);
+    }
+    if (offerClose && offerBox) {
+      offerClose.addEventListener("click", function(){ offerBox.hidden = true; });
+    }
+    if (geoMode !== "none" && endpoint) {
       try {
         var geoUrl = new URL("/v/geo", endpoint).toString();
         var ac = typeof AbortController === "function" ? new AbortController() : null;
@@ -183,7 +230,13 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     var dl = document.getElementById("btn-dl");
     if (dl) dl.addEventListener("click", function(){ emit("download"); });
     var rp = document.getElementById("btn-reply");
-    if (rp) rp.addEventListener("click", function(){ emit("reply_click", metaTag()); });
+    if (rp) rp.addEventListener("click", function(ev){
+      emit("reply_click", metaTag());
+      if (intakeEndpoint && offerBox) {
+        ev.preventDefault();
+        openQuickOffer("reply_cta");
+      }
+    });
     var cp = document.getElementById("btn-copy");
     if (cp) cp.addEventListener("click", function(){ emit("copy_click"); });
     var fbLocked = false;
@@ -192,14 +245,74 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     for (var i = 0; i < fbBtns.length; i++) {
       (function(b){
         b.addEventListener("click", function(){
-          if (fbLocked) return;
-          fbLocked = true;
-          b.classList.add("picked");
-          for (var j = 0; j < fbBtns.length; j++) fbBtns[j].disabled = true;
-          if (fbThanks) fbThanks.hidden = false;
-          emit(b.getAttribute("data-fb"), metaTag());
+          var fbCode = b.getAttribute("data-fb") || "";
+          if (!fbLocked) {
+            fbLocked = true;
+            b.classList.add("picked");
+            for (var j = 0; j < fbBtns.length; j++) fbBtns[j].disabled = true;
+            if (fbThanks) fbThanks.hidden = false;
+            emit(fbCode, metaTag());
+          }
+          if (intakeEndpoint && (fbCode === "fb_pricing" || fbCode === "fb_hook")) {
+            openQuickOffer(fbCode);
+          }
         });
       })(fbBtns[i]);
+    }
+    var sForm = document.getElementById("spec-intake-form");
+    var sStatus = document.getElementById("spec-intake-status");
+    var sBtn = document.getElementById("spec-intake-submit");
+    if (sForm && sStatus && sBtn && intakeEndpoint) {
+      function showSpecMsg(msg, isErr) {
+        sStatus.textContent = msg;
+        sStatus.className = isErr ? "intake-status err" : "intake-status";
+        sStatus.hidden = false;
+      }
+      sForm.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var fd = new FormData(sForm);
+        var payload = {
+          email: String(fd.get("email") || "").trim(),
+          raw_url: String(fd.get("raw_url") || "").trim(),
+          note: String(fd.get("note") || "").trim(),
+          company_hp: String(fd.get("company_hp") || "").trim(),
+          slug: slug,
+          zone: offerZone,
+          plan: selectedPlan,
+          vertical: "video",
+        };
+        if (isQa) payload.qa = 1;
+        if (!payload.email) {
+          showSpecMsg(offerErrMsg, true);
+          return;
+        }
+        sBtn.disabled = true;
+        sBtn.textContent = "...";
+        fetch(intakeEndpoint, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).then(function(res){
+          return res["json"]().then(function(body){
+            return { ok: res.ok, body: body || {} };
+          });
+        }).then(function(out){
+          if (out.ok && out.body.ok) {
+            sForm.reset();
+            sBtn.textContent = "OK";
+            showSpecMsg(offerOkMsg, false);
+          } else {
+            sBtn.disabled = false;
+            sBtn.textContent = offerBtnLabel;
+            showSpecMsg(offerErrMsg, true);
+          }
+        }).catch(function(){
+          sBtn.disabled = false;
+          sBtn.textContent = offerBtnLabel;
+          showSpecMsg(offerErrMsg, true);
+        });
+      });
     }
   })();
   </script>

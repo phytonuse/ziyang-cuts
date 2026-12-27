@@ -58,6 +58,21 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .intake-status { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
 .intake-status.err { color: #f87171; }
 .hp-wrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
+.price-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+.price-card.featured { border-color: rgba(232,202,130,0.65); background: rgba(232,202,130,0.05); }
+.price-name { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+.price-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+.price-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.price-note { font-size: 13px; color: #d8dee9; margin: 0; }
+.offer-box { margin-top: 16px; text-align: left; border: 1px solid rgba(232,202,130,0.55); background: var(--card); border-radius: 14px; padding: 16px; }
+.offer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.offer-title { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+.offer-close { background: transparent; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.offer-tiers { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #e2e8f0; }
+.offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+.offer-tier strong { color: var(--gold); white-space: nowrap; }
+.mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -79,6 +94,19 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
         <button type="button" class="fb-btn" data-fb="fb_later">Not hiring right now</button>
       </div>
       <div id="fb-thanks" class="fb-thanks" hidden>Got it — thanks! I&#x27;ll follow up shortly.</div>
+    </section>
+    <section id="quick-offer" class="offer-box" hidden>
+      <div class="offer-head"><span class="offer-title">Rates &amp; 15s Test Lock-In</span><button id="offer-close" type="button" class="offer-close" aria-label="Close">&times;</button></div>
+      <div class="offer-tiers"><div class="offer-tier"><span>3-Clip Starter Pack</span><strong class="js-trial-price">$49</strong></div><div class="offer-tier"><span>Monthly Partner (12 clips)</span><strong>$561/mo</strong></div><div class="offer-tier"><span>Dedicated Async (30 clips)</span><strong>$1,200–$2,500/mo</strong></div></div>
+      <form id="spec-intake-form" class="intake-form" novalidate>
+        <input id="spec-email" class="intake-input" type="email" name="email" maxlength="160" required placeholder="Work email (required)">
+        <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// raw clip / episode link (optional)">
+        <input class="intake-input" type="text" name="note" maxlength="600" placeholder="Hook note or monthly clip volume (optional)">
+        <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
+        <button id="spec-intake-submit" class="btn" type="submit" style="margin-top:2px;">Send Rates / Lock Test Cut</button>
+        <div id="spec-intake-status" class="intake-status" hidden></div>
+      </form>
+      <a class="mail-fallback" href="mailto:ziyangli283@gmail.com?subject=Re%3A%20Cash%20Machines%20%E2%80%94%20overflow%20style%20test&amp;body=Hey%20Ziyang%2C%20liked%20the%20cut%20from%20Cash%20Machines%20%E2%80%94%20happy%20to%20send%20over%201%20raw%20clip%20to%20test%20style%20fit%20for%20January%20overflow.">Or email directly · ziyangli283@gmail.com</a>
     </section>
     <section class="li-box">
       <div class="li-head"><span class="li-title">Ready-to-Paste LinkedIn Post</span><button id="btn-copy" type="button" class="btn-sm">Copy LinkedIn Post</button></div>
@@ -110,13 +138,19 @@ What&#x27;s your take on building an agency this way?</pre>
   <script>
   (function(){
     var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
+    var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
     var slug = "fame-cash-machines";
     var locale = "en";
     var geoMode = "none";
     var showName = "Cash Machines";
+    var offerZone = "en";
+    var offerOkMsg = "Got it \u2014 I'll reply with rates and next-step details within 24h.";
+    var offerErrMsg = "Could not submit \u2014 check email & https:// link, or email directly below.";
+    var offerBtnLabel = "Send Rates / Lock Test Cut";
     var leadLabel = "Tom \u00b7 Cash Machines";
     var contactEmail = "ziyangli283@gmail.com";
     var activeGeo = "";
+    var selectedPlan = "starter_3";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
     var vid = "";
@@ -135,7 +169,7 @@ What&#x27;s your take on building an agency this way?</pre>
       return activeGeo ? (locale + "|" + activeGeo) : locale;
     }
     function emit(evt, meta) {
-      if (qaMuted || sent[evt]) return;
+      if (!endpoint || qaMuted || sent[evt]) return;
       sent[evt] = true;
       var payload = { s: slug, e: evt, v: vid };
       if (leadLabel) payload.l = leadLabel;
@@ -150,7 +184,20 @@ What&#x27;s your take on building an agency this way?</pre>
         fetch(endpoint, { method: "POST", mode: "cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: body }).catch(function(){});
       } catch (_err) {}
     }
-    if (geoMode !== "none") {
+    var offerBox = document.getElementById("quick-offer");
+    var offerClose = document.getElementById("offer-close");
+    var specEmail = document.getElementById("spec-email");
+    function openQuickOffer(planCode) {
+      selectedPlan = planCode || "starter_3";
+      if (!offerBox) return;
+      offerBox.hidden = false;
+      try { offerBox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_s) {}
+      if (specEmail) setTimeout(function(){ try { specEmail.focus(); } catch (_f) {} }, 180);
+    }
+    if (offerClose && offerBox) {
+      offerClose.addEventListener("click", function(){ offerBox.hidden = true; });
+    }
+    if (geoMode !== "none" && endpoint) {
       try {
         var geoUrl = new URL("/v/geo", endpoint).toString();
         var ac = typeof AbortController === "function" ? new AbortController() : null;
@@ -207,7 +254,13 @@ What&#x27;s your take on building an agency this way?</pre>
     var dl = document.getElementById("btn-dl");
     if (dl) dl.addEventListener("click", function(){ emit("download"); });
     var rp = document.getElementById("btn-reply");
-    if (rp) rp.addEventListener("click", function(){ emit("reply_click", metaTag()); });
+    if (rp) rp.addEventListener("click", function(ev){
+      emit("reply_click", metaTag());
+      if (intakeEndpoint && offerBox) {
+        ev.preventDefault();
+        openQuickOffer("reply_cta");
+      }
+    });
     var cp = document.getElementById("btn-copy");
     if (cp) cp.addEventListener("click", function(){ emit("copy_click"); });
     var fbLocked = false;
@@ -216,14 +269,74 @@ What&#x27;s your take on building an agency this way?</pre>
     for (var i = 0; i < fbBtns.length; i++) {
       (function(b){
         b.addEventListener("click", function(){
-          if (fbLocked) return;
-          fbLocked = true;
-          b.classList.add("picked");
-          for (var j = 0; j < fbBtns.length; j++) fbBtns[j].disabled = true;
-          if (fbThanks) fbThanks.hidden = false;
-          emit(b.getAttribute("data-fb"), metaTag());
+          var fbCode = b.getAttribute("data-fb") || "";
+          if (!fbLocked) {
+            fbLocked = true;
+            b.classList.add("picked");
+            for (var j = 0; j < fbBtns.length; j++) fbBtns[j].disabled = true;
+            if (fbThanks) fbThanks.hidden = false;
+            emit(fbCode, metaTag());
+          }
+          if (intakeEndpoint && (fbCode === "fb_pricing" || fbCode === "fb_hook")) {
+            openQuickOffer(fbCode);
+          }
         });
       })(fbBtns[i]);
+    }
+    var sForm = document.getElementById("spec-intake-form");
+    var sStatus = document.getElementById("spec-intake-status");
+    var sBtn = document.getElementById("spec-intake-submit");
+    if (sForm && sStatus && sBtn && intakeEndpoint) {
+      function showSpecMsg(msg, isErr) {
+        sStatus.textContent = msg;
+        sStatus.className = isErr ? "intake-status err" : "intake-status";
+        sStatus.hidden = false;
+      }
+      sForm.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var fd = new FormData(sForm);
+        var payload = {
+          email: String(fd.get("email") || "").trim(),
+          raw_url: String(fd.get("raw_url") || "").trim(),
+          note: String(fd.get("note") || "").trim(),
+          company_hp: String(fd.get("company_hp") || "").trim(),
+          slug: slug,
+          zone: offerZone,
+          plan: selectedPlan,
+          vertical: "video",
+        };
+        if (isQa) payload.qa = 1;
+        if (!payload.email) {
+          showSpecMsg(offerErrMsg, true);
+          return;
+        }
+        sBtn.disabled = true;
+        sBtn.textContent = "...";
+        fetch(intakeEndpoint, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).then(function(res){
+          return res["json"]().then(function(body){
+            return { ok: res.ok, body: body || {} };
+          });
+        }).then(function(out){
+          if (out.ok && out.body.ok) {
+            sForm.reset();
+            sBtn.textContent = "OK";
+            showSpecMsg(offerOkMsg, false);
+          } else {
+            sBtn.disabled = false;
+            sBtn.textContent = offerBtnLabel;
+            showSpecMsg(offerErrMsg, true);
+          }
+        }).catch(function(){
+          sBtn.disabled = false;
+          sBtn.textContent = offerBtnLabel;
+          showSpecMsg(offerErrMsg, true);
+        });
+      });
     }
   })();
   </script>
