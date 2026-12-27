@@ -40,6 +40,15 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .btn-sm { background: rgba(232,202,130,0.14); color: var(--gold); border: 1px solid rgba(232,202,130,0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .li-text { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: #e2e8f0; line-height: 1.5; }
 .trust-bar { margin-top: 16px; font-size: 12px; color: #cbd5e1; border: 1px solid var(--border); background: rgba(255,255,255,0.03); border-radius: 10px; padding: 9px 12px; }
+.fb-box { margin-top: 16px; border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 14px 14px 12px; }
+.fb-q { font-size: 13px; color: #d8dee9; margin: 0 0 10px; font-weight: 600; }
+.fb-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fb-btn { background: rgba(255,255,255,0.04); color: #e2e8f0; border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.fb-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); background: rgba(232,202,130,0.09); }
+.fb-btn.picked { border-color: var(--gold); color: #11151d; background: var(--gold); }
+.fb-btn:disabled { cursor: default; opacity: 0.55; }
+.fb-btn.picked:disabled { opacity: 1; }
+.fb-thanks { margin-top: 10px; font-size: 12px; color: var(--gold); font-weight: 600; }
 </style>
 </head>
 <body>

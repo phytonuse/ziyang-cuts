@@ -42,6 +42,15 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .btn-sm { background: rgba(232,202,130,0.14); color: var(--gold); border: 1px solid rgba(232,202,130,0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .li-text { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: #e2e8f0; line-height: 1.5; }
 .trust-bar { margin-top: 16px; font-size: 12px; color: #cbd5e1; border: 1px solid var(--border); background: rgba(255,255,255,0.03); border-radius: 10px; padding: 9px 12px; }
+.fb-box { margin-top: 16px; border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 14px 14px 12px; }
+.fb-q { font-size: 13px; color: #d8dee9; margin: 0 0 10px; font-weight: 600; }
+.fb-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fb-btn { background: rgba(255,255,255,0.04); color: #e2e8f0; border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.fb-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); background: rgba(232,202,130,0.09); }
+.fb-btn.picked { border-color: var(--gold); color: #11151d; background: var(--gold); }
+.fb-btn:disabled { cursor: default; opacity: 0.55; }
+.fb-btn.picked:disabled { opacity: 1; }
+.fb-thanks { margin-top: 10px; font-size: 12px; color: var(--gold); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -55,6 +64,15 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       <a id="btn-reply" class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Re%3A%20INspired%20INsider%20%E2%80%94%20overflow%20style%20test&amp;body=Hey%20Ziyang%2C%20liked%20the%20cut%20from%20INspired%20INsider%20%E2%80%94%20happy%20to%20send%20over%201%20raw%20clip%20to%20test%20style%20fit%20for%20January%20overflow.">Send 1 Raw Clip (Free Style Test)</a>
     </div>
     <div class="trust-bar">Solo under NDA · Zero watermarks · 24–48h async SLA · Editable XML + SRT · -16 LUFS</div>
+    <section class="fb-box" aria-label="Quick note">
+      <div class="fb-q">Quick gut-check on pacing?</div>
+      <div class="fb-row">
+        <button type="button" class="fb-btn" data-fb="fb_pricing">Pacing fits — send rates</button>
+        <button type="button" class="fb-btn" data-fb="fb_hook">Try a different hook</button>
+        <button type="button" class="fb-btn" data-fb="fb_later">Not hiring right now</button>
+      </div>
+      <div id="fb-thanks" class="fb-thanks" hidden>Got it — thanks! I&#x27;ll follow up shortly.</div>
+    </section>
     <section class="li-box">
       <div class="li-head"><span class="li-title">Ready-to-Paste LinkedIn Post</span><button id="btn-copy" type="button" class="btn-sm">Copy LinkedIn Post</button></div>
       <pre id="li-text" class="li-text">The second is through Inspired Insider, I help companies Really get in front and stay in touch with their most valuable relationship.
@@ -86,11 +104,28 @@ Curious how your team is handling this right now?</pre>
   (function(){
     var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
     var slug = "rise25-inspired-insider";
+    var locale = "en";
+    var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
+    var qaMuted = false;
+    var vid = "";
+    try {
+      qaMuted = localStorage.getItem("zc_qa") === "1";
+      vid = localStorage.getItem("zc_vid") || "";
+      if (!/^[a-zA-Z0-9_-]{4,32}$/.test(vid)) {
+        vid = "v" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem("zc_vid", vid);
+      }
+    } catch (_e) {
+      vid = "m" + Math.random().toString(36).slice(2, 10);
+    }
     var sent = {};
-    function emit(evt) {
-      if (sent[evt]) return;
+    function emit(evt, meta) {
+      if (qaMuted || sent[evt]) return;
       sent[evt] = true;
-      var body = JSON.stringify({ s: slug, e: evt });
+      var payload = { s: slug, e: evt, v: vid };
+      if (meta) payload.m = String(meta).slice(0, 120);
+      if (isQa) payload.qa = 1;
+      var body = JSON.stringify(payload);
       try {
         if (navigator.sendBeacon) {
           var blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
@@ -100,15 +135,19 @@ Curious how your team is handling this right now?</pre>
       } catch (_err) {}
     }
     var v = document.getElementById("clip");
+    var seenEnd = false;
     if (v) {
-      v.addEventListener("play", function(){ emit("play"); });
+      v.addEventListener("play", function(){
+        if (seenEnd) emit("replay");
+        emit("play");
+      });
       v.addEventListener("timeupdate", function(){
         if (!v.duration) return;
         var r = v.currentTime / v.duration;
         if (r >= 0.5) emit("p50");
         if (r >= 0.9) emit("p90");
       });
-      v.addEventListener("ended", function(){ emit("p90"); emit("ended"); });
+      v.addEventListener("ended", function(){ seenEnd = true; emit("p90"); emit("ended"); });
     }
     window.addEventListener("pagehide", function(ev){
       if (ev.persisted || !v || !v.duration) return;
@@ -120,6 +159,23 @@ Curious how your team is handling this right now?</pre>
     if (dl) dl.addEventListener("click", function(){ emit("download"); });
     var rp = document.getElementById("btn-reply");
     if (rp) rp.addEventListener("click", function(){ emit("reply_click"); });
+    var cp = document.getElementById("btn-copy");
+    if (cp) cp.addEventListener("click", function(){ emit("copy_click"); });
+    var fbLocked = false;
+    var fbBtns = document.querySelectorAll(".fb-btn[data-fb]");
+    var fbThanks = document.getElementById("fb-thanks");
+    for (var i = 0; i < fbBtns.length; i++) {
+      (function(b){
+        b.addEventListener("click", function(){
+          if (fbLocked) return;
+          fbLocked = true;
+          b.classList.add("picked");
+          for (var j = 0; j < fbBtns.length; j++) fbBtns[j].disabled = true;
+          if (fbThanks) fbThanks.hidden = false;
+          emit(b.getAttribute("data-fb"), locale);
+        });
+      })(fbBtns[i]);
+    }
   })();
   </script>
 </body>
