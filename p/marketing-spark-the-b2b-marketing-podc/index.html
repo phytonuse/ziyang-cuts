@@ -41,6 +41,7 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .li-title { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
 .btn-sm { background: rgba(232,202,130,0.14); color: var(--gold); border: 1px solid rgba(232,202,130,0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .li-text { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: #e2e8f0; line-height: 1.5; }
+.trust-bar { margin-top: 16px; font-size: 12px; color: #cbd5e1; border: 1px solid var(--border); background: rgba(255,255,255,0.03); border-radius: 10px; padding: 9px 12px; }
 </style>
 </head>
 <body>
@@ -82,7 +83,7 @@ Curious how your team is handling this right now?</pre>
   </script>
   <script>
   (function(){
-    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/evt";
+    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
     var slug = "marketing-spark-the-b2b-marketing-podc";
     var sent = {};
     function emit(evt) {
@@ -100,8 +101,20 @@ Curious how your team is handling this right now?</pre>
     var v = document.getElementById("clip");
     if (v) {
       v.addEventListener("play", function(){ emit("play"); });
-      v.addEventListener("ended", function(){ emit("ended"); });
+      v.addEventListener("timeupdate", function(){
+        if (!v.duration) return;
+        var r = v.currentTime / v.duration;
+        if (r >= 0.5) emit("p50");
+        if (r >= 0.9) emit("p90");
+      });
+      v.addEventListener("ended", function(){ emit("p90"); emit("ended"); });
     }
+    window.addEventListener("pagehide", function(ev){
+      if (ev.persisted || !v || !v.duration) return;
+      var r = v.currentTime / v.duration;
+      if (r >= 0.9) emit("p90");
+      else if (r >= 0.5) emit("p50");
+    });
     var dl = document.getElementById("btn-dl");
     if (dl) dl.addEventListener("click", function(){ emit("download"); });
     var rp = document.getElementById("btn-reply");

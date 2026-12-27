@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Sample Cut · Social Shepherd</title>
+  <title>Sample Cut · Blue Sky Podcasting</title>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Sample Cut · Social Shepherd">
-  <meta property="og:description" content="Why the Ads Marketers Hate Can Be the Ones That Perform Best">
-  <meta property="og:url" content="https://phytonuse.github.io/ziyang-cuts/p/agency-social-shepherd/">
+  <meta property="og:title" content="Sample Cut · Blue Sky Podcasting">
+  <meta property="og:description" content="Clarity Before Content: How Brands Build Trust Faster with Katie Zeppieri">
+  <meta property="og:url" content="https://phytonuse.github.io/ziyang-cuts/p/blue-sky-podcasting/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:image" content="https://phytonuse.github.io/ziyang-cuts/p/agency-social-shepherd/thumb.jpg">
-  <meta name="twitter:image" content="https://phytonuse.github.io/ziyang-cuts/p/agency-social-shepherd/thumb.jpg">
+  <meta property="og:image" content="https://phytonuse.github.io/ziyang-cuts/p/blue-sky-podcasting/thumb.jpg">
+  <meta name="twitter:image" content="https://phytonuse.github.io/ziyang-cuts/p/blue-sky-podcasting/thumb.jpg">
   <style>
 :root { --bg: #0b0e14; --card: #121722; --border: #232a3a; --text: #f3f5f8; --muted: #98a2b3; --gold: #e8ca82; }
 * { box-sizing: border-box; }
@@ -41,27 +41,29 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .li-title { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
 .btn-sm { background: rgba(232,202,130,0.14); color: var(--gold); border: 1px solid rgba(232,202,130,0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .li-text { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: #e2e8f0; line-height: 1.5; }
+.trust-bar { margin-top: 16px; font-size: 12px; color: #cbd5e1; border: 1px solid var(--border); background: rgba(255,255,255,0.03); border-radius: 10px; padding: 9px 12px; }
 </style>
 </head>
 <body>
   <main class="spec-wrap">
-    <div class="eyebrow">Unlisted Preview · For Social Shepherd team</div>
-    <h1>Social Shepherd</h1>
-    <p class="meta">Why the Ads Marketers Hate Can Be the Ones That Perform Best</p>
+    <div class="eyebrow">Unlisted Preview · For Casey</div>
+    <h1>Blue Sky Podcasting</h1>
+    <p class="meta">Clarity Before Content: How Brands Build Trust Faster with Katie Zeppieri</p>
     <video id="clip" src="clip.mp4" poster="thumb.jpg" controls playsinline preload="metadata"></video>
     <div class="actions">
-      <a id="btn-dl" class="btn" href="clip.mp4" download="agency-social-shepherd.mp4">Download MP4</a>
-      <a id="btn-reply" class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Re%3A%20Social%20Shepherd%20clips&amp;body=Hey%20Ziyang%2C%20liked%20the%20cut%20from%20Social%20Shepherd%20%E2%80%94%20happy%20to%20talk%20about%20clips%20for%20upcoming%20episodes.">Request Next Episode</a>
+      <a id="btn-dl" class="btn" href="clip.mp4" download="blue-sky-podcasting.mp4">Download MP4</a>
+      <a id="btn-reply" class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Re%3A%20Blue%20Sky%20Podcasting%20%E2%80%94%20overflow%20style%20test&amp;body=Hey%20Ziyang%2C%20liked%20the%20cut%20from%20Blue%20Sky%20Podcasting%20%E2%80%94%20happy%20to%20send%20over%201%20raw%20clip%20to%20test%20style%20fit%20for%20January%20overflow.">Send 1 Raw Clip (Free Style Test)</a>
     </div>
+    <div class="trust-bar">Solo under NDA · Zero watermarks · 24–48h async SLA · Editable XML + SRT · -16 LUFS</div>
     <section class="li-box">
       <div class="li-head"><span class="li-title">Ready-to-Paste LinkedIn Post</span><button id="btn-copy" type="button" class="btn-sm">Copy LinkedIn Post</button></div>
-      <pre id="li-text" class="li-text">We want to make sure that you&#x27;ve got your kind of...
+      <pre id="li-text" class="li-text">Trust is everything when it comes to business and especially when you&#x27;re looking to attract new clients and new customers.
 
-From the latest episode of The Social Shepherd.
+From Blue Sky Podcasting with Katie Zeppieri.
 
 Curious how your team is handling this right now?</pre>
     </section>
-    <p class="spec-note">Cut by Ziyang · Independent Video Editor.<br>Yours to download and post. If you want clips from upcoming episodes (48h turnaround, editable XML + SRT), just reply to my email.</p>
+    <p class="spec-note">Cut by Ziyang · Independent Video Editor (Solo Under NDA).<br>Yours to download and post. If January client overflow is coming up, reply with 1 raw link and I'll match your show's style first.</p>
     <footer><a href="../../" style="color:#e8ca82;text-decoration:none;">View more editing samples &rarr;</a></footer>
   </main>
   <script>
@@ -82,8 +84,8 @@ Curious how your team is handling this right now?</pre>
   </script>
   <script>
   (function(){
-    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/evt";
-    var slug = "agency-social-shepherd";
+    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
+    var slug = "blue-sky-podcasting";
     var sent = {};
     function emit(evt) {
       if (sent[evt]) return;
@@ -100,8 +102,20 @@ Curious how your team is handling this right now?</pre>
     var v = document.getElementById("clip");
     if (v) {
       v.addEventListener("play", function(){ emit("play"); });
-      v.addEventListener("ended", function(){ emit("ended"); });
+      v.addEventListener("timeupdate", function(){
+        if (!v.duration) return;
+        var r = v.currentTime / v.duration;
+        if (r >= 0.5) emit("p50");
+        if (r >= 0.9) emit("p90");
+      });
+      v.addEventListener("ended", function(){ emit("p90"); emit("ended"); });
     }
+    window.addEventListener("pagehide", function(ev){
+      if (ev.persisted || !v || !v.duration) return;
+      var r = v.currentTime / v.duration;
+      if (r >= 0.9) emit("p90");
+      else if (r >= 0.5) emit("p50");
+    });
     var dl = document.getElementById("btn-dl");
     if (dl) dl.addEventListener("click", function(){ emit("download"); });
     var rp = document.getElementById("btn-reply");
