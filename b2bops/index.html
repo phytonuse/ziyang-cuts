@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ziyang Li — B2B Data Hygiene &amp; Workflow Operations Consultant</title>
+  <meta name="description" content="I&#x27;m Ziyang — I help small businesses, agencies, and CPA firms replace costly manual work and expensive Zapier bills with clean, self-hosted workflows and verified corporate data.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ziyang Li — B2B Data Hygiene &amp; Workflow Operations Consultant">
+  <meta property="og:description" content="Cut software overhead &amp; clean B2B data — verified lists, n8n migrations &amp; OCR prep.">
+  <meta property="og:url" content="https://phytonuse.github.io/ziyang-cuts/b2bops/">
+  <style>
+:root { --bg: #0b0e14; --card: #121722; --border: #232a3a; --text: #f3f5f8; --muted: #98a2b3; --gold: #e8ca82; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: radial-gradient(circle at top, #151c2c 0%, var(--bg) 52%); color: var(--text); line-height: 1.55; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px 72px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 10px; }
+h1 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.02em; }
+.lead { color: var(--muted); font-size: 17px; max-width: 660px; margin: 0 0 28px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+.badge { border: 1px solid var(--border); background: rgba(255,255,255,0.03); padding: 7px 12px; border-radius: 999px; font-size: 13px; color: #d8dee9; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+.card h2 { font-size: 16px; margin: 0 0 4px; }
+.meta { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+video { width: 100%; max-height: 620px; border-radius: 12px; background: #05070b; display: block; }
+.cta { margin-top: 40px; padding: 26px; border: 1px solid var(--border); border-radius: 16px; background: rgba(232,202,130,0.05); }
+.btn { display: inline-block; margin-top: 10px; background: var(--gold); color: #11151d; text-decoration: none; font-weight: 700; padding: 11px 20px; border-radius: 10px; font-size: 14px; }
+footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 20px; }
+.spec-wrap { max-width: 520px; margin: 0 auto; padding: 36px 18px 56px; text-align: center; }
+.spec-wrap h1 { font-size: 24px; margin-bottom: 8px; }
+.spec-note { color: var(--muted); font-size: 14px; margin: 18px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 0; }
+.actions .btn { margin-top: 0; }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.li-box { margin-top: 22px; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.li-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.li-title { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.btn-sm { background: rgba(232,202,130,0.14); color: var(--gold); border: 1px solid rgba(232,202,130,0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.li-text { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: #e2e8f0; line-height: 1.5; }
+.trust-bar { margin-top: 16px; font-size: 12px; color: #cbd5e1; border: 1px solid var(--border); background: rgba(255,255,255,0.03); border-radius: 10px; padding: 9px 12px; }
+.fb-box { margin-top: 16px; border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 14px 14px 12px; }
+.fb-q { font-size: 13px; color: #d8dee9; margin: 0 0 10px; font-weight: 600; }
+.fb-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fb-btn { background: rgba(255,255,255,0.04); color: #e2e8f0; border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.fb-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); background: rgba(232,202,130,0.09); }
+.fb-btn.picked { border-color: var(--gold); color: #11151d; background: var(--gold); }
+.fb-btn:disabled { cursor: default; opacity: 0.55; }
+.fb-btn.picked:disabled { opacity: 1; }
+.fb-thanks { margin-top: 10px; font-size: 12px; color: var(--gold); font-weight: 600; }
+.intake-form { margin-top: 16px; display: grid; gap: 10px; max-width: 640px; }
+.intake-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.intake-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px; }
+.intake-input:focus { outline: none; border-color: var(--gold); }
+.intake-status { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
+.intake-status.err { color: #f87171; }
+.hp-wrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
+.price-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+.price-card.featured { border-color: rgba(232,202,130,0.65); background: rgba(232,202,130,0.05); }
+.price-name { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+.price-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+.price-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.price-note { font-size: 13px; color: #d8dee9; margin: 0; }
+.offer-box { margin-top: 16px; text-align: left; border: 1px solid rgba(232,202,130,0.55); background: var(--card); border-radius: 14px; padding: 16px; }
+.offer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.offer-title { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+.offer-close { background: transparent; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.offer-tiers { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #e2e8f0; }
+.offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+.offer-tier strong { color: var(--gold); white-space: nowrap; }
+.mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="eyebrow">B2B Data Hygiene &amp; Workflow Operations Consultant · Solo Under NDA</div>
+    <h1>Cut software overhead &amp; clean B2B data — verified lists, n8n migrations &amp; OCR prep.</h1>
+    <p class="lead">I&#x27;m Ziyang — I help small businesses, agencies, and CPA firms replace costly manual work and expensive Zapier bills with clean, self-hosted workflows and verified corporate data.</p>
+    <div class="badges"><span class="badge">Corporate domains only (zero personal webmail)</span><span class="badge">Full handover on your own VPS</span><span class="badge">CPA-ready data prep only (no tax filing)</span><span class="badge">Solo under NDA · Fixed scope</span></div>
+    <section class="pricing-grid">
+      <article class="price-card"><div class="price-name">MX-Verified Corporate B2B Lead Lists</div><div class="price-val" style="font-size:22px;">$49 / 1,000 rows</div><p class="price-note">Sourced from public business directories, corporate domains only with live MX checks. Includes free 50-row sample CSV.</p></article>
+<article class="price-card"><div class="price-name">Zapier / Make → Self-Hosted n8n Migration</div><div class="price-val" style="font-size:22px;">$350–$1,200 / workflow</div><p class="price-note">Cut recurring task fees up to 90% with clean handover to your own VPS. Includes free cost breakdown.</p></article>
+<article class="price-card"><div class="price-name">CPA-Ready Invoice &amp; Receipt OCR Prep</div><div class="price-val" style="font-size:22px;">$299 / mo</div><p class="price-note">Structured CSV/Excel pre-bookkeeping tables ready for your licensed accountant (data prep only). Includes free 10-invoice test.</p></article>
+<article class="price-card"><div class="price-name">Interactive Web 3D Previews &amp; Native Slide Redesign</div><div class="price-val" style="font-size:22px;">$49 / item · $199 / deck</div><p class="price-note">Web-ready product 3D previews and natively editable PowerPoint decks. Includes free 1-item or 3-slide preview.</p></article>
+    </section>
+    <section class="cta">
+      <h2>Request your free sample list, cost breakdown, or preview</h2>
+      <p class="meta" style="margin:6px 0 0;">Share your target city/niche, current Zapier/Make bill, or sample file link. Fixed scope upfront, zero lock-in.</p>
+      <form id="vertical-intake-form" class="intake-form" novalidate>
+        <select class="intake-input" name="plan"><option value="b2b_leads">MX-Verified B2B Leads (Free 50-row CSV)</option><option value="n8n_migration">Zapier/Make -&gt; n8n Migration (Free cost plan)</option><option value="invoice_ocr">CPA-Ready Invoice OCR Prep (Free 10-file test)</option><option value="deck_3d">Web 3D / Native Slide Redesign (Free preview)</option></select>
+        <div class="intake-row">
+          <input class="intake-input" type="email" name="email" maxlength="160" required placeholder="Work email (required)">
+          <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// brief, sample file, or target niche link (optional)">
+        </div>
+        <input class="intake-input" type="text" name="note" maxlength="600" placeholder="Scope, deadline, or target volume (optional)">
+        <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
+        <div class="actions" style="justify-content:flex-start;margin-top:4px;">
+          <button id="v-intake-submit" class="btn" type="submit">Request Free Sample / Plan</button>
+          <a class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Ziyang%20Li%20%E2%80%94%20B2B%20Data%20Hygiene%20%26%20Workflow%20Operations%20Consultant">Or email · ziyangli283@gmail.com</a>
+        </div>
+        <div id="v-intake-status" class="intake-status" hidden></div>
+      </form>
+    </section>
+    <footer>Ziyang Li · B2B Data Hygiene &amp; Workflow Operations · Solo async delivery</footer>
+  </main>
+  <script>
+  (function(){
+    var form = document.getElementById("vertical-intake-form");
+    var statusEl = document.getElementById("v-intake-status");
+    var submitBtn = document.getElementById("v-intake-submit");
+    if (!form || !statusEl || !submitBtn) return;
+    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
+    var fallbackEmail = "ziyangli283@gmail.com";
+    var verticalName = "b2bops";
+    var pageSlug = "b2bops-home";
+    var okText = "Got it \u2014 I'll review your scope and reply with your free sample or migration plan within 24h.";
+    var btnLabel = "Request Free Sample / Plan";
+    var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
+    function showMsg(msg, isErr) {
+      statusEl.textContent = msg;
+      statusEl.className = isErr ? "intake-status err" : "intake-status";
+      statusEl.hidden = false;
+    }
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var fd = new FormData(form);
+      var payload = {
+        email: String(fd.get("email") || "").trim(),
+        raw_url: String(fd.get("raw_url") || "").trim(),
+        plan: String(fd.get("plan") || "").trim(),
+        note: String(fd.get("note") || "").trim(),
+        company_hp: String(fd.get("company_hp") || "").trim(),
+        vertical: verticalName,
+        slug: pageSlug,
+        zone: "en",
+      };
+      if (isQa) payload.qa = 1;
+      if (!payload.email) {
+        showMsg("Please enter a valid email address.", true);
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      fetch(endpoint, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then(function(res){
+        return res["json"]().then(function(body){
+          return { ok: res.ok, body: body || {} };
+        });
+      }).then(function(out){
+        if (out.ok && out.body.ok) {
+          form.reset();
+          submitBtn.textContent = "Request Sent";
+          showMsg(okText, false);
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = btnLabel;
+          showMsg("Could not submit — check email & https:// link, or email " + fallbackEmail + ".", true);
+        }
+      }).catch(function(){
+        submitBtn.disabled = false;
+        submitBtn.textContent = btnLabel;
+        showMsg("Network error — please email " + fallbackEmail + " directly.", true);
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
