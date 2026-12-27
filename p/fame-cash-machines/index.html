@@ -105,6 +105,9 @@ What&#x27;s your take on building an agency this way?</pre>
     var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
     var slug = "fame-cash-machines";
     var locale = "en";
+    var geoMode = "none";
+    var showName = "Cash Machines";
+    var activeGeo = "";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
     var vid = "";
@@ -119,6 +122,9 @@ What&#x27;s your take on building an agency this way?</pre>
       vid = "m" + Math.random().toString(36).slice(2, 10);
     }
     var sent = {};
+    function metaTag() {
+      return activeGeo ? (locale + "|" + activeGeo) : locale;
+    }
     function emit(evt, meta) {
       if (qaMuted || sent[evt]) return;
       sent[evt] = true;
@@ -133,6 +139,39 @@ What&#x27;s your take on building an agency this way?</pre>
         }
         fetch(endpoint, { method: "POST", mode: "cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: body }).catch(function(){});
       } catch (_err) {}
+    }
+    if (geoMode !== "none") {
+      try {
+        var geoUrl = new URL("/v/geo", endpoint).toString();
+        var ac = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = ac ? setTimeout(function(){ ac.abort(); }, 2500) : null;
+        var fetchOpts = { method: "GET", credentials: "omit", mode: "cors" };
+        if (ac) fetchOpts.signal = ac.signal;
+        fetch(geoUrl, fetchOpts).then(function(res){
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) return null;
+          return res["json"]();
+        }).then(function(d){
+          if (!d || !d.ok || !d.price) return;
+          activeGeo = (d.country || "") + ":" + d.price;
+          var label = geoMode === "hant" ? d.cta_hant : d.cta_hans;
+          var rpBtn = document.getElementById("btn-reply");
+          if (rpBtn && label) {
+            rpBtn.textContent = label;
+            var subj = geoMode === "hant"
+              ? ("關於《" + showName + "》直式短影音合作")
+              : ("关于《" + showName + "》竖屏切片合作");
+            var mailBody = geoMode === "hant"
+              ? ("李梓揚你好，看了《" + showName + "》的 30 秒切片樣片，想聊聊後續切片 / " + label + "。")
+              : ("李梓扬你好，看了《" + showName + "》的 30 秒切片样片，想聊聊后续切片 / " + label + "。");
+            rpBtn.href = "mailto:ziyangli283@gmail.com?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(mailBody);
+          }
+          var priceNodes = document.querySelectorAll(".js-trial-price");
+          for (var p = 0; p < priceNodes.length; p++) priceNodes[p].textContent = d.price;
+        }).catch(function(){
+          if (timer) clearTimeout(timer);
+        });
+      } catch (_gErr) {}
     }
     var v = document.getElementById("clip");
     var seenEnd = false;
@@ -158,7 +197,7 @@ What&#x27;s your take on building an agency this way?</pre>
     var dl = document.getElementById("btn-dl");
     if (dl) dl.addEventListener("click", function(){ emit("download"); });
     var rp = document.getElementById("btn-reply");
-    if (rp) rp.addEventListener("click", function(){ emit("reply_click"); });
+    if (rp) rp.addEventListener("click", function(){ emit("reply_click", metaTag()); });
     var cp = document.getElementById("btn-copy");
     if (cp) cp.addEventListener("click", function(){ emit("copy_click"); });
     var fbLocked = false;
@@ -172,7 +211,7 @@ What&#x27;s your take on building an agency this way?</pre>
           b.classList.add("picked");
           for (var j = 0; j < fbBtns.length; j++) fbBtns[j].disabled = true;
           if (fbThanks) fbThanks.hidden = false;
-          emit(b.getAttribute("data-fb"), locale);
+          emit(b.getAttribute("data-fb"), metaTag());
         });
       })(fbBtns[i]);
     }
