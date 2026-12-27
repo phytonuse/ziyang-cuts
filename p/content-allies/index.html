@@ -107,6 +107,7 @@ Curious how your team is handling this right now?</pre>
     var locale = "en";
     var geoMode = "none";
     var showName = "Content Allies";
+    var leadLabel = "Jake \u00b7 Content Allies";
     var activeGeo = "";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
@@ -129,6 +130,7 @@ Curious how your team is handling this right now?</pre>
       if (qaMuted || sent[evt]) return;
       sent[evt] = true;
       var payload = { s: slug, e: evt, v: vid };
+      if (leadLabel) payload.l = leadLabel;
       if (meta) payload.m = String(meta).slice(0, 120);
       if (isQa) payload.qa = 1;
       var body = JSON.stringify(payload);

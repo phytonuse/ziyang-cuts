@@ -83,6 +83,7 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     var locale = "zh-TW";
     var geoMode = "hant";
     var showName = "\u5275\u696d\u62fe\u82ad\u6a02";
+    var leadLabel = "\u77f3\u7f61 \u00b7 \u5275\u696d\u62fe\u82ad\u6a02";
     var activeGeo = "";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
@@ -105,6 +106,7 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       if (qaMuted || sent[evt]) return;
       sent[evt] = true;
       var payload = { s: slug, e: evt, v: vid };
+      if (leadLabel) payload.l = leadLabel;
       if (meta) payload.m = String(meta).slice(0, 120);
       if (isQa) payload.qa = 1;
       var body = JSON.stringify(payload);

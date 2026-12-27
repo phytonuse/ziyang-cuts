@@ -107,6 +107,7 @@ What&#x27;s your take on building an agency this way?</pre>
     var locale = "en";
     var geoMode = "none";
     var showName = "Cash Machines";
+    var leadLabel = "Tom \u00b7 Cash Machines";
     var activeGeo = "";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
@@ -129,6 +130,7 @@ What&#x27;s your take on building an agency this way?</pre>
       if (qaMuted || sent[evt]) return;
       sent[evt] = true;
       var payload = { s: slug, e: evt, v: vid };
+      if (leadLabel) payload.l = leadLabel;
       if (meta) payload.m = String(meta).slice(0, 120);
       if (isQa) payload.qa = 1;
       var body = JSON.stringify(payload);
