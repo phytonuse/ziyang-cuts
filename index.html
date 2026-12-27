@@ -49,6 +49,13 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .fb-btn:disabled { cursor: default; opacity: 0.55; }
 .fb-btn.picked:disabled { opacity: 1; }
 .fb-thanks { margin-top: 10px; font-size: 12px; color: var(--gold); font-weight: 600; }
+.intake-form { margin-top: 16px; display: grid; gap: 10px; max-width: 640px; }
+.intake-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.intake-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px; }
+.intake-input:focus { outline: none; border-color: var(--gold); }
+.intake-status { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
+.intake-status.err { color: #f87171; }
+.hp-wrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -58,7 +65,7 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     <p class="lead">I'm Ziyang — I turn long interviews and talking-head footage into crisp 30–60s Shorts, Reels, and LinkedIn clips built to hold attention without noisy effects.</p>
     <div class="badges">
       <span class="badge">48h turnaround (free if I miss it)</span>
-      <span class="badge">14 days of free style tweaks</span>
+      <span class="badge">2 rounds of timestamped revisions (Brand Kit locked)</span>
       <span class="badge">Editable Premiere / Resolve XML + clean SRT</span>
       <span class="badge">2 opening hook options on request</span>
     </div>
@@ -68,10 +75,87 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     </section>
     <section class="cta">
       <h2>Want to see how a cut looks on your own voice?</h2>
-      <p class="meta" style="margin:6px 0 0;">Send a link to any public episode or clip — I'll cut a quick 15-second test sample first so you can judge pacing before talking scope.</p>
-      <a class="btn" href="mailto:ziyangli283@gmail.com?subject=Quick%2015s%20test%20cut">Email Ziyang · ziyangli283@gmail.com</a>
+      <p class="meta" style="margin:6px 0 0;">Send a link to any public episode or clip (YouTube / Drive / Dropbox / Loom) — I'll cut a quick 15-second test sample first so you can judge pacing before talking scope.<br>支持中/繁/英口播与播客切片，填链接即刻安排 15 秒水印试剪。</p>
+      <form id="intake-form" class="intake-form" novalidate>
+        <div class="intake-row">
+          <input class="intake-input" type="text" name="name" maxlength="120" placeholder="Your name (optional)">
+          <input class="intake-input" type="email" name="email" maxlength="160" required placeholder="Work email (required)">
+        </div>
+        <div class="intake-row">
+          <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// public video / Drive / Dropbox / Loom link">
+          <input class="intake-input" type="text" name="brand_hex" maxlength="7" placeholder="Brand accent hex, e.g. #E8CA82 (optional)">
+        </div>
+        <input class="intake-input" type="text" name="note" maxlength="600" placeholder="Notes: monthly volume, pacing reference, or target platform (optional)">
+        <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
+        <div class="actions" style="justify-content:flex-start;margin-top:4px;">
+          <button id="intake-submit" class="btn" type="submit">Send 15s Test Clip Request</button>
+          <a id="direct-mail" class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Quick%2015s%20test%20cut">Or email directly · ziyangli283@gmail.com</a>
+        </div>
+        <div id="intake-status" class="intake-status" hidden></div>
+      </form>
     </section>
     <footer>Ziyang Li · Independent Video Editor · Clean async workflow via Drive / Frame / Dropbox</footer>
   </main>
+  <script>
+  (function(){
+    var form = document.getElementById("intake-form");
+    var statusEl = document.getElementById("intake-status");
+    var submitBtn = document.getElementById("intake-submit");
+    if (!form || !statusEl || !submitBtn) return;
+    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
+    var fallbackEmail = "ziyangli283@gmail.com";
+    var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
+    function showMsg(msg, isErr) {
+      statusEl.textContent = msg;
+      statusEl.className = isErr ? "intake-status err" : "intake-status";
+      statusEl.hidden = false;
+    }
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var data = new FormData(form);
+      var payload = {
+        name: String(data.get("name") || "").trim(),
+        email: String(data.get("email") || "").trim(),
+        raw_url: String(data.get("raw_url") || "").trim(),
+        brand_hex: String(data.get("brand_hex") || "").trim(),
+        note: String(data.get("note") || "").trim(),
+        company_hp: String(data.get("company_hp") || "").trim(),
+        plan: "test_15s",
+        zone: "en",
+      };
+      if (isQa) payload.qa = 1;
+      if (!payload.email) {
+        showMsg("Please enter a valid email address.", true);
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      fetch(endpoint, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then(function(res){
+        return res["json"]().then(function(body){
+          return { ok: res.ok, body: body || {} };
+        });
+      }).then(function(out){
+        if (out.ok && out.body.ok) {
+          form.reset();
+          submitBtn.textContent = "Request Sent";
+          showMsg("Got it — I'll review your link and reply with a 15s test clip plan within 24h.", false);
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send 15s Test Clip Request";
+          showMsg("Could not submit (" + (out.body.error || "check email & https:// link") + "). Please email " + fallbackEmail + ".", true);
+        }
+      }).catch(function(){
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send 15s Test Clip Request";
+        showMsg("Network error — please use the direct email link below: " + fallbackEmail, true);
+      });
+    });
+  })();
+  </script>
 </body>
 </html>

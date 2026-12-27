@@ -51,6 +51,13 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .fb-btn:disabled { cursor: default; opacity: 0.55; }
 .fb-btn.picked:disabled { opacity: 1; }
 .fb-thanks { margin-top: 10px; font-size: 12px; color: var(--gold); font-weight: 600; }
+.intake-form { margin-top: 16px; display: grid; gap: 10px; max-width: 640px; }
+.intake-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.intake-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px; }
+.intake-input:focus { outline: none; border-color: var(--gold); }
+.intake-status { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
+.intake-status.err { color: #f87171; }
+.hp-wrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -84,6 +91,7 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     var geoMode = "hant";
     var showName = "5\u5206\u9418\uff0c\u6bcf\u5929\u8b80\u61c2\u4e00\u672c\u5546\u696d\u66f8";
     var leadLabel = "\u8a31\u666f\u6cf0 \u00b7 5\u5206\u9418\uff0c\u6bcf\u5929\u8b80\u61c2\u4e00\u672c\u5546\u696d\u66f8";
+    var contactEmail = "ziyangli283@gmail.com";
     var activeGeo = "";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
@@ -142,7 +150,7 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
             var mailBody = geoMode === "hant"
               ? ("李梓揚你好，看了《" + showName + "》的 30 秒切片樣片，想聊聊後續切片 / " + label + "。")
               : ("李梓扬你好，看了《" + showName + "》的 30 秒切片样片，想聊聊后续切片 / " + label + "。");
-            rpBtn.href = "mailto:ziyangli283@gmail.com?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(mailBody);
+            rpBtn.href = "mailto:" + contactEmail + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(mailBody);
           }
           var priceNodes = document.querySelectorAll(".js-trial-price");
           for (var p = 0; p < priceNodes.length; p++) priceNodes[p].textContent = d.price;
