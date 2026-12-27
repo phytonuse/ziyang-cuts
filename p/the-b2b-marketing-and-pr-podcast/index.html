@@ -80,5 +80,33 @@ Curious how your team is handling this right now?</pre>
     });
   })();
   </script>
+  <script>
+  (function(){
+    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/evt";
+    var slug = "the-b2b-marketing-and-pr-podcast";
+    var sent = {};
+    function emit(evt) {
+      if (sent[evt]) return;
+      sent[evt] = true;
+      var body = JSON.stringify({ s: slug, e: evt });
+      try {
+        if (navigator.sendBeacon) {
+          var blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
+          if (navigator.sendBeacon(endpoint, blob)) return;
+        }
+        fetch(endpoint, { method: "POST", mode: "cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: body }).catch(function(){});
+      } catch (_err) {}
+    }
+    var v = document.getElementById("clip");
+    if (v) {
+      v.addEventListener("play", function(){ emit("play"); });
+      v.addEventListener("ended", function(){ emit("ended"); });
+    }
+    var dl = document.getElementById("btn-dl");
+    if (dl) dl.addEventListener("click", function(){ emit("download"); });
+    var rp = document.getElementById("btn-reply");
+    if (rp) rp.addEventListener("click", function(){ emit("reply_click"); });
+  })();
+  </script>
 </body>
 </html>
