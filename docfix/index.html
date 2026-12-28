@@ -70,14 +70,19 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
 .offer-tier strong { color: var(--gold); white-space: nowrap; }
 .mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
+.lang-bar { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 14px; }
+.lang-btn { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.lang-btn:hover { color: var(--text); border-color: rgba(232,202,130,0.5); }
+.lang-btn.active { background: var(--gold); color: #11151d; border-color: var(--gold); }
 </style>
 </head>
 <body>
   <main class="wrap">
-    <div class="eyebrow">Publishing, Audio Compliance &amp; Document Specialist · Solo Under NDA</div>
-    <h1>Fix rejected files fast — ACX mastering, KDP EPUB, bilingual PDF &amp; ATS resumes.</h1>
-    <p class="lead">I&#x27;m Ziyang — I work solo to turn failing audio, messy multi-column PDFs, and rejected manuscripts into clean, spec-compliant deliverables. Preview a free sample slice before you pay.</p>
-    <div class="badges"><span class="badge">Free sample / pass-fail check first</span><span class="badge">24–48h async turnaround</span><span class="badge">Confidential handling under NDA</span><span class="badge">2 rounds of timestamped revisions</span></div>
+    <nav class="lang-bar" aria-label="Language"><button type="button" class="lang-btn" data-lang="zh-CN">简中</button><button type="button" class="lang-btn" data-lang="zh-TW">繁中</button><button type="button" class="lang-btn active" data-lang="en">EN</button></nav>
+    <div class="eyebrow" data-i18n="eyebrow">Publishing, Audio Compliance &amp; Document Specialist · Solo Under NDA</div>
+    <h1 data-i18n="h1">Fix rejected files fast — ACX mastering, KDP EPUB, bilingual PDF &amp; ATS resumes.</h1>
+    <p class="lead" data-i18n="lead">I&#x27;m Ziyang — I work solo to turn failing audio, messy multi-column PDFs, and rejected manuscripts into clean, spec-compliant deliverables. Preview a free sample slice before you pay.</p>
+    <div class="badges"><span class="badge" data-i18n="b0">Free sample / pass-fail check first</span><span class="badge" data-i18n="b1">24–48h async turnaround</span><span class="badge" data-i18n="b2">Confidential handling under NDA</span><span class="badge" data-i18n="b3">2 rounds of timestamped revisions</span></div>
     <section class="pricing-grid">
       <article class="price-card"><div class="price-name">ACX Audiobook &amp; Podcast Mastering</div><div class="price-val" style="font-size:22px;">$45 / PFH</div><p class="price-note">44.1kHz CBR 192k · RMS -23 to -18 dB · Peak &lt;= -3 dBFS · Noise &lt;= -60 dB. Includes free 3-min mastered sample + pass/fail report.</p></article>
 <article class="price-card"><div class="price-name">Layout-Preserving Bilingual PDF &amp; Table CSV</div><div class="price-val" style="font-size:22px;">$29 / batch</div><p class="price-note">Keeps original formulas and charts intact alongside clean UTF-8 CSV/Excel extraction. Includes free 3-page preview.</p></article>
@@ -85,38 +90,149 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 <article class="price-card"><div class="price-name">KDP EPUB 3.0 &amp; LaTeX Formatting</div><div class="price-val" style="font-size:22px;">$49 / book</div><p class="price-note">Reflowable EPUB 3.0 with verified mimetype, TOC, and XML preflight checks. Includes free 20-page preflight.</p></article>
     </section>
     <section class="cta">
-      <h2>Request your free compliance check or preview slice</h2>
-      <p class="meta" style="margin:6px 0 0;">Share a link to your audio, PDF, manuscript, or resume (Drive / Dropbox / WeTransfer). Zero upfront payment required to test quality.</p>
+      <h2 data-i18n="cta_h2">Request your free compliance check or preview slice</h2>
+      <p class="meta" style="margin:6px 0 0;" data-i18n="cta_meta">Share a link to your audio, PDF, manuscript, or resume (Drive / Dropbox / WeTransfer). Zero upfront payment required to test quality.</p>
       <form id="vertical-intake-form" class="intake-form" novalidate>
         <select class="intake-input" name="plan"><option value="acx_master">ACX Audio Mastering (Free 3-min sample)</option><option value="pdf_ops">Bilingual PDF / Table CSV (Free 3-page preview)</option><option value="ats_audit">ATS Resume Audit &amp; Rebuild (Free score check)</option><option value="kdp_epub">KDP EPUB 3.0 / LaTeX (Free 20-page preflight)</option></select>
         <div class="intake-row">
-          <input class="intake-input" type="email" name="email" maxlength="160" required placeholder="Work email (required)">
+          <input class="intake-input" type="text" name="contact" maxlength="160" required placeholder="Work email or WeChat / Telegram (required)">
           <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// public sample link (Drive / Dropbox / Loom)">
         </div>
         <input class="intake-input" type="text" name="note" maxlength="600" placeholder="Scope, deadline, or target volume (optional)">
         <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
         <div class="actions" style="justify-content:flex-start;margin-top:4px;">
           <button id="v-intake-submit" class="btn" type="submit">Request Free Preview Slice</button>
-          <a class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Ziyang%20Li%20%E2%80%94%20Publishing%2C%20Audio%20Compliance%20%26%20Document%20Specialist">Or email · ziyangli283@gmail.com</a>
+          <a id="v-direct-mail" class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Ziyang%20Li%20%E2%80%94%20Publishing%2C%20Audio%20Compliance%20%26%20Document%20Specialist">Or email · ziyangli283@gmail.com</a>
         </div>
         <div id="v-intake-status" class="intake-status" hidden></div>
       </form>
     </section>
-    <footer>Ziyang Li · Publishing, Audio &amp; Document Compliance · Solo async delivery</footer>
+    <footer data-i18n="footer">Ziyang Li · Publishing, Audio &amp; Document Compliance · Solo async delivery</footer>
   </main>
   <script>
   (function(){
-    var form = document.getElementById("vertical-intake-form");
-    var statusEl = document.getElementById("v-intake-status");
-    var submitBtn = document.getElementById("v-intake-submit");
-    if (!form || !statusEl || !submitBtn) return;
-    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
+    var I18N = {"zh-CN": {"title": "李梓扬 — 音频合规、PDF 双语与文档急修", "eyebrow": "出版 / 音频合规 / 文档排版专家 · 独立签 NDA", "h1": "快速修复退稿文件——ACX 音频母带、KDP EPUB、原版式双语 PDF 与 ATS 简历。", "lead": "我是李梓扬——把不合格音频、多栏乱码 PDF 与退稿文稿整理为一次过审的标准交付件，先看免费样张再付款。", "b0": "先看免费样张 / 过审报告", "b1": "24–48h 异步交付", "b2": "全程签 NDA 保密处理", "b3": "2 轮时间码/定位修改", "cta_h2": "提交文件链接，免费领合规体检或试修样张", "cta_meta": "留下您的微信号、手机号或邮箱，附上音频 / PDF / 文稿网盘链接，先验质再定合作。", "ph_contact": "您的微信号 / 手机号 / 邮箱（必填）", "ph_url": "https:// 样稿或待修文件链接（选填）", "ph_note": "备注：文件页数/时长、交期要求（选填）", "btn_text": "申请免费试修样张", "sending": "提交中...", "sent": "已提交", "ok_msg": "已收到！我将在 24 小时内通过您留下的方式回复免费样张或体检报告。", "err_contact": "请填写至少 3 位有效微信号、手机号或邮箱。", "err_fail": "提交未成功，请检查联系方式或链接，或直接发邮件至 ", "err_net": "网络异常，请直接发邮件至 ", "mail_label": "或直接发邮件 · ziyangli283@gmail.com", "footer": "李梓扬 · 出版、音频与文档合规急修 · 独立异步交付"}, "zh-TW": {"title": "李梓揚 — 音訊合規、PDF 雙語與文件急修", "eyebrow": "出版 / 音訊合規 / 文件排版專家 · 獨立簽 NDA", "h1": "快速修復退稿檔案——ACX 音訊母帶、KDP EPUB、原版式雙語 PDF 與 ATS 履歷。", "lead": "我是李梓揚——把不合格音訊、多欄亂碼 PDF 與退稿文稿整理為合規交付件，先看免費樣張再付款。", "b0": "先看免費樣張 / 過審報告", "b1": "24–48h 非同步交付", "b2": "全程簽 NDA 保密處理", "b3": "2 輪修改", "cta_h2": "提交檔案連結，免費領取合規體檢或試修樣張", "cta_meta": "留下您的 LINE、微信或 Email，附上雲端檔案連結，先驗質再決定。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 樣稿或待修檔案連結（選填）", "ph_note": "備註：頁數/時長與交期（選填）", "btn_text": "申請免費試修樣張", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆免費樣張與體檢報告。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyangli283@gmail.com", "footer": "李梓揚 · 出版、音訊與文件合規急修 · 獨立非同步交付"}, "zh-HK": {"title": "李梓揚 — 音訊合規、PDF 雙語與文件急修", "eyebrow": "出版 / 音訊合規 / 文件排版專家 · 獨立簽 NDA", "h1": "快速修復退稿檔案——ACX 音訊母帶、KDP EPUB、原版式雙語 PDF 與 ATS 履歷。", "lead": "我是李梓揚——把不合格音訊、多欄亂碼 PDF 與退稿文稿整理為合規交付件，先看免費樣張再付款。", "b0": "先看免費樣張 / 過審報告", "b1": "24–48h 非同步交付", "b2": "全程簽 NDA 保密處理", "b3": "2 輪修改", "cta_h2": "提交檔案連結，免費領取合規體檢或試修樣張", "cta_meta": "留下您的 LINE、微信或 Email，附上雲端檔案連結，先驗質再決定。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 樣稿或待修檔案連結（選填）", "ph_note": "備註：頁數/時長與交期（選填）", "btn_text": "申請免費試修樣張", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆免費樣張與體檢報告。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyangli283@gmail.com", "footer": "李梓揚 · 出版、音訊與文件合規急修 · 獨立非同步交付"}, "en": {"title": "Ziyang Li — Publishing, Audio Compliance & Document Specialist", "eyebrow": "Publishing, Audio Compliance & Document Specialist · Solo Under NDA", "h1": "Fix rejected files fast — ACX mastering, KDP EPUB, bilingual PDF & ATS resumes.", "lead": "I'm Ziyang — I work solo to turn failing audio, messy multi-column PDFs, and rejected manuscripts into clean, spec-compliant deliverables. Preview a free sample slice before you pay.", "b0": "Free sample / pass-fail check first", "b1": "24–48h async turnaround", "b2": "Confidential handling under NDA", "b3": "2 rounds of timestamped revisions", "cta_h2": "Request your free compliance check or preview slice", "cta_meta": "Share a link to your audio, PDF, manuscript, or resume (Drive / Dropbox / WeTransfer). Zero upfront payment required to test quality.", "ph_contact": "Work email or WeChat / Telegram (required)", "ph_url": "https:// public sample link (Drive / Dropbox / Loom)", "ph_note": "Scope, deadline, or target volume (optional)", "btn_text": "Request Free Preview Slice", "sending": "Sending...", "sent": "Request Sent", "ok_msg": "Got it — I'll review your file link and reply with your free preview or compliance report within 24h.", "err_contact": "Please enter a valid email, WeChat ID, or phone (min 3 chars).", "err_fail": "Could not submit — check your contact & https:// link, or email ", "err_net": "Network error — please email ", "mail_label": "Or email · ziyangli283@gmail.com", "footer": "Ziyang Li · Publishing, Audio & Document Compliance · Solo async delivery"}};
+    var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
+    var beaconEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
     var fallbackEmail = "ziyangli283@gmail.com";
     var verticalName = "docfix";
     var pageSlug = "docfix-home";
-    var okText = "Got it \u2014 I'll review your file link and reply with your free preview or compliance report within 24h.";
-    var btnLabel = "Request Free Preview Slice";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
+    var qaMuted = false;
+    var vid = "";
+    try {
+      qaMuted = localStorage.getItem("zc_qa") === "1";
+      vid = localStorage.getItem("zc_vid") || "";
+      if (!/^[a-zA-Z0-9_-]{4,32}$/.test(vid)) {
+        vid = "v" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem("zc_vid", vid);
+      }
+    } catch (_e) { vid = "m" + Math.random().toString(36).slice(2, 10); }
+
+    var qLangRaw = "";
+    try { qLangRaw = (new URLSearchParams(location.search || "")).get("lang") || ""; } catch (_q) {}
+    function normLang(raw) {
+      var v = String(raw || "").trim().toLowerCase().replace(/_/g, "-");
+      if (!v) return "";
+      if (v === "zh-tw" || v === "tw" || v.indexOf("hant") !== -1) return "zh-TW";
+      if (v === "zh-hk" || v === "hk" || v === "mo" || v === "zh-mo") return "zh-HK";
+      if (v === "zh-cn" || v === "cn" || v === "zh" || v === "zh-sg" || v.indexOf("hans") !== -1 || v.indexOf("zh") === 0) return "zh-CN";
+      if (v === "en" || v.indexOf("en-") === 0) return "en";
+      return "";
+    }
+    var forcedLang = normLang(qLangRaw);
+    var savedLang = "";
+    try { savedLang = normLang(localStorage.getItem("zc_lang")); } catch (_ls) {}
+    var navLang = "";
+    var navList = [];
+    try {
+      navList = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    } catch (_nl) { navList = []; }
+    for (var ni = 0; ni < navList.length; ni++) {
+      var hit = normLang(navList[ni]);
+      if (hit && hit.indexOf("zh") === 0) { navLang = hit; break; }
+    }
+    if (!navLang) navLang = "en";
+    var activeLang = forcedLang || savedLang || navLang;
+    var hasExplicitPref = Boolean(forcedLang || savedLang);
+
+    function setTxt(key, val) {
+      var el = document.querySelector('[data-i18n="' + key + '"]');
+      if (el && val !== undefined) el.textContent = val;
+    }
+    function applyLang(lang) {
+      var t = I18N[lang] || I18N.en;
+      activeLang = I18N[lang] ? lang : "en";
+      document.documentElement.lang = activeLang;
+      document.title = t.title;
+      var keys = ["eyebrow","h1","lead","b0","b1","b2","b3","cta_h2","cta_meta","footer"];
+      for (var k = 0; k < keys.length; k++) setTxt(keys[k], t[keys[k]]);
+      var cEl = document.querySelector('#vertical-intake-form [name="contact"]');
+      if (cEl) cEl.setAttribute("placeholder", t.ph_contact);
+      var uEl = document.querySelector('#vertical-intake-form [name="raw_url"]');
+      if (uEl) uEl.setAttribute("placeholder", t.ph_url);
+      var nEl = document.querySelector('#vertical-intake-form [name="note"]');
+      if (nEl) nEl.setAttribute("placeholder", t.ph_note);
+      var sBtn = document.getElementById("v-intake-submit");
+      if (sBtn && !sBtn.disabled) sBtn.textContent = t.btn_text;
+      var dm = document.getElementById("v-direct-mail");
+      if (dm) dm.textContent = t.mail_label;
+      var btns = document.querySelectorAll(".lang-btn");
+      for (var b = 0; b < btns.length; b++) {
+        var bl = btns[b].getAttribute("data-lang");
+        var isOn = (bl === activeLang) || (bl === "zh-TW" && activeLang === "zh-HK");
+        btns[b].classList.toggle("active", isOn);
+      }
+    }
+    applyLang(activeLang);
+    var langBtns = document.querySelectorAll(".lang-btn");
+    for (var i = 0; i < langBtns.length; i++) {
+      langBtns[i].addEventListener("click", function(){
+        var pick = this.getAttribute("data-lang") || "en";
+        hasExplicitPref = true;
+        try { localStorage.setItem("zc_lang", pick); } catch (_s) {}
+        applyLang(pick);
+      });
+    }
+    if (beaconEndpoint && !qaMuted) {
+      var pvPayload = { s: pageSlug, e: "page_view", v: vid, m: activeLang };
+      if (isQa) pvPayload.qa = 1;
+      var pvBody = JSON.stringify(pvPayload);
+      try {
+        if (!(navigator.sendBeacon && navigator.sendBeacon(beaconEndpoint, new Blob([pvBody], { type: "text/plain;charset=UTF-8" })))) {
+          fetch(beaconEndpoint, { method: "POST", mode: "cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: pvBody }).catch(function(){});
+        }
+      } catch (_be) {}
+    }
+    if (!hasExplicitPref && beaconEndpoint) {
+      try {
+        var geoUrl = new URL("/v/geo", beaconEndpoint).toString();
+        var ac = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = ac ? setTimeout(function(){ ac.abort(); }, 2000) : null;
+        var fOpts = { method: "GET", credentials: "omit", mode: "cors" };
+        if (ac) fOpts.signal = ac.signal;
+        fetch(geoUrl, fOpts).then(function(res){
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) return null;
+          return res["json"]();
+        }).then(function(d){
+          if (!d || !d.ok || !d.country || hasExplicitPref) return;
+          var cc = String(d.country).toUpperCase();
+          if (activeLang === "en") {
+            if (cc === "CN") applyLang("zh-CN");
+            else if (cc === "TW") applyLang("zh-TW");
+            else if (cc === "HK" || cc === "MO") applyLang("zh-HK");
+          } else if (activeLang === "zh-CN") {
+            if (cc === "TW") applyLang("zh-TW");
+            else if (cc === "HK" || cc === "MO") applyLang("zh-HK");
+          }
+        }).catch(function(){ if (timer) clearTimeout(timer); });
+      } catch (_ge) {}
+    }
+    var form = document.getElementById("vertical-intake-form");
+    var statusEl = document.getElementById("v-intake-status");
+    var submitBtn = document.getElementById("v-intake-submit");
+    if (!form || !statusEl || !submitBtn || !intakeEndpoint) return;
     function showMsg(msg, isErr) {
       statusEl.textContent = msg;
       statusEl.className = isErr ? "intake-status err" : "intake-status";
@@ -124,25 +240,28 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     }
     form.addEventListener("submit", function(ev){
       ev.preventDefault();
+      var t = I18N[activeLang] || I18N.en;
       var fd = new FormData(form);
+      var contactVal = String(fd.get("contact") || "").trim();
+      if (contactVal.length < 3) {
+        showMsg(t.err_contact, true);
+        return;
+      }
       var payload = {
-        email: String(fd.get("email") || "").trim(),
+        contact: contactVal,
         raw_url: String(fd.get("raw_url") || "").trim(),
         plan: String(fd.get("plan") || "").trim(),
         note: String(fd.get("note") || "").trim(),
         company_hp: String(fd.get("company_hp") || "").trim(),
         vertical: verticalName,
         slug: pageSlug,
-        zone: "en",
+        zone: activeLang === "zh-CN" ? "cn" : (activeLang === "en" ? "en" : "tw_hk"),
       };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactVal)) payload.email = contactVal.toLowerCase();
       if (isQa) payload.qa = 1;
-      if (!payload.email) {
-        showMsg("Please enter a valid email address.", true);
-        return;
-      }
       submitBtn.disabled = true;
-      submitBtn.textContent = "Sending...";
-      fetch(endpoint, {
+      submitBtn.textContent = t.sending;
+      fetch(intakeEndpoint, {
         method: "POST",
         mode: "cors",
         headers: { "Content-Type": "application/json" },
@@ -154,17 +273,17 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       }).then(function(out){
         if (out.ok && out.body.ok) {
           form.reset();
-          submitBtn.textContent = "Request Sent";
-          showMsg(okText, false);
+          submitBtn.textContent = t.sent;
+          showMsg(t.ok_msg, false);
         } else {
           submitBtn.disabled = false;
-          submitBtn.textContent = btnLabel;
-          showMsg("Could not submit — check email & https:// link, or email " + fallbackEmail + ".", true);
+          submitBtn.textContent = t.btn_text;
+          showMsg(t.err_fail + fallbackEmail + ".", true);
         }
       }).catch(function(){
         submitBtn.disabled = false;
-        submitBtn.textContent = btnLabel;
-        showMsg("Network error — please email " + fallbackEmail + " directly.", true);
+        submitBtn.textContent = t.btn_text;
+        showMsg(t.err_net + fallbackEmail + ".", true);
       });
     });
   })();

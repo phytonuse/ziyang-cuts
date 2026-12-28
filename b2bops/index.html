@@ -70,14 +70,19 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 .offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
 .offer-tier strong { color: var(--gold); white-space: nowrap; }
 .mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
+.lang-bar { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 14px; }
+.lang-btn { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.lang-btn:hover { color: var(--text); border-color: rgba(232,202,130,0.5); }
+.lang-btn.active { background: var(--gold); color: #11151d; border-color: var(--gold); }
 </style>
 </head>
 <body>
   <main class="wrap">
-    <div class="eyebrow">B2B Data Hygiene &amp; Workflow Operations Consultant · Solo Under NDA</div>
-    <h1>Cut software overhead &amp; clean B2B data — verified lists, n8n migrations &amp; OCR prep.</h1>
-    <p class="lead">I&#x27;m Ziyang — I help small businesses, agencies, and CPA firms replace costly manual work and expensive Zapier bills with clean, self-hosted workflows and verified corporate data.</p>
-    <div class="badges"><span class="badge">Corporate domains only (zero personal webmail)</span><span class="badge">Full handover on your own VPS</span><span class="badge">CPA-ready data prep only (no tax filing)</span><span class="badge">Solo under NDA · Fixed scope</span></div>
+    <nav class="lang-bar" aria-label="Language"><button type="button" class="lang-btn" data-lang="zh-CN">简中</button><button type="button" class="lang-btn" data-lang="zh-TW">繁中</button><button type="button" class="lang-btn active" data-lang="en">EN</button></nav>
+    <div class="eyebrow" data-i18n="eyebrow">B2B Data Hygiene &amp; Workflow Operations Consultant · Solo Under NDA</div>
+    <h1 data-i18n="h1">Cut software overhead &amp; clean B2B data — verified lists, n8n migrations &amp; OCR prep.</h1>
+    <p class="lead" data-i18n="lead">I&#x27;m Ziyang — I help small businesses, agencies, and CPA firms replace costly manual work and expensive Zapier bills with clean, self-hosted workflows and verified corporate data.</p>
+    <div class="badges"><span class="badge" data-i18n="b0">Corporate domains only (zero personal webmail)</span><span class="badge" data-i18n="b1">Full handover on your own VPS</span><span class="badge" data-i18n="b2">CPA-ready data prep only (no tax filing)</span><span class="badge" data-i18n="b3">Solo under NDA · Fixed scope</span></div>
     <section class="pricing-grid">
       <article class="price-card"><div class="price-name">MX-Verified Corporate B2B Lead Lists</div><div class="price-val" style="font-size:22px;">$49 / 1,000 rows</div><p class="price-note">Sourced from public business directories, corporate domains only with live MX checks. Includes free 50-row sample CSV.</p></article>
 <article class="price-card"><div class="price-name">Zapier / Make → Self-Hosted n8n Migration</div><div class="price-val" style="font-size:22px;">$350–$1,200 / workflow</div><p class="price-note">Cut recurring task fees up to 90% with clean handover to your own VPS. Includes free cost breakdown.</p></article>
@@ -85,38 +90,149 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
 <article class="price-card"><div class="price-name">Interactive Web 3D Previews &amp; Native Slide Redesign</div><div class="price-val" style="font-size:22px;">$49 / item · $199 / deck</div><p class="price-note">Web-ready product 3D previews and natively editable PowerPoint decks. Includes free 1-item or 3-slide preview.</p></article>
     </section>
     <section class="cta">
-      <h2>Request your free sample list, cost breakdown, or preview</h2>
-      <p class="meta" style="margin:6px 0 0;">Share your target city/niche, current Zapier/Make bill, or sample file link. Fixed scope upfront, zero lock-in.</p>
+      <h2 data-i18n="cta_h2">Request your free sample list, cost breakdown, or preview</h2>
+      <p class="meta" style="margin:6px 0 0;" data-i18n="cta_meta">Share your target city/niche, current Zapier/Make bill, or sample file link. Fixed scope upfront, zero lock-in.</p>
       <form id="vertical-intake-form" class="intake-form" novalidate>
         <select class="intake-input" name="plan"><option value="b2b_leads">MX-Verified B2B Leads (Free 50-row CSV)</option><option value="n8n_migration">Zapier/Make -&gt; n8n Migration (Free cost plan)</option><option value="invoice_ocr">CPA-Ready Invoice OCR Prep (Free 10-file test)</option><option value="deck_3d">Web 3D / Native Slide Redesign (Free preview)</option></select>
         <div class="intake-row">
-          <input class="intake-input" type="email" name="email" maxlength="160" required placeholder="Work email (required)">
+          <input class="intake-input" type="text" name="contact" maxlength="160" required placeholder="Work email or WeChat / Telegram (required)">
           <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// brief, sample file, or target niche link (optional)">
         </div>
         <input class="intake-input" type="text" name="note" maxlength="600" placeholder="Scope, deadline, or target volume (optional)">
         <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
         <div class="actions" style="justify-content:flex-start;margin-top:4px;">
           <button id="v-intake-submit" class="btn" type="submit">Request Free Sample / Plan</button>
-          <a class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Ziyang%20Li%20%E2%80%94%20B2B%20Data%20Hygiene%20%26%20Workflow%20Operations%20Consultant">Or email · ziyangli283@gmail.com</a>
+          <a id="v-direct-mail" class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Ziyang%20Li%20%E2%80%94%20B2B%20Data%20Hygiene%20%26%20Workflow%20Operations%20Consultant">Or email · ziyangli283@gmail.com</a>
         </div>
         <div id="v-intake-status" class="intake-status" hidden></div>
       </form>
     </section>
-    <footer>Ziyang Li · B2B Data Hygiene &amp; Workflow Operations · Solo async delivery</footer>
+    <footer data-i18n="footer">Ziyang Li · B2B Data Hygiene &amp; Workflow Operations · Solo async delivery</footer>
   </main>
   <script>
   (function(){
-    var form = document.getElementById("vertical-intake-form");
-    var statusEl = document.getElementById("v-intake-status");
-    var submitBtn = document.getElementById("v-intake-submit");
-    if (!form || !statusEl || !submitBtn) return;
-    var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
+    var I18N = {"zh-CN": {"title": "李梓扬 — B2B 线索清洗与工作流降本顾问", "eyebrow": "B2B 数据清洗与工作流降本 · 独立签 NDA", "h1": "砍掉高额软件订阅、清洗 B2B 线索——企业公共邮箱库、n8n 迁移与票据 OCR 预处理。", "lead": "我是李梓扬——帮中小企业与代理机构把昂贵手工活和 Zapier 账单换成自托管稳定流程与已验活企业线索。", "b0": "仅收企业域名邮箱（剔除个人号）", "b1": "全套交付至您自有 VPS", "b2": "仅做财税前数据预处理", "b3": "独立签 NDA · 固定范围一口价", "cta_h2": "领取免费样本名单或成本测算表", "cta_meta": "留下您的微信号、手机号或邮箱，说明目标行业/地区或现有工作流账单。", "ph_contact": "您的微信号 / 手机号 / 邮箱（必填）", "ph_url": "https:// 需求文档或样本链接（选填）", "ph_note": "备注：目标城市/行业、月预算或交期（选填）", "btn_text": "领取免费样本 / 方案", "sending": "提交中...", "sent": "已提交", "ok_msg": "已收到！我将在 24 小时内通过您留下的方式回复免费样本或迁移方案。", "err_contact": "请填写至少 3 位有效微信号、手机号或邮箱。", "err_fail": "提交未成功，请检查联系方式或链接，或直接发邮件至 ", "err_net": "网络异常，请直接发邮件至 ", "mail_label": "或直接发邮件 · ziyangli283@gmail.com", "footer": "李梓扬 · B2B 数据清洗与工作流降本 · 独立异步交付"}, "zh-TW": {"title": "李梓揚 — B2B 線索清洗與工作流降本顧問", "eyebrow": "B2B 數據清洗與工作流降本 · 獨立簽 NDA", "h1": "削減高額軟體訂閱、清洗 B2B 名單——企業公開信箱庫、n8n 遷移與票據 OCR 預處理。", "lead": "我是李梓揚——協助中小企業與代理團隊把重複手工與 Zapier 帳單換成自託管流程與已驗活企業名單。", "b0": "僅收企業網域信箱（剔除個人號）", "b1": "完整交付至您自有 VPS", "b2": "僅做會計前數據預處理", "b3": "獨立簽 NDA · 固定範圍報價", "cta_h2": "領取免費樣本名單或成本試算", "cta_meta": "留下您的 LINE、微信或 Email，說明目標行業或現有工作流費用。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 需求或樣本連結（選填）", "ph_note": "備註：目標地區/行業或交期（選填）", "btn_text": "領取免費樣本 / 方案", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆樣本或遷移方案。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyangli283@gmail.com", "footer": "李梓揚 · B2B 數據清洗與工作流降本 · 獨立非同步交付"}, "zh-HK": {"title": "李梓揚 — B2B 線索清洗與工作流降本顧問", "eyebrow": "B2B 數據清洗與工作流降本 · 獨立簽 NDA", "h1": "削減高額軟體訂閱、清洗 B2B 名單——企業公開信箱庫、n8n 遷移與票據 OCR 預處理。", "lead": "我是李梓揚——協助中小企業與代理團隊把重複手工與 Zapier 帳單換成自託管流程與已驗活企業名單。", "b0": "僅收企業網域信箱（剔除個人號）", "b1": "完整交付至您自有 VPS", "b2": "僅做會計前數據預處理", "b3": "獨立簽 NDA · 固定範圍報價", "cta_h2": "領取免費樣本名單或成本試算", "cta_meta": "留下您的 LINE、微信或 Email，說明目標行業或現有工作流費用。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 需求或樣本連結（選填）", "ph_note": "備註：目標地區/行業或交期（選填）", "btn_text": "領取免費樣本 / 方案", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆樣本或遷移方案。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyangli283@gmail.com", "footer": "李梓揚 · B2B 數據清洗與工作流降本 · 獨立非同步交付"}, "en": {"title": "Ziyang Li — B2B Data Hygiene & Workflow Operations Consultant", "eyebrow": "B2B Data Hygiene & Workflow Operations Consultant · Solo Under NDA", "h1": "Cut software overhead & clean B2B data — verified lists, n8n migrations & OCR prep.", "lead": "I'm Ziyang — I help small businesses, agencies, and CPA firms replace costly manual work and expensive Zapier bills with clean, self-hosted workflows and verified corporate data.", "b0": "Corporate domains only (zero personal webmail)", "b1": "Full handover on your own VPS", "b2": "CPA-ready data prep only (no tax filing)", "b3": "Solo under NDA · Fixed scope", "cta_h2": "Request your free sample list, cost breakdown, or preview", "cta_meta": "Share your target city/niche, current Zapier/Make bill, or sample file link. Fixed scope upfront, zero lock-in.", "ph_contact": "Work email or WeChat / Telegram (required)", "ph_url": "https:// brief, sample file, or target niche link (optional)", "ph_note": "Scope, deadline, or target volume (optional)", "btn_text": "Request Free Sample / Plan", "sending": "Sending...", "sent": "Request Sent", "ok_msg": "Got it — I'll review your scope and reply with your free sample or migration plan within 24h.", "err_contact": "Please enter a valid email, WeChat ID, or phone (min 3 chars).", "err_fail": "Could not submit — check your contact & https:// link, or email ", "err_net": "Network error — please email ", "mail_label": "Or email · ziyangli283@gmail.com", "footer": "Ziyang Li · B2B Data Hygiene & Workflow Operations · Solo async delivery"}};
+    var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
+    var beaconEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
     var fallbackEmail = "ziyangli283@gmail.com";
     var verticalName = "b2bops";
     var pageSlug = "b2bops-home";
-    var okText = "Got it \u2014 I'll review your scope and reply with your free sample or migration plan within 24h.";
-    var btnLabel = "Request Free Sample / Plan";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
+    var qaMuted = false;
+    var vid = "";
+    try {
+      qaMuted = localStorage.getItem("zc_qa") === "1";
+      vid = localStorage.getItem("zc_vid") || "";
+      if (!/^[a-zA-Z0-9_-]{4,32}$/.test(vid)) {
+        vid = "v" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem("zc_vid", vid);
+      }
+    } catch (_e) { vid = "m" + Math.random().toString(36).slice(2, 10); }
+
+    var qLangRaw = "";
+    try { qLangRaw = (new URLSearchParams(location.search || "")).get("lang") || ""; } catch (_q) {}
+    function normLang(raw) {
+      var v = String(raw || "").trim().toLowerCase().replace(/_/g, "-");
+      if (!v) return "";
+      if (v === "zh-tw" || v === "tw" || v.indexOf("hant") !== -1) return "zh-TW";
+      if (v === "zh-hk" || v === "hk" || v === "mo" || v === "zh-mo") return "zh-HK";
+      if (v === "zh-cn" || v === "cn" || v === "zh" || v === "zh-sg" || v.indexOf("hans") !== -1 || v.indexOf("zh") === 0) return "zh-CN";
+      if (v === "en" || v.indexOf("en-") === 0) return "en";
+      return "";
+    }
+    var forcedLang = normLang(qLangRaw);
+    var savedLang = "";
+    try { savedLang = normLang(localStorage.getItem("zc_lang")); } catch (_ls) {}
+    var navLang = "";
+    var navList = [];
+    try {
+      navList = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    } catch (_nl) { navList = []; }
+    for (var ni = 0; ni < navList.length; ni++) {
+      var hit = normLang(navList[ni]);
+      if (hit && hit.indexOf("zh") === 0) { navLang = hit; break; }
+    }
+    if (!navLang) navLang = "en";
+    var activeLang = forcedLang || savedLang || navLang;
+    var hasExplicitPref = Boolean(forcedLang || savedLang);
+
+    function setTxt(key, val) {
+      var el = document.querySelector('[data-i18n="' + key + '"]');
+      if (el && val !== undefined) el.textContent = val;
+    }
+    function applyLang(lang) {
+      var t = I18N[lang] || I18N.en;
+      activeLang = I18N[lang] ? lang : "en";
+      document.documentElement.lang = activeLang;
+      document.title = t.title;
+      var keys = ["eyebrow","h1","lead","b0","b1","b2","b3","cta_h2","cta_meta","footer"];
+      for (var k = 0; k < keys.length; k++) setTxt(keys[k], t[keys[k]]);
+      var cEl = document.querySelector('#vertical-intake-form [name="contact"]');
+      if (cEl) cEl.setAttribute("placeholder", t.ph_contact);
+      var uEl = document.querySelector('#vertical-intake-form [name="raw_url"]');
+      if (uEl) uEl.setAttribute("placeholder", t.ph_url);
+      var nEl = document.querySelector('#vertical-intake-form [name="note"]');
+      if (nEl) nEl.setAttribute("placeholder", t.ph_note);
+      var sBtn = document.getElementById("v-intake-submit");
+      if (sBtn && !sBtn.disabled) sBtn.textContent = t.btn_text;
+      var dm = document.getElementById("v-direct-mail");
+      if (dm) dm.textContent = t.mail_label;
+      var btns = document.querySelectorAll(".lang-btn");
+      for (var b = 0; b < btns.length; b++) {
+        var bl = btns[b].getAttribute("data-lang");
+        var isOn = (bl === activeLang) || (bl === "zh-TW" && activeLang === "zh-HK");
+        btns[b].classList.toggle("active", isOn);
+      }
+    }
+    applyLang(activeLang);
+    var langBtns = document.querySelectorAll(".lang-btn");
+    for (var i = 0; i < langBtns.length; i++) {
+      langBtns[i].addEventListener("click", function(){
+        var pick = this.getAttribute("data-lang") || "en";
+        hasExplicitPref = true;
+        try { localStorage.setItem("zc_lang", pick); } catch (_s) {}
+        applyLang(pick);
+      });
+    }
+    if (beaconEndpoint && !qaMuted) {
+      var pvPayload = { s: pageSlug, e: "page_view", v: vid, m: activeLang };
+      if (isQa) pvPayload.qa = 1;
+      var pvBody = JSON.stringify(pvPayload);
+      try {
+        if (!(navigator.sendBeacon && navigator.sendBeacon(beaconEndpoint, new Blob([pvBody], { type: "text/plain;charset=UTF-8" })))) {
+          fetch(beaconEndpoint, { method: "POST", mode: "cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: pvBody }).catch(function(){});
+        }
+      } catch (_be) {}
+    }
+    if (!hasExplicitPref && beaconEndpoint) {
+      try {
+        var geoUrl = new URL("/v/geo", beaconEndpoint).toString();
+        var ac = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = ac ? setTimeout(function(){ ac.abort(); }, 2000) : null;
+        var fOpts = { method: "GET", credentials: "omit", mode: "cors" };
+        if (ac) fOpts.signal = ac.signal;
+        fetch(geoUrl, fOpts).then(function(res){
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) return null;
+          return res["json"]();
+        }).then(function(d){
+          if (!d || !d.ok || !d.country || hasExplicitPref) return;
+          var cc = String(d.country).toUpperCase();
+          if (activeLang === "en") {
+            if (cc === "CN") applyLang("zh-CN");
+            else if (cc === "TW") applyLang("zh-TW");
+            else if (cc === "HK" || cc === "MO") applyLang("zh-HK");
+          } else if (activeLang === "zh-CN") {
+            if (cc === "TW") applyLang("zh-TW");
+            else if (cc === "HK" || cc === "MO") applyLang("zh-HK");
+          }
+        }).catch(function(){ if (timer) clearTimeout(timer); });
+      } catch (_ge) {}
+    }
+    var form = document.getElementById("vertical-intake-form");
+    var statusEl = document.getElementById("v-intake-status");
+    var submitBtn = document.getElementById("v-intake-submit");
+    if (!form || !statusEl || !submitBtn || !intakeEndpoint) return;
     function showMsg(msg, isErr) {
       statusEl.textContent = msg;
       statusEl.className = isErr ? "intake-status err" : "intake-status";
@@ -124,25 +240,28 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     }
     form.addEventListener("submit", function(ev){
       ev.preventDefault();
+      var t = I18N[activeLang] || I18N.en;
       var fd = new FormData(form);
+      var contactVal = String(fd.get("contact") || "").trim();
+      if (contactVal.length < 3) {
+        showMsg(t.err_contact, true);
+        return;
+      }
       var payload = {
-        email: String(fd.get("email") || "").trim(),
+        contact: contactVal,
         raw_url: String(fd.get("raw_url") || "").trim(),
         plan: String(fd.get("plan") || "").trim(),
         note: String(fd.get("note") || "").trim(),
         company_hp: String(fd.get("company_hp") || "").trim(),
         vertical: verticalName,
         slug: pageSlug,
-        zone: "en",
+        zone: activeLang === "zh-CN" ? "cn" : (activeLang === "en" ? "en" : "tw_hk"),
       };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactVal)) payload.email = contactVal.toLowerCase();
       if (isQa) payload.qa = 1;
-      if (!payload.email) {
-        showMsg("Please enter a valid email address.", true);
-        return;
-      }
       submitBtn.disabled = true;
-      submitBtn.textContent = "Sending...";
-      fetch(endpoint, {
+      submitBtn.textContent = t.sending;
+      fetch(intakeEndpoint, {
         method: "POST",
         mode: "cors",
         headers: { "Content-Type": "application/json" },
@@ -154,17 +273,17 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       }).then(function(out){
         if (out.ok && out.body.ok) {
           form.reset();
-          submitBtn.textContent = "Request Sent";
-          showMsg(okText, false);
+          submitBtn.textContent = t.sent;
+          showMsg(t.ok_msg, false);
         } else {
           submitBtn.disabled = false;
-          submitBtn.textContent = btnLabel;
-          showMsg("Could not submit — check email & https:// link, or email " + fallbackEmail + ".", true);
+          submitBtn.textContent = t.btn_text;
+          showMsg(t.err_fail + fallbackEmail + ".", true);
         }
       }).catch(function(){
         submitBtn.disabled = false;
-        submitBtn.textContent = btnLabel;
-        showMsg("Network error — please email " + fallbackEmail + " directly.", true);
+        submitBtn.textContent = t.btn_text;
+        showMsg(t.err_net + fallbackEmail + ".", true);
       });
     });
   })();
