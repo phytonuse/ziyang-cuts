@@ -7,147 +7,204 @@
   <meta name="description" content="Short-form, podcast clip, and executive talking-head video editing with 48h turnaround, editable XML + SRT, and restrained pacing.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ziyang Li — Independent Video Editor">
-  <meta property="og:description" content="Tight cuts &amp; restrained captions for founders, podcasts, and agencies.">
+  <meta property="og:description" content="Tight cuts &amp; restrained captions that hold attention.">
   <meta property="og:url" content="https://phytonuse.github.io/ziyang-cuts/">
   <meta name="twitter:card" content="summary">
   <style>
-:root { --bg: #0b0e14; --card: #121722; --border: #232a3a; --text: #f3f5f8; --muted: #98a2b3; --gold: #e8ca82; }
+:root { --bg: #050505; --surface: #0D0D10; --surface-2: #141418; --card: #0D0D10; --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.22); --text: #FAFAFA; --muted: #A1A1AA; --accent: #FFFFFF; --gold: #E4E4E7; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: radial-gradient(circle at top, #151c2c 0%, var(--bg) 52%); color: var(--text); line-height: 1.55; }
-.wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px 72px; }
-.eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 10px; }
-h1 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.02em; }
-.lead { color: var(--muted); font-size: 17px; max-width: 660px; margin: 0 0 28px; }
-.badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
-.badge { border: 1px solid var(--border); background: rgba(255,255,255,0.03); padding: 7px 12px; border-radius: 999px; font-size: 13px; color: #d8dee9; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.wrap { max-width: 1020px; margin: 0 auto; padding: 0 22px 64px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.brand { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); text-decoration: none; white-space: nowrap; }
+.nav-cta { display: inline-flex; align-items: center; background: #FAFAFA; color: #050505; text-decoration: none; font-weight: 700; font-size: 12px; padding: 8px 14px; border-radius: 999px; white-space: nowrap; transition: opacity .15s; }
+.nav-cta:hover { opacity: 0.88; }
+.hero { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 44px; align-items: center; padding: 38px 0 46px; }
+.hero-copy { min-width: 0; }
+.eyebrow { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+h1 { font-size: clamp(26px, 4.2vw, 44px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.03em; font-weight: 700; color: var(--text); }
+.lead { color: var(--muted); font-size: 16px; max-width: 560px; margin: 0; line-height: 1.6; }
+.metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; color: #D4D4D8; margin: 20px 0 26px; }
+.metric-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.metric-dot { width: 4px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.45); display: inline-block; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stage-wrap { display: flex; flex-direction: column; align-items: center; }
+.stage { background: #0B0B0E; border: 1px solid rgba(255,255,255,0.14); border-radius: 26px; padding: 10px; box-shadow: 0 28px 90px rgba(0,0,0,0.85); max-width: 320px; width: 100%; margin: 0 auto; }
+.stage video { width: 100%; aspect-ratio: 9 / 16; max-height: 540px; object-fit: cover; border-radius: 18px; background: #000; display: block; }
+.reel-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.reel-tab { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.reel-tab:hover { color: var(--text); border-color: var(--border-strong); }
+.reel-tab.active { background: #FAFAFA; color: #050505; border-color: #FAFAFA; }
+.reel-meta { font-size: 12px; color: var(--muted); text-align: center; margin: 8px 4px 0; max-width: 320px; }
+.section-block { padding-top: 34px; border-top: 1px solid var(--border); }
+.section-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; font-weight: 600; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 30px; }
+.badge { border: 1px solid var(--border); background: rgba(255,255,255,0.03); padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #D4D4D8; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
 .card h2 { font-size: 16px; margin: 0 0 4px; }
-.meta { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
-video { width: 100%; max-height: 620px; border-radius: 12px; background: #05070b; display: block; }
-.cta { margin-top: 40px; padding: 26px; border: 1px solid var(--border); border-radius: 16px; background: rgba(232,202,130,0.05); }
-.btn { display: inline-block; margin-top: 10px; background: var(--gold); color: #11151d; text-decoration: none; font-weight: 700; padding: 11px 20px; border-radius: 10px; font-size: 14px; }
-footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 20px; }
+.meta { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.55; }
+video { width: 100%; max-height: 620px; border-radius: 12px; background: #000; display: block; }
+.cta { margin-top: 44px; padding: 28px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.cta h2 { margin: 0 0 6px; font-size: clamp(20px, 2.8vw, 24px); letter-spacing: -0.02em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; margin-top: 0; background: #FAFAFA; color: #050505; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 999px; font-size: 14px; border: 0; cursor: pointer; transition: opacity .15s; }
+.btn:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 20px; }
 .spec-wrap { max-width: 520px; margin: 0 auto; padding: 36px 18px 56px; text-align: center; }
 .spec-wrap h1 { font-size: 24px; margin-bottom: 8px; }
 .spec-note { color: var(--muted); font-size: 14px; margin: 18px 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 0; }
 .actions .btn { margin-top: 0; }
-.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-.li-box { margin-top: 22px; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
+.btn-ghost:hover { background: rgba(255,255,255,0.06); opacity: 1; }
+.li-box { margin-top: 22px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
 .li-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.li-title { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
-.btn-sm { background: rgba(232,202,130,0.14); color: var(--gold); border: 1px solid rgba(232,202,130,0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-.li-text { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: #e2e8f0; line-height: 1.5; }
-.trust-bar { margin-top: 16px; font-size: 12px; color: #cbd5e1; border: 1px solid var(--border); background: rgba(255,255,255,0.03); border-radius: 10px; padding: 9px 12px; }
-.fb-box { margin-top: 16px; border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 14px 14px 12px; }
-.fb-q { font-size: 13px; color: #d8dee9; margin: 0 0 10px; font-weight: 600; }
+.li-title { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.btn-sm { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.li-text { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: #E4E4E7; line-height: 1.5; }
+.trust-bar { margin-top: 16px; font-size: 12px; color: #D4D4D8; border: 1px solid var(--border); background: rgba(255,255,255,0.03); border-radius: 10px; padding: 9px 12px; }
+.fb-box { margin-top: 16px; border: 1px solid var(--border); background: var(--surface); border-radius: 14px; padding: 14px 14px 12px; }
+.fb-q { font-size: 13px; color: #D4D4D8; margin: 0 0 10px; font-weight: 600; }
 .fb-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.fb-btn { background: rgba(255,255,255,0.04); color: #e2e8f0; border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
-.fb-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); background: rgba(232,202,130,0.09); }
-.fb-btn.picked { border-color: var(--gold); color: #11151d; background: var(--gold); }
+.fb-btn { background: rgba(255,255,255,0.04); color: #E4E4E7; border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.fb-btn:hover:not(:disabled) { border-color: #FAFAFA; color: #FAFAFA; background: rgba(255,255,255,0.08); }
+.fb-btn.picked { border-color: #FAFAFA; color: #050505; background: #FAFAFA; }
 .fb-btn:disabled { cursor: default; opacity: 0.55; }
 .fb-btn.picked:disabled { opacity: 1; }
-.fb-thanks { margin-top: 10px; font-size: 12px; color: var(--gold); font-weight: 600; }
-.intake-form { margin-top: 16px; display: grid; gap: 10px; max-width: 640px; }
+.fb-thanks { margin-top: 10px; font-size: 12px; color: #FAFAFA; font-weight: 600; }
+.intake-form { margin-top: 18px; display: grid; gap: 12px; max-width: 560px; }
 .intake-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-.intake-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px; }
-.intake-input:focus { outline: none; border-color: var(--gold); }
-.intake-status { font-size: 13px; color: var(--gold); font-weight: 600; margin-top: 4px; }
-.intake-status.err { color: #f87171; }
+.intake-input { width: 100%; background: #050505; color: #FAFAFA; border: 1px solid var(--border-strong); border-radius: 12px; padding: 13px 14px; font-family: inherit; font-size: 15px; }
+.intake-input::placeholder { color: #71717A; }
+.intake-input:focus { outline: none; border-color: #FAFAFA; }
+.intake-status { font-size: 13px; color: #FAFAFA; font-weight: 600; margin-top: 4px; }
+.intake-status.err { color: #F87171; }
 .hp-wrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
-.price-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-.price-card.featured { border-color: rgba(232,202,130,0.65); background: rgba(232,202,130,0.05); }
-.price-name { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
-.price-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
-.price-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
-.price-note { font-size: 13px; color: #d8dee9; margin: 0; }
-.offer-box { margin-top: 16px; text-align: left; border: 1px solid rgba(232,202,130,0.55); background: var(--card); border-radius: 14px; padding: 16px; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+.price-card.featured { border-color: rgba(255,255,255,0.34); background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, var(--surface) 100%); }
+.price-name { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.price-card.featured .price-name { color: var(--text); }
+.price-val { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 4px; color: var(--text); }
+.price-unit { font-size: 14px; color: var(--muted); font-weight: 500; }
+.price-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+.price-note { font-size: 13px; color: #D4D4D8; margin: 0; line-height: 1.55; }
+.offer-box { margin-top: 16px; text-align: left; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 14px; padding: 16px; }
 .offer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.offer-title { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+.offer-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
 .offer-close { background: transparent; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
-.offer-tiers { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #e2e8f0; }
+.offer-tiers { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: #E4E4E7; }
 .offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
-.offer-tier strong { color: var(--gold); white-space: nowrap; }
+.offer-tier strong { color: var(--text); white-space: nowrap; }
 .mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
-.lang-bar { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 14px; }
-.lang-btn { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
-.lang-btn:hover { color: var(--text); border-color: rgba(232,202,130,0.5); }
-.lang-btn.active { background: var(--gold); color: #11151d; border-color: var(--gold); }
+@media (max-width: 768px) {
+  .wrap { padding: 0 16px 48px; }
+  .topbar { padding: 12px 0; }
+  .hero { grid-template-columns: 1fr; gap: 18px; padding: 18px 0 28px; }
+  .eyebrow { margin-bottom: 6px; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  .lead { font-size: 14px; }
+  .metrics { margin: 12px 0 16px; font-size: 12px; gap: 6px 12px; }
+  .stage { max-width: 248px; padding: 8px; border-radius: 22px; }
+  .stage video { max-height: 46vh; border-radius: 15px; }
+  .reel-meta { font-size: 11px; margin-top: 6px; }
+  .cta { padding: 20px; margin-top: 32px; }
+}
 </style>
+  <script>
+  (function(){
+    var q = "";
+    try { q = String((new URLSearchParams(location.search || "")).get("lang") || "").trim().toLowerCase().replace(/_/g, "-"); } catch (_q) {}
+    if (q === "en") { try { sessionStorage.setItem("zc_routed", "en"); } catch (_s) {} return; }
+    if (q === "cn" || q === "zh-cn" || q === "zh" || q === "hans") { try { sessionStorage.setItem("zc_routed", "cn"); } catch (_s) {} location.replace("cn/"); return; }
+    if (q === "tw" || q === "zh-tw" || q === "hk" || q === "zh-hk" || q === "hant") { try { sessionStorage.setItem("zc_routed", "tw"); } catch (_s) {} location.replace("tw/"); return; }
+    var routed = "";
+    try { routed = sessionStorage.getItem("zc_routed") || ""; } catch (_r) {}
+    if (routed) return;
+    var langs = [];
+    try { langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""]; } catch (_n) {}
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i] || "").trim().toLowerCase().replace(/_/g, "-");
+      if (!l) continue;
+      if (l === "zh-tw" || l === "zh-hk" || l === "zh-mo" || l.indexOf("hant") !== -1) {
+        try { sessionStorage.setItem("zc_routed", "tw"); } catch (_s1) {}
+        location.replace("tw/");
+        return;
+      }
+      if (l.indexOf("zh") === 0) {
+        try { sessionStorage.setItem("zc_routed", "cn"); } catch (_s2) {}
+        location.replace("cn/");
+        return;
+      }
+    }
+  })();
+  </script>
 </head>
 <body>
   <main class="wrap">
-    <nav class="lang-bar" aria-label="Language"><button type="button" class="lang-btn" data-lang="zh-CN">简中</button><button type="button" class="lang-btn" data-lang="zh-TW">繁中</button><button type="button" class="lang-btn active" data-lang="en">EN</button></nav>
-    <div class="eyebrow" data-i18n="eyebrow">Independent Video Editor · Solo Under NDA</div>
-    <h1 data-i18n="h1">Tight cuts &amp; restrained captions for founders, podcasts, and agencies.</h1>
-    <p class="lead" data-i18n="lead">I'm Ziyang — I turn long interviews and talking-head footage into crisp 30–60s Shorts, Reels, and LinkedIn clips built to hold attention without noisy effects.</p>
-    <div class="badges">
-      <span class="badge" data-i18n="b0">48h turnaround (free if I miss it)</span>
-      <span class="badge" data-i18n="b1">2 rounds of timestamped revisions (Brand Kit locked)</span>
-      <span class="badge" data-i18n="b2">Editable Premiere / Resolve XML + clean SRT</span>
-      <span class="badge" data-i18n="b3">2 opening hook options on request</span>
-    </div>
-    <section class="grid">
-      <article class="card"><h2 data-i18n="card_title_0">Before / After · Executive Talking-Head</h2><p class="meta" data-i18n="card_meta_0">Restrained B2B pacing, leveled audio, sharp captions. Source footage: World Economic Forum (CC BY 3.0).</p><video src="assets/sample_b2b_before_after.mp4" poster="assets/sample_b2b_before_after_poster.jpg" controls playsinline preload="metadata"></video></article>
-<article class="card"><h2 data-i18n="card_title_1">Short-Form Pacing · Dynamic Captions</h2><p class="meta" data-i18n="card_meta_1">Tight cut rhythm and high-legibility mobile subtitles for Reels / Shorts / TikTok.</p><video src="assets/sample_shortform_pacing.mp4" poster="assets/sample_shortform_pacing_poster.jpg" controls playsinline preload="metadata"></video></article>
-    </section>
-    <section class="pricing-grid" aria-label="Transparent rates">
-      <div id="card-whitelabel" class="price-card featured" hidden>
-        <div class="price-name" data-i18n="wl_name">工作室白标现结试单</div>
-        <div class="price-val" data-i18n="wl_val">¥30–¥50<span style="font-size:14px;color:var(--muted);font-weight:500;">/条</span></div>
-        <p class="price-sub" data-i18n="wl_sub">适合剪辑工作室 / MCN 溢出单</p>
-        <p class="price-note" data-i18n="wl_note">24h 交付，锁风格模板，免沟通扯皮，支持稳定承接。</p>
+    <header class="topbar">
+      <span class="brand">ZIYANG LI</span>
+      <a class="nav-cta" href="#intake">15s Free Test</a>
+    </header>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Independent Video Editor · Solo Under NDA</div>
+        <h1>Tight cuts &amp; restrained captions that hold attention.</h1>
+        <p class="lead">Long interviews and talking-head footage turned into sharp 30–60s Shorts, Reels, and LinkedIn clips — delivered in 48h.</p>
+        <div class="metrics"><span class="metric-item"><span class="metric-dot" aria-hidden="true"></span>48h turnaround</span><span class="metric-item"><span class="metric-dot" aria-hidden="true"></span>Editable XML + clean SRT</span><span class="metric-item"><span class="metric-dot" aria-hidden="true"></span>2 rounds of timestamped revisions (Brand Kit locked)</span></div>
+        <div class="hero-actions">
+          <a class="btn" href="#intake">Request 15s Test Clip</a>
+        </div>
       </div>
+      <div class="stage-wrap"><div class="stage"><video id="reel-player" src="assets/sample_b2b_before_after.mp4" poster="assets/sample_b2b_before_after_poster.jpg" controls playsinline preload="metadata"></video></div><div class="reel-tabs"><button type="button" class="reel-tab active" data-reel-idx="0">Before / After</button><button type="button" class="reel-tab" data-reel-idx="1">Short-Form Pacing</button></div><p id="reel-caption" class="reel-meta">Restrained B2B pacing, leveled audio, sharp captions. Source footage: World Economic Forum (CC BY 3.0).</p></div>
+    </section>
+    <section class="section-block" aria-label="Transparent rates">
+      <div class="section-label">Transparent rates</div>
+      <div class="pricing-grid">
       <div class="price-card featured">
-        <div class="price-name" data-i18n="p0_name">3-Clip Starter Pack</div>
-        <div class="price-val" data-i18n="p0_val">$49</div>
-        <p class="price-sub" data-i18n="p0_sub">One-time intro trial (first order only)</p>
-        <p class="price-note" data-i18n="p0_note">3 edited vertical clips, 48h delivery, Brand Kit locked.</p>
+        <div class="price-name">3-Clip Starter Pack</div>
+        <div class="price-val">$49</div>
+        <p class="price-sub">One-time intro trial (first order only)</p>
+        <p class="price-note">3 edited vertical clips, 48h delivery, Brand Kit locked.</p>
       </div>
       <div class="price-card">
-        <div class="price-name" data-i18n="p1_name">Monthly Partner (12 Clips)</div>
-        <div class="price-val" data-i18n="p1_val">$561<span style="font-size:14px;color:var(--muted);font-weight:500;">/mo</span></div>
-        <p class="price-sub" data-i18n="p1_sub">$46.75/clip · Zero watermarks</p>
-        <p class="price-note" data-i18n="p1_note">2 opening hook options on request, editable XML + clean SRT.</p>
+        <div class="price-name">Monthly Partner (12 Clips)</div>
+        <div class="price-val">$561<span class="price-unit">/mo</span></div>
+        <p class="price-sub">$46.75/clip · Zero watermarks</p>
+        <p class="price-note">2 opening hook options on request, editable XML + clean SRT.</p>
       </div>
       <div class="price-card">
-        <div class="price-name" data-i18n="p2_name">Dedicated Async (30 Clips)</div>
-        <div class="price-val" data-i18n="p2_val">$1,200–$2,500<span style="font-size:14px;color:var(--muted);font-weight:500;">/mo</span></div>
-        <p class="price-sub" data-i18n="p2_sub">Non-exclusive async retainer</p>
-        <p class="price-note" data-i18n="p2_note">Solo under NDA, 2 rounds of timestamped revisions (Brand Kit locked).</p>
+        <div class="price-name">Dedicated Async (30 Clips)</div>
+        <div class="price-val">$1,200–$2,500<span class="price-unit">/mo</span></div>
+        <p class="price-sub">Non-exclusive async retainer</p>
+        <p class="price-note">Solo under NDA, 2 rounds of timestamped revisions (Brand Kit locked).</p>
+      </div>
       </div>
     </section>
-    <section class="cta">
-      <h2 data-i18n="cta_h2">Want to see how a cut looks on your own voice?</h2>
-      <p class="meta" style="margin:6px 0 0;" data-i18n="cta_meta">Send a link to any public episode or clip (YouTube / Drive / Dropbox / Loom) — I'll cut a quick 15-second test sample first so you can judge pacing before talking scope. Available for English, Mandarin, Cantonese, Japanese &amp; multilingual footage.</p>
+    <section id="intake" class="cta">
+      <h2>See how a cut looks on your own voice.</h2>
+      <p class="meta" style="margin:0;">Drop your work email or Telegram and an optional public episode link — I&#x27;ll cut a quick 15s test sample before talking scope.</p>
       <form id="intake-form" class="intake-form" novalidate>
-        <div class="intake-row">
-          <input class="intake-input" type="text" name="name" maxlength="120" placeholder="Your name (optional)">
-          <input id="intake-contact" class="intake-input" type="text" name="contact" maxlength="160" required placeholder="Work email or WeChat / Telegram (required)">
-        </div>
-        <div class="intake-row">
-          <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// public video / Drive / Dropbox / Loom link">
-          <input class="intake-input" type="text" name="brand_hex" maxlength="7" placeholder="Brand accent hex, e.g. #E8CA82 (optional)">
-        </div>
-        <input class="intake-input" type="text" name="note" maxlength="600" placeholder="Notes: monthly volume, pacing reference, or target platform (optional)">
+        <input id="intake-contact" class="intake-input" type="text" name="contact" maxlength="160" required placeholder="Work email or Telegram (required)">
+        <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// public video / Drive / Loom link (optional)">
         <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
-        <div class="actions" style="justify-content:flex-start;margin-top:4px;">
+        <div class="actions" style="justify-content:flex-start;margin-top:4px;flex-direction:column;align-items:flex-start;gap:6px;">
           <button id="intake-submit" class="btn" type="submit">Send 15s Test Clip Request</button>
-          <a id="direct-mail" class="btn btn-ghost" href="mailto:ziyangli283@gmail.com?subject=Quick%2015s%20test%20cut">Or email directly · ziyangli283@gmail.com</a>
+          <a id="direct-mail" class="mail-fallback" href="mailto:ziyangli283@gmail.com?subject=Quick%2015s%20test%20cut">Or email directly · ziyangli283@gmail.com</a>
         </div>
         <div id="intake-status" class="intake-status" hidden></div>
       </form>
     </section>
-    <footer data-i18n="footer">Ziyang Li · Independent Video Editor · Clean async workflow via Drive / Frame / Dropbox</footer>
+    <footer>Ziyang Li · Independent Video Editor · Clean async workflow via Drive / Frame / Dropbox</footer>
   </main>
   <script>
   (function(){
-    var I18N = {"zh-CN": {"title": "李梓扬 — 独立短视频与口播剪辑师", "eyebrow": "独立短视频剪辑师 · 一对一签署 NDA", "h1": "利落节奏与克制字幕，专为创始人、播客与内容机构打造的竖屏成片。", "lead": "我是李梓扬——把长访谈和口播原片精剪成 30–60 秒高留存竖屏视频，无廉价花字噪音，交付即用。", "b0": "48h 稳定交付（超时免单）", "b1": "2 轮时间码修改（锁定风格模板）", "b2": "可编辑工程 XML / 剪映草稿 + 干净 SRT", "b3": "按需附赠 2 版前 3 秒开头钩子", "card_title_0": "前后对比 · 商业高管口播精剪", "card_meta_0": "克制商务节奏、棚拍级人声平衡、清晰字幕。原片来源：世界经济论坛（CC BY 3.0）。", "card_title_1": "短视频节奏 · 动态高亮字幕", "card_meta_1": "紧凑气口剪辑与移动端高可读字幕，适配抖音、视频号、小红书、Reels 与 Shorts。", "wl_name": "工作室白标现结试单", "wl_val": "¥30–¥50", "wl_unit": "/条", "wl_sub": "适合剪辑工作室 / MCN 溢出单", "wl_note": "24h 交付，锁风格模板，免沟通扯皮，支持稳定承接。", "p0_name": "首单体验包（3 条）", "p0_val": "¥99", "p0_unit": "", "p0_sub": "一次性体验价（限首单）", "p0_note": "3 条精剪竖屏成片，48h 交付，锁定品牌风格模板。", "p1_name": "月度合作包（12 条）", "p1_val": "¥4,069", "p1_unit": "/月", "p1_sub": "无水印成片 · 稳定排期", "p1_note": "按需附 2 版开头钩子，交付可编辑 XML / 剪映草稿与干净 SRT。", "p2_name": "专属异步包月（30 条）", "p2_val": "¥3,980–¥6,800", "p2_unit": "/月", "p2_sub": "非排他异步承包 · 零会议", "p2_note": "独立承接签 NDA，2 轮时间码修改（锁定风格模板）。", "cta_h2": "留下联系方式，24 小时内回您样片与档期", "cta_meta": "可填您的微信号、手机号或邮箱（提交后直接联系您），也可顺手附一段公开视频 / 网盘链接。", "ph_name": "您的称呼（选填）", "ph_contact": "您的微信号 / 手机号 / 邮箱（必填，提交后直接联系您）", "ph_url": "https:// 视频 / 网盘 / 播客链接（选填）", "ph_hex": "品牌强调色，如 #E8CA82（选填）", "ph_note": "备注：预算/条数/交期要求，或参考账号风格（选填）", "btn_submit": "提交需求 / 锁定试单", "sending": "提交中...", "sent": "已提交", "ok_msg": "已收到！我会尽快通过您留下的方式联系您并确认样片与档期。", "err_contact": "请填写至少 3 位有效微信号、手机号或邮箱。", "err_fail": "提交未成功，请检查联系方式或链接格式，或直接发邮件至 ", "err_net": "网络繁忙，请直接发送邮件至 ", "mail_label": "或直接发邮件 · ziyangli283@gmail.com", "footer": "李梓扬 · 独立短视频与口播剪辑师 · 网盘 / 异步高效交付"}, "zh-TW": {"title": "李梓揚 — 獨立短影音與口播剪輯師", "eyebrow": "獨立短影音剪輯師 · 一對一簽署 NDA", "h1": "俐落節奏與克制字幕，專為創辦人、Podcast 與內容團隊打造的直式成片。", "lead": "我是李梓揚——把長訪談與口播原片精剪成 30–60 秒高留存直式短影音，無浮誇噪音，交付即可發布。", "b0": "48h 穩定交付（逾時免單）", "b1": "2 輪時間碼修改（鎖定風格模板）", "b2": "可編輯 Premiere / Resolve XML + 乾淨 SRT", "b3": "按需附贈 2 版前 3 秒開場鉤子", "card_title_0": "前後對比 · 商業高階主管口播精剪", "card_meta_0": "克制商務節奏、平衡人聲、清晰字幕。原片來源：世界經濟論壇（CC BY 3.0）。", "card_title_1": "短影音節奏 · 動態高可讀字幕", "card_meta_1": "緊湊剪輯節奏與行動端高可讀字幕，適配 Reels / Shorts / TikTok。", "p0_name": "首單體驗包（3 支）", "p0_val": "NT$690", "p0_unit": "", "p0_sub": "一次性體驗價（限首單）", "p0_note": "3 支精剪直式成片，48h 交付，鎖定品牌風格模板。", "p1_name": "月度合作包（12 支）", "p1_val": "NT$17,900", "p1_unit": "/月", "p1_sub": "無浮水印成片 · 穩定排期", "p1_note": "按需附 2 版開場鉤子，含可編輯 XML 與乾淨 SRT。", "p2_name": "專屬非同步包月（30 支）", "p2_val": "NT$38,000+", "p2_unit": "/月", "p2_sub": "非排他非同步承包 · 零會議", "p2_note": "獨立承接簽 NDA，2 輪時間碼修改（鎖定風格模板）。", "cta_h2": "想先看看用在您聲音上的剪輯效果？", "cta_meta": "留下您的 LINE、微信或 Email（免填工作信箱亦可），或附一段公開集數 / 雲端連結。", "ph_name": "您的稱呼（選填）", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 公開影片 / 雲端硬碟 / Loom 連結（選填）", "ph_hex": "品牌強調色，如 #E8CA82（選填）", "ph_note": "備註：月量、節奏參考或發布平台（選填）", "btn_submit": "送出試剪 / 報價需求", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆樣片與報價。", "err_contact": "請填寫至少 3 字元有效的 LINE、微信或 Email。", "err_fail": "送出未成功，請確認聯絡方式與連結，或直接寄信至 ", "err_net": "網路連線異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyangli283@gmail.com", "footer": "李梓揚 · 獨立短影音剪輯師 · Drive / Frame / Dropbox 非同步交付"}, "zh-HK": {"title": "李梓揚 — 獨立短影音與口播剪輯師", "eyebrow": "獨立短影音剪輯師 · 一對一簽署 NDA", "h1": "俐落節奏與克制字幕，專為創辦人、Podcast 與內容團隊打造的直式成片。", "lead": "我是李梓揚——把長訪談與口播原片精剪成 30–60 秒高留存直式短影音，無浮誇噪音，交付即可發布。", "b0": "48h 穩定交付（逾時免單）", "b1": "2 輪時間碼修改（鎖定風格模板）", "b2": "可編輯 Premiere / Resolve XML + 乾淨 SRT", "b3": "按需附贈 2 版前 3 秒開場鉤子", "card_title_0": "前後對比 · 商業高階主管口播精剪", "card_meta_0": "克制商務節奏、平衡人聲、清晰字幕。原片來源：世界經濟論壇（CC BY 3.0）。", "card_title_1": "短影音節奏 · 動態高可讀字幕", "card_meta_1": "緊湊剪輯節奏與手機高可讀字幕，適配 Reels / Shorts / TikTok。", "p0_name": "首單體驗包（3 支）", "p0_val": "HK$290", "p0_unit": "", "p0_sub": "一次性體驗價（限首單）", "p0_note": "3 支精剪直式成片，48h 交付，鎖定品牌風格模板。", "p1_name": "月度合作包（12 支）", "p1_val": "HK$8,976", "p1_unit": "/月", "p1_sub": "無浮水印成片 · 穩定排期", "p1_note": "按需附 2 版開場鉤子，含可編輯 XML 與乾淨 SRT。", "p2_name": "專屬非同步包月（30 支）", "p2_val": "HK$9,800–HK$19,800", "p2_unit": "/月", "p2_sub": "非排他非同步承包 · 零會議", "p2_note": "獨立承接簽 NDA，2 輪時間碼修改（鎖定風格模板）。", "cta_h2": "想先睇下用喺你把聲嘅剪輯效果？", "cta_meta": "留低你嘅 WhatsApp、微信、LINE 或 Email，或者順手附一條公開影片 / 雲端連結。", "ph_name": "你的稱呼（選填）", "ph_contact": "你的 LINE / 微信 / Email（必填）", "ph_url": "https:// 公開影片 / 雲端 / Loom 連結（選填）", "ph_hex": "品牌強調色，例如 #E8CA82（選填）", "ph_note": "備註：月量、節奏參考或發布平台（選填）", "btn_submit": "提交試剪 / 報價需求", "sending": "提交中...", "sent": "已提交", "ok_msg": "收到！我會喺 24 小時內透過你留低嘅方式覆你。", "err_contact": "請填寫至少 3 個字元有效嘅聯絡方式或 Email。", "err_fail": "提交未成功，請檢查聯絡方式或連結，或直接寄信至 ", "err_net": "網絡異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyangli283@gmail.com", "footer": "李梓揚 · 獨立短影音剪輯師 · Drive / Frame / Dropbox 非同步交付"}, "en": {"title": "Ziyang Li — Independent Video Editor", "eyebrow": "Independent Video Editor · Solo Under NDA", "h1": "Tight cuts & restrained captions for founders, podcasts, and agencies.", "lead": "I'm Ziyang — I turn long interviews and talking-head footage into crisp 30–60s Shorts, Reels, and LinkedIn clips built to hold attention without noisy effects.", "b0": "48h turnaround (free if I miss it)", "b1": "2 rounds of timestamped revisions (Brand Kit locked)", "b2": "Editable Premiere / Resolve XML + clean SRT", "b3": "2 opening hook options on request", "card_title_0": "Before / After · Executive Talking-Head", "card_meta_0": "Restrained B2B pacing, leveled audio, sharp captions. Source footage: World Economic Forum (CC BY 3.0).", "card_title_1": "Short-Form Pacing · Dynamic Captions", "card_meta_1": "Tight cut rhythm and high-legibility mobile subtitles for Reels / Shorts / TikTok.", "p0_name": "3-Clip Starter Pack", "p0_val": "$49", "p0_unit": "", "p0_sub": "One-time intro trial (first order only)", "p0_note": "3 edited vertical clips, 48h delivery, Brand Kit locked.", "p1_name": "Monthly Partner (12 Clips)", "p1_val": "$561", "p1_unit": "/mo", "p1_sub": "$46.75/clip · Zero watermarks", "p1_note": "2 opening hook options on request, editable XML + clean SRT.", "p2_name": "Dedicated Async (30 Clips)", "p2_val": "$1,200–$2,500", "p2_unit": "/mo", "p2_sub": "Non-exclusive async retainer", "p2_note": "Solo under NDA, 2 rounds of timestamped revisions (Brand Kit locked).", "cta_h2": "Want to see how a cut looks on your own voice?", "cta_meta": "Send a link to any public episode or clip (YouTube / Drive / Dropbox / Loom) — I'll cut a quick 15-second test sample first so you can judge pacing before talking scope. Available for English, Mandarin, Cantonese, Japanese & multilingual footage.", "ph_name": "Your name (optional)", "ph_contact": "Work email or WeChat / Telegram (required)", "ph_url": "https:// public video / Drive / Dropbox / Loom link", "ph_hex": "Brand accent hex, e.g. #E8CA82 (optional)", "ph_note": "Notes: monthly volume, pacing reference, or target platform (optional)", "btn_submit": "Send 15s Test Clip Request", "sending": "Sending...", "sent": "Request Sent", "ok_msg": "Got it — I'll review your link and reply with a 15s test clip plan within 24h.", "err_contact": "Please enter a valid email, WeChat ID, or phone (min 3 chars).", "err_fail": "Could not submit — check your contact & https:// link, or email ", "err_net": "Network error — please use the direct email link below: ", "mail_label": "Or email directly · ziyangli283@gmail.com", "footer": "Ziyang Li · Independent Video Editor · Clean async workflow via Drive / Frame / Dropbox"}};
+    var REELS = [{"src": "assets/sample_b2b_before_after.mp4", "poster": "assets/sample_b2b_before_after_poster.jpg", "tab": "Before / After", "caption": "Restrained B2B pacing, leveled audio, sharp captions. Source footage: World Economic Forum (CC BY 3.0)."}, {"src": "assets/sample_shortform_pacing.mp4", "poster": "assets/sample_shortform_pacing_poster.jpg", "tab": "Short-Form Pacing", "caption": "Tight cut rhythm and high-legibility mobile subtitles for Reels / Shorts / TikTok."}];
+    var CFG = {"slug": "site-home", "zone": "en", "plan": "test_15s", "sending": "Sending...", "sent": "Request Sent", "submit": "Send 15s Test Clip Request", "ok": "Got it — I'll review your link and reply with a 15s test clip plan within 24h.", "errContact": "Please enter a valid work email or Telegram (min 3 chars).", "errFail": "Could not submit — check your contact & https:// link, or email ziyangli283@gmail.com.", "errNet": "Network error — please email ziyangli283@gmail.com.", "geoRoute": true};
     var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
     var beaconEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
-    var fallbackEmail = "ziyangli283@gmail.com";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
     var vid = "";
@@ -161,97 +218,28 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     } catch (_e) {
       vid = "m" + Math.random().toString(36).slice(2, 10);
     }
-
-    var qLangRaw = "";
-    try { qLangRaw = (new URLSearchParams(location.search || "")).get("lang") || ""; } catch (_q) {}
-    function normLang(raw) {
-      var v = String(raw || "").trim().toLowerCase().replace(/_/g, "-");
-      if (!v) return "";
-      if (v === "zh-tw" || v === "tw" || v.indexOf("hant") !== -1) return "zh-TW";
-      if (v === "zh-hk" || v === "hk" || v === "mo" || v === "zh-mo") return "zh-HK";
-      if (v === "zh-cn" || v === "cn" || v === "zh" || v === "zh-sg" || v.indexOf("hans") !== -1 || v.indexOf("zh") === 0) return "zh-CN";
-      if (v === "en" || v.indexOf("en-") === 0) return "en";
-      return "";
-    }
-    var forcedLang = normLang(qLangRaw);
-    var savedLang = "";
-    try { savedLang = normLang(localStorage.getItem("zc_lang")); } catch (_ls) {}
-    var navLang = "";
-    var navList = [];
-    try {
-      navList = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
-    } catch (_nl) { navList = []; }
-    for (var ni = 0; ni < navList.length; ni++) {
-      var hit = normLang(navList[ni]);
-      if (hit && hit.indexOf("zh") === 0) { navLang = hit; break; }
-    }
-    if (!navLang) navLang = "en";
-    var activeLang = forcedLang || savedLang || navLang;
-    var hasExplicitPref = Boolean(forcedLang || savedLang);
-
-    function setTxt(key, val) {
-      if (val === undefined) return;
-      var el = document.querySelector('[data-i18n="' + key + '"]');
-      if (el) el.textContent = val;
-    }
-    function setPh(name, val) {
-      var el = document.querySelector('#intake-form [name="' + name + '"]');
-      if (el && val !== undefined) el.setAttribute("placeholder", val);
-    }
-    function applyLang(lang) {
-      var t = I18N[lang] || I18N.en;
-      activeLang = I18N[lang] ? lang : "en";
-      document.documentElement.lang = activeLang;
-      document.title = t.title;
-      var keys = ["eyebrow","h1","lead","b0","b1","b2","b3","card_title_0","card_meta_0","card_title_1","card_meta_1","p0_name","p0_sub","p0_note","p1_name","p1_sub","p1_note","p2_name","p2_sub","p2_note","cta_h2","cta_meta","footer","wl_name","wl_sub","wl_note"];
-      for (var k = 0; k < keys.length; k++) setTxt(keys[k], t[keys[k]]);
-      var pSpecs = [["p0_val","p0_unit"],["p1_val","p1_unit"],["p2_val","p2_unit"],["wl_val","wl_unit"]];
-      for (var p = 0; p < pSpecs.length; p++) {
-        var vKey = pSpecs[p][0], uKey = pSpecs[p][1];
-        var pEl = document.querySelector('[data-i18n="' + vKey + '"]');
-        if (pEl && t[vKey] !== undefined) {
-          pEl.textContent = t[vKey];
-          if (t[uKey]) {
-            var sp = document.createElement("span");
-            sp.style.cssText = "font-size:14px;color:var(--muted);font-weight:500;";
-            sp.textContent = t[uKey];
-            pEl.appendChild(sp);
-          }
-        }
-      }
-      var wlCard = document.getElementById("card-whitelabel");
-      if (wlCard) wlCard.hidden = (activeLang !== "zh-CN");
-      setPh("name", t.ph_name);
-      setPh("contact", t.ph_contact);
-      setPh("raw_url", t.ph_url);
-      setPh("brand_hex", t.ph_hex);
-      setPh("note", t.ph_note);
-      var submitBtn = document.getElementById("intake-submit");
-      if (submitBtn && !submitBtn.disabled) submitBtn.textContent = t.btn_submit;
-      var dm = document.getElementById("direct-mail");
-      if (dm) dm.textContent = t.mail_label;
-      var btns = document.querySelectorAll(".lang-btn");
-      for (var b = 0; b < btns.length; b++) {
-        var bl = btns[b].getAttribute("data-lang");
-        var isOn = (bl === activeLang) || (bl === "zh-TW" && activeLang === "zh-HK");
-        btns[b].classList.toggle("active", isOn);
-      }
-    }
-    applyLang(activeLang);
-    var langBtns = document.querySelectorAll(".lang-btn");
-    for (var i = 0; i < langBtns.length; i++) {
-      langBtns[i].addEventListener("click", function(){
-        var pick = this.getAttribute("data-lang") || "en";
-        hasExplicitPref = true;
-        try { localStorage.setItem("zc_lang", pick); } catch (_s) {}
-        applyLang(pick);
+    var player = document.getElementById("reel-player");
+    var capEl = document.getElementById("reel-caption");
+    var tabs = document.querySelectorAll(".reel-tab");
+    for (var ti = 0; ti < tabs.length; ti++) {
+      tabs[ti].addEventListener("click", function(){
+        var idx = Number(this.getAttribute("data-reel-idx"));
+        var item = REELS[idx];
+        if (!item || !player) return;
+        for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle("active", j === idx);
+        player.pause();
+        player.setAttribute("src", item.src);
+        if (item.poster) player.setAttribute("poster", item.poster);
+        else player.removeAttribute("poster");
+        player.load();
+        if (capEl) capEl.textContent = item.caption || "";
       });
     }
     var sentEvt = {};
     function emit(evt) {
       if (!beaconEndpoint || qaMuted || sentEvt[evt]) return;
       sentEvt[evt] = true;
-      var payload = { s: "site-home", e: evt, v: vid, m: activeLang };
+      var payload = { s: CFG.slug, e: evt, v: vid, m: CFG.zone };
       if (isQa) payload.qa = 1;
       var body = JSON.stringify(payload);
       try {
@@ -263,34 +251,36 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       } catch (_be) {}
     }
     emit("page_view");
-    var vids = document.querySelectorAll("video");
-    for (var vi = 0; vi < vids.length; vi++) {
-      vids[vi].addEventListener("play", function(){ emit("play"); });
+    if (player) {
+      player.addEventListener("play", function(){ emit("play"); });
     }
-    if (!hasExplicitPref && beaconEndpoint) {
-      try {
-        var geoUrl = new URL("/v/geo", beaconEndpoint).toString();
-        var ac = typeof AbortController === "function" ? new AbortController() : null;
-        var timer = ac ? setTimeout(function(){ ac.abort(); }, 2000) : null;
-        var fOpts = { method: "GET", credentials: "omit", mode: "cors" };
-        if (ac) fOpts.signal = ac.signal;
-        fetch(geoUrl, fOpts).then(function(res){
-          if (timer) clearTimeout(timer);
-          if (!res || !res.ok) return null;
-          return res["json"]();
-        }).then(function(d){
-          if (!d || !d.ok || !d.country || hasExplicitPref) return;
-          var cc = String(d.country).toUpperCase();
-          if (activeLang === "en") {
-            if (cc === "CN") applyLang("zh-CN");
-            else if (cc === "TW") applyLang("zh-TW");
-            else if (cc === "HK" || cc === "MO") applyLang("zh-HK");
-          } else if (activeLang === "zh-CN") {
-            if (cc === "TW") applyLang("zh-TW");
-            else if (cc === "HK" || cc === "MO") applyLang("zh-HK");
-          }
-        }).catch(function(){ if (timer) clearTimeout(timer); });
-      } catch (_ge) {}
+    if (CFG.geoRoute && beaconEndpoint) {
+      var routed = "";
+      try { routed = sessionStorage.getItem("zc_routed") || ""; } catch (_gr) {}
+      if (!routed) {
+        try {
+          var geoUrl = new URL("/v/geo", beaconEndpoint).toString();
+          var ac = typeof AbortController === "function" ? new AbortController() : null;
+          var timer = ac ? setTimeout(function(){ ac.abort(); }, 2000) : null;
+          var fOpts = { method: "GET", credentials: "omit", mode: "cors" };
+          if (ac) fOpts.signal = ac.signal;
+          fetch(geoUrl, fOpts).then(function(res){
+            if (timer) clearTimeout(timer);
+            if (!res || !res.ok) return null;
+            return res["json"]();
+          }).then(function(d){
+            if (!d || !d.ok || !d.country) return;
+            var cc = String(d.country).toUpperCase();
+            if (cc === "CN") {
+              try { sessionStorage.setItem("zc_routed", "cn"); } catch (_s1) {}
+              location.replace("cn/");
+            } else if (cc === "TW" || cc === "HK" || cc === "MO") {
+              try { sessionStorage.setItem("zc_routed", "tw"); } catch (_s2) {}
+              location.replace("tw/");
+            }
+          }).catch(function(){ if (timer) clearTimeout(timer); });
+        } catch (_ge) {}
+      }
     }
     var form = document.getElementById("intake-form");
     var statusEl = document.getElementById("intake-status");
@@ -303,28 +293,24 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
     }
     form.addEventListener("submit", function(ev){
       ev.preventDefault();
-      var t = I18N[activeLang] || I18N.en;
       var data = new FormData(form);
       var contactVal = String(data.get("contact") || "").trim();
       if (contactVal.length < 3) {
-        showMsg(t.err_contact, true);
+        showMsg(CFG.errContact, true);
         return;
       }
       var payload = {
-        name: String(data.get("name") || "").trim(),
         contact: contactVal,
         raw_url: String(data.get("raw_url") || "").trim(),
-        brand_hex: String(data.get("brand_hex") || "").trim(),
-        note: String(data.get("note") || "").trim(),
         company_hp: String(data.get("company_hp") || "").trim(),
-        plan: activeLang === "zh-CN" ? "cn_trial" : "test_15s",
-        slug: "site-home",
-        zone: activeLang === "zh-CN" ? "cn" : (activeLang === "en" ? "en" : "tw_hk"),
+        plan: CFG.plan,
+        slug: CFG.slug,
+        zone: CFG.zone,
       };
       if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactVal)) payload.email = contactVal.toLowerCase();
       if (isQa) payload.qa = 1;
       submitBtn.disabled = true;
-      submitBtn.textContent = t.sending;
+      submitBtn.textContent = CFG.sending;
       fetch(intakeEndpoint, {
         method: "POST",
         mode: "cors",
@@ -337,17 +323,17 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 1px
       }).then(function(out){
         if (out.ok && out.body.ok) {
           form.reset();
-          submitBtn.textContent = t.sent;
-          showMsg(t.ok_msg, false);
+          submitBtn.textContent = CFG.sent;
+          showMsg(CFG.ok, false);
         } else {
           submitBtn.disabled = false;
-          submitBtn.textContent = t.btn_submit;
-          showMsg(t.err_fail + fallbackEmail + ".", true);
+          submitBtn.textContent = CFG.submit;
+          showMsg(CFG.errFail, true);
         }
       }).catch(function(){
         submitBtn.disabled = false;
-        submitBtn.textContent = t.btn_submit;
-        showMsg(t.err_net + fallbackEmail, true);
+        submitBtn.textContent = CFG.submit;
+        showMsg(CFG.errNet, true);
       });
     });
   })();
