@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>White-Label Agency Premiere XML Editing | Ziyang Li · Video Post-Production</title>
+<meta name="description" content="Async overflow backend: $400/25 clips, native XMEML v4 + FCPXML v1.10, zero lock-in." />
+<meta property="og:title" content="White-Label Agency Premiere XML Editing" />
+<meta property="og:description" content="Async overflow backend: $400/25 clips, native XMEML v4 + FCPXML v1.10, zero lock-in." />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "White-Label Agency Premiere XML Editing", "description": "Async overflow backend: $400/25 clips, native XMEML v4 + FCPXML v1.10, zero lock-in.", "url": "https://phytonuse.github.io/ziyang-cuts/solutions/en-whitelabel-agency-xml.html", "provider": {"@type": "Person", "name": "Ziyang Li"}}</script>
+<style>
+  body { margin:0; background:#070b14; color:#e2e8f0; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; padding:24px; line-height:1.6; }
+  .wrap { max-width:860px; margin:0 auto; }
+  .card { background:#0f172a; border:1px solid #233252; border-radius:14px; padding:24px 26px; margin-top:16px; }
+  h1 { margin:12px 0 8px; font-size:clamp(1.5rem,3vw,2.1rem); color:#f8fafc; }
+  .muted { color:#94a3b8; }
+  .btn { display:inline-block; margin:12px 10px 0 0; padding:10px 18px; border-radius:10px; font-weight:700; text-decoration:none; background:#f5b942; color:#111827; }
+  .btn-green { background:#10b981; color:#052e16; }
+  a.back { color:#7dd3fc; text-decoration:none; font-size:0.88rem; }
+  input[type="range"] { width:100%; accent-color:#f5b942; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html#roi">← Back to ROI Calculator</a>
+  <h1>White-Label Agency Premiere XML Editing</h1>
+  <p class="muted">Async overflow backend: $400/25 clips, native XMEML v4 + FCPXML v1.10, zero lock-in.</p>
+  <div class="card">
+    <h2 style="margin:0 0 6px;font-size:1.05rem;">The Core Bottleneck</h2>
+    <p style="margin:0;">Agency queues overflow without reliable editable handoffs.</p>
+  </div>
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:1.05rem;">5-Asset Production Delivery</h2>
+    <ul style="margin:0;padding-left:18px;"><li>Color-graded MP4 (-14 LUFS baseline)</li><li>2 First-3s Hook A/B Variants</li><li>Editable Premiere/Resolve XML (XMEML v4) + FCPXML v1.10</li><li>1-Page Client Delivery Sheet (UI safe-zone verified)</li><li>Zero-error jargon proofing</li></ul>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;"><span>Editors replaced:</span><strong id="edNum">3</strong></div>
+    <input type="range" id="edRng" min="1" max="8" value="3" />
+    <div style="margin-top:8px;font-size:1.15rem;color:#10b981;font-weight:800;" id="saveOut"></div>
+    <a class="btn" href="../index.html#order">Calculate Your Savings</a>
+    <a class="btn btn-green" href="https://phytonuse.github.io/ziyang-cuts/cn/" target="_blank" rel="noopener">Self-Serve Booking</a>
+  </div>
+</div>
+<script>
+(function () {
+  var unit = 1500, sym = "$", buyout = 12000, isEn = true;
+  function upd() {
+    var n = Number(document.getElementById('edRng').value);
+    var save = Math.max(0, n * unit * 12 - buyout);
+    document.getElementById('edNum').textContent = n;
+    document.getElementById('saveOut').textContent = (isEn ? 'Est. Year-1 Savings: ' : '首年预计净省：') + sym + save.toLocaleString('en-US');
+  }
+  document.getElementById('edRng').addEventListener('input', upd);
+  upd();
+})();
+</script>
+
+
+<div id="koubo-ai-chat" style="position:fixed;right:20px;bottom:20px;z-index:9999;font-family:-apple-system,'Segoe UI','PingFang SC',sans-serif;">
+  <button id="koubo-chat-toggle" type="button" style="background:#f5b942;color:#111827;border:none;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);">Quick Q&amp;A</button>
+  <div id="koubo-chat-panel" style="display:none;width:320px;max-width:calc(100vw - 40px);background:#0f172a;border:1px solid #233252;border-radius:14px;padding:14px;margin-top:10px;color:#e2e8f0;box-shadow:0 16px 40px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:0.9rem;">Ziyang Li · Quick Q&amp;A</strong>
+      <button id="koubo-chat-close" type="button" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1rem;">✕</button>
+    </div>
+    <div id="koubo-chat-log" style="height:180px;overflow-y:auto;background:#070b14;border:1px solid #1e293b;border-radius:8px;padding:8px;font-size:0.82rem;line-height:1.45;margin-bottom:8px;">
+      <div style="color:#94a3b8;">Ask about rates, 24–48h turnaround, Premiere XML / FCPXML, or a complimentary 15s test clip.</div>
+    </div>
+    
+    <form id="koubo-chat-form" style="display:flex;gap:6px;margin-top:6px;">
+      <input id="koubo-chat-input" type="text" placeholder="Ask a question..." maxlength="400" style="flex:1;background:#070b14;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:0.82rem;" />
+      <button type="submit" style="background:#10b981;color:#052e16;border:none;border-radius:8px;padding:0 12px;font-weight:700;cursor:pointer;">Send</button>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/chat";
+  var tsToken = '';
+  window.__kouboTsCb = function (t) { tsToken = t || ''; };
+  var panel = document.getElementById('koubo-chat-panel');
+  var log = document.getElementById('koubo-chat-log');
+  var input = document.getElementById('koubo-chat-input');
+  var needsTs = Boolean("");
+  document.getElementById('koubo-chat-toggle').onclick = function () {
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  };
+  document.getElementById('koubo-chat-close').onclick = function () { panel.style.display = 'none'; };
+  function addMsg(role, text) {
+    var d = document.createElement('div');
+    d.style.margin = '6px 0';
+    d.style.color = role === 'user' ? '#7dd3fc' : '#e2e8f0';
+    d.textContent = (role === 'user' ? "You: " : "Ziyang: ") + text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  document.getElementById('koubo-chat-form').onsubmit = async function (e) {
+    e.preventDefault();
+    var msg = (input.value || '').trim();
+    if (!msg) return;
+    if (needsTs && !tsToken) { addMsg('ai', "Please complete verification first."); return; }
+    input.value = '';
+    addMsg('user', msg);
+    try {
+      var r = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, zone: document.documentElement.lang || 'auto', vertical: 'video', turnstileToken: tsToken })
+      });
+      var data = await r.json();
+      addMsg('ai', data && data.ok ? data.reply : ("Request failed: " + ((data && data.error) || r.status)));
+    } catch (err) {
+      addMsg('ai', "Network error \u2014 please try again.");
+    }
+  };
+})();
+</script>
+
+</body>
+</html>

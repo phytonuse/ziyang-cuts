@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>医美合规短影音与字幕安全区方案 | Ziyang Li · 商业短视频后期</title>
+<meta name="description" content="医美机构批量剪辑与合规排雷：强对比钩子、自然肤色调色、平台按钮区零遮挡。" />
+<meta property="og:title" content="医美合规短影音与字幕安全区方案" />
+<meta property="og:description" content="医美机构批量剪辑与合规排雷：强对比钩子、自然肤色调色、平台按钮区零遮挡。" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "医美合规短影音与字幕安全区方案", "description": "医美机构批量剪辑与合规排雷：强对比钩子、自然肤色调色、平台按钮区零遮挡。", "url": "https://phytonuse.github.io/ziyang-cuts/solutions/cn-medical-beauty-reels.html", "provider": {"@type": "Person", "name": "Ziyang Li"}}</script>
+<style>
+  body { margin:0; background:#070b14; color:#e2e8f0; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; padding:24px; line-height:1.6; }
+  .wrap { max-width:860px; margin:0 auto; }
+  .card { background:#0f172a; border:1px solid #233252; border-radius:14px; padding:24px 26px; margin-top:16px; }
+  h1 { margin:12px 0 8px; font-size:clamp(1.5rem,3vw,2.1rem); color:#f8fafc; }
+  .muted { color:#94a3b8; }
+  .btn { display:inline-block; margin:12px 10px 0 0; padding:10px 18px; border-radius:10px; font-weight:700; text-decoration:none; background:#f5b942; color:#111827; }
+  .btn-green { background:#10b981; color:#052e16; }
+  a.back { color:#7dd3fc; text-decoration:none; font-size:0.88rem; }
+  input[type="range"] { width:100%; accent-color:#f5b942; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html#roi">← 返回主站 ROI 计算器</a>
+  <h1>医美合规短影音与字幕安全区方案</h1>
+  <p class="muted">医美机构批量剪辑与合规排雷：强对比钩子、自然肤色调色、平台按钮区零遮挡。</p>
+  <div class="card">
+    <h2 style="margin:0 0 6px;font-size:1.05rem;">行业核心痛点</h2>
+    <p style="margin:0;">外包调色失真且字幕被点赞栏遮挡。</p>
+  </div>
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:1.05rem;">5 件套标准交付壁垒</h2>
+    <ul style="margin:0;padding-left:18px;"><li>自然肤色调色高清成片 MP4</li><li>同条原片 2 版前 3 秒钩子 A/B 变体</li><li>Premiere/Resolve 原生 XML (XMEML v4) + FCPXML v1.10</li><li>1 页客户交付卡（安全区核验 + 版权声明）</li><li>律所 / 财税行业违禁词标红报告</li></ul>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;"><span>预计替代剪辑师人数：</span><strong id="edNum">3</strong></div>
+    <input type="range" id="edRng" min="1" max="8" value="3" />
+    <div style="margin-top:8px;font-size:1.15rem;color:#10b981;font-weight:800;" id="saveOut"></div>
+    <a class="btn" href="../index.html#order">立即算一笔回本账</a>
+    <a class="btn btn-green" href="https://phytonuse.github.io/ziyang-cuts/cn/" target="_blank" rel="noopener">自助下单 / 预约</a>
+  </div>
+</div>
+<script>
+(function () {
+  var unit = 12000, sym = "\u00a5", buyout = 98000, isEn = false;
+  function upd() {
+    var n = Number(document.getElementById('edRng').value);
+    var save = Math.max(0, n * unit * 12 - buyout);
+    document.getElementById('edNum').textContent = n;
+    document.getElementById('saveOut').textContent = (isEn ? 'Est. Year-1 Savings: ' : '首年预计净省：') + sym + save.toLocaleString('en-US');
+  }
+  document.getElementById('edRng').addEventListener('input', upd);
+  upd();
+})();
+</script>
+
+
+<div id="koubo-ai-chat" style="position:fixed;right:20px;bottom:20px;z-index:9999;font-family:-apple-system,'Segoe UI','PingFang SC',sans-serif;">
+  <button id="koubo-chat-toggle" type="button" style="background:#f5b942;color:#111827;border:none;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);">快速报价咨询</button>
+  <div id="koubo-chat-panel" style="display:none;width:320px;max-width:calc(100vw - 40px);background:#0f172a;border:1px solid #233252;border-radius:14px;padding:14px;margin-top:10px;color:#e2e8f0;box-shadow:0 16px 40px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:0.9rem;">Ziyang Li · 报价与档期咨询</strong>
+      <button id="koubo-chat-close" type="button" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1rem;">✕</button>
+    </div>
+    <div id="koubo-chat-log" style="height:180px;overflow-y:auto;background:#070b14;border:1px solid #1e293b;border-radius:8px;padding:8px;font-size:0.82rem;line-height:1.45;margin-bottom:8px;">
+      <div style="color:#94a3b8;">可咨询单条/月包报价、24–48h 交期、Premiere XML / FCPXML 或预约免费 15s 试剪。</div>
+    </div>
+    
+    <form id="koubo-chat-form" style="display:flex;gap:6px;margin-top:6px;">
+      <input id="koubo-chat-input" type="text" placeholder="输入问题..." maxlength="400" style="flex:1;background:#070b14;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:0.82rem;" />
+      <button type="submit" style="background:#10b981;color:#052e16;border:none;border-radius:8px;padding:0 12px;font-weight:700;cursor:pointer;">发送</button>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var endpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/chat";
+  var tsToken = '';
+  window.__kouboTsCb = function (t) { tsToken = t || ''; };
+  var panel = document.getElementById('koubo-chat-panel');
+  var log = document.getElementById('koubo-chat-log');
+  var input = document.getElementById('koubo-chat-input');
+  var needsTs = Boolean("");
+  document.getElementById('koubo-chat-toggle').onclick = function () {
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  };
+  document.getElementById('koubo-chat-close').onclick = function () { panel.style.display = 'none'; };
+  function addMsg(role, text) {
+    var d = document.createElement('div');
+    d.style.margin = '6px 0';
+    d.style.color = role === 'user' ? '#7dd3fc' : '#e2e8f0';
+    d.textContent = (role === 'user' ? "\u4f60: " : "Ziyang: ") + text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  document.getElementById('koubo-chat-form').onsubmit = async function (e) {
+    e.preventDefault();
+    var msg = (input.value || '').trim();
+    if (!msg) return;
+    if (needsTs && !tsToken) { addMsg('ai', "\u8bf7\u5148\u5b8c\u6210\u4eba\u673a\u9a8c\u8bc1\u540e\u518d\u53d1\u9001\u3002"); return; }
+    input.value = '';
+    addMsg('user', msg);
+    try {
+      var r = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, zone: document.documentElement.lang || 'auto', vertical: 'video', turnstileToken: tsToken })
+      });
+      var data = await r.json();
+      addMsg('ai', data && data.ok ? data.reply : ("\u8bf7\u6c42\u5931\u8d25: " + ((data && data.error) || r.status)));
+    } catch (err) {
+      addMsg('ai', "\u7f51\u7edc\u5f02\u5e38\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002");
+    }
+  };
+})();
+</script>
+
+</body>
+</html>
