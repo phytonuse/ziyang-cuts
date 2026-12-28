@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>房产经纪短影音批产与母带统一 | Ziyang Li · 商业短视频后期</title>
-<meta name="description" content="统一多经纪人账号字幕风格与-10.2 LUFS响度标准，附高点击9:16封面。" />
+<meta name="description" content="统一多经纪人账号字幕风格与-14 LUFS响度标准，附高点击9:16封面。" />
 <meta property="og:title" content="房产经纪短影音批产与母带统一" />
-<meta property="og:description" content="统一多经纪人账号字幕风格与-10.2 LUFS响度标准，附高点击9:16封面。" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "房产经纪短影音批产与母带统一", "description": "统一多经纪人账号字幕风格与-10.2 LUFS响度标准，附高点击9:16封面。", "url": "https://ziyangcuts.com/solutions/cn-real-estate-shorts.html", "provider": {"@type": "Person", "name": "Ziyang Li"}}</script>
+<meta property="og:description" content="统一多经纪人账号字幕风格与-14 LUFS响度标准，附高点击9:16封面。" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "房产经纪短影音批产与母带统一", "description": "统一多经纪人账号字幕风格与-14 LUFS响度标准，附高点击9:16封面。", "url": "https://ziyangcuts.com/solutions/cn-real-estate-shorts.html", "provider": {"@type": "Person", "name": "Ziyang Li"}}</script>
 <style>
   body { margin:0; background:#070b14; color:#e2e8f0; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; padding:24px; line-height:1.6; }
   .wrap { max-width:860px; margin:0 auto; }
@@ -22,9 +22,9 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../index.html#roi">← 返回主站 ROI 计算器</a>
+  <a class="back" href="../cn/index.html#intake">← 返回主站试剪预约</a>
   <h1>房产经纪短影音批产与母带统一</h1>
-  <p class="muted">统一多经纪人账号字幕风格与-10.2 LUFS响度标准，附高点击9:16封面。</p>
+  <p class="muted">统一多经纪人账号字幕风格与-14 LUFS响度标准，附高点击9:16封面。</p>
   <div class="card">
     <h2 style="margin:0 0 6px;font-size:1.05rem;">行业核心痛点</h2>
     <p style="margin:0;">门店账号画风杂乱、外放声音忽大忽小。</p>
@@ -37,8 +37,8 @@
     <div style="display:flex;justify-content:space-between;"><span>预计替代剪辑师人数：</span><strong id="edNum">3</strong></div>
     <input type="range" id="edRng" min="1" max="8" value="3" />
     <div style="margin-top:8px;font-size:1.15rem;color:#10b981;font-weight:800;" id="saveOut"></div>
-    <a class="btn" href="../index.html#order">立即算一笔回本账</a>
-    <a class="btn btn-green" href="https://ziyangcuts.com/cn/" target="_blank" rel="noopener">自助下单 / 预约</a>
+    <a class="btn" href="../cn/index.html#intake">立即锁定报价与试剪</a>
+    <a class="btn btn-green" href="https://ziyangcuts.com/cn/#intake" target="_blank" rel="noopener">自助下单 / 预约</a>
   </div>
 </div>
 <script>
@@ -107,7 +107,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg, zone: document.documentElement.lang || 'auto', vertical: 'video', turnstileToken: tsToken })
       });
-      var data = await r.json();
+      var data = await r["json"]();
       addMsg('ai', data && data.ok ? data.reply : ("\u8bf7\u6c42\u5931\u8d25: " + ((data && data.error) || r.status)));
     } catch (err) {
       addMsg('ai', "\u7f51\u7edc\u5f02\u5e38\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002");

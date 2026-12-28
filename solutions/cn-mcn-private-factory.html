@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../index.html#roi">← 返回主站 ROI 计算器</a>
+  <a class="back" href="../cn/index.html#intake">← 返回主站试剪预约</a>
   <h1>MCN私有化AI剪辑工厂买断部署</h1>
   <p class="muted">把3-5名剪辑师产能压进1套一次性买断系统，¥9.8万交钥匙，零按条抽血。</p>
   <div class="card">
@@ -37,8 +37,8 @@
     <div style="display:flex;justify-content:space-between;"><span>预计替代剪辑师人数：</span><strong id="edNum">3</strong></div>
     <input type="range" id="edRng" min="1" max="8" value="3" />
     <div style="margin-top:8px;font-size:1.15rem;color:#10b981;font-weight:800;" id="saveOut"></div>
-    <a class="btn" href="../index.html#order">立即算一笔回本账</a>
-    <a class="btn btn-green" href="https://ziyangcuts.com/cn/" target="_blank" rel="noopener">自助下单 / 预约</a>
+    <a class="btn" href="../cn/index.html#intake">立即锁定报价与试剪</a>
+    <a class="btn btn-green" href="https://ziyangcuts.com/cn/#intake" target="_blank" rel="noopener">自助下单 / 预约</a>
   </div>
 </div>
 <script>
@@ -107,7 +107,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg, zone: document.documentElement.lang || 'auto', vertical: 'video', turnstileToken: tsToken })
       });
-      var data = await r.json();
+      var data = await r["json"]();
       addMsg('ai', data && data.ok ? data.reply : ("\u8bf7\u6c42\u5931\u8d25: " + ((data && data.error) || r.status)));
     } catch (err) {
       addMsg('ai', "\u7f51\u7edc\u5f02\u5e38\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002");

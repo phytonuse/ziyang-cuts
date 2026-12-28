@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Hormozi-Style Word-Pop Captions Pipeline | Ziyang Li · Video Post-Production</title>
+<title>Hormozi-Style Word-Pop Captions | Ziyang Li · Video Post-Production</title>
 <meta name="description" content="Frame-locked 2-4 word dynamic pop captions with jargon proofreading and safe-zone compliance." />
-<meta property="og:title" content="Hormozi-Style Word-Pop Captions Pipeline" />
+<meta property="og:title" content="Hormozi-Style Word-Pop Captions" />
 <meta property="og:description" content="Frame-locked 2-4 word dynamic pop captions with jargon proofreading and safe-zone compliance." />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Hormozi-Style Word-Pop Captions Pipeline", "description": "Frame-locked 2-4 word dynamic pop captions with jargon proofreading and safe-zone compliance.", "url": "https://ziyangcuts.com/solutions/en-hormozi-style-captions.html", "provider": {"@type": "Person", "name": "Ziyang Li"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Hormozi-Style Word-Pop Captions", "description": "Frame-locked 2-4 word dynamic pop captions with jargon proofreading and safe-zone compliance.", "url": "https://ziyangcuts.com/solutions/en-hormozi-style-captions.html", "provider": {"@type": "Person", "name": "Ziyang Li"}}</script>
 <style>
   body { margin:0; background:#070b14; color:#e2e8f0; font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; padding:24px; line-height:1.6; }
   .wrap { max-width:860px; margin:0 auto; }
@@ -22,8 +22,8 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../index.html#roi">← Back to ROI Calculator</a>
-  <h1>Hormozi-Style Word-Pop Captions Pipeline</h1>
+  <a class="back" href="../index.html#intake">← Back to Showcase &amp; Intake</a>
+  <h1>Hormozi-Style Word-Pop Captions</h1>
   <p class="muted">Frame-locked 2-4 word dynamic pop captions with jargon proofreading and safe-zone compliance.</p>
   <div class="card">
     <h2 style="margin:0 0 6px;font-size:1.05rem;">The Core Bottleneck</h2>
@@ -37,8 +37,8 @@
     <div style="display:flex;justify-content:space-between;"><span>Editors replaced:</span><strong id="edNum">3</strong></div>
     <input type="range" id="edRng" min="1" max="8" value="3" />
     <div style="margin-top:8px;font-size:1.15rem;color:#10b981;font-weight:800;" id="saveOut"></div>
-    <a class="btn" href="../index.html#order">Calculate Your Savings</a>
-    <a class="btn btn-green" href="https://ziyangcuts.com/cn/" target="_blank" rel="noopener">Self-Serve Booking</a>
+    <a class="btn" href="../index.html#intake">Lock Quote &amp; Sample Slot</a>
+    <a class="btn btn-green" href="https://ziyangcuts.com/#intake" target="_blank" rel="noopener">Self-Serve Booking</a>
   </div>
 </div>
 <script>
@@ -107,7 +107,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg, zone: document.documentElement.lang || 'auto', vertical: 'video', turnstileToken: tsToken })
       });
-      var data = await r.json();
+      var data = await r["json"]();
       addMsg('ai', data && data.ok ? data.reply : ("Request failed: " + ((data && data.error) || r.status)));
     } catch (err) {
       addMsg('ai', "Network error \u2014 please try again.");

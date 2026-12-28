@@ -192,7 +192,7 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
         <div class="actions" style="justify-content:flex-start;margin-top:4px;flex-direction:column;align-items:flex-start;gap:6px;">
           <button id="intake-submit" class="btn" type="submit">Send 15s Test Clip Request</button>
-          <a id="direct-mail" class="mail-fallback" href="mailto:ziyangli283@gmail.com?subject=Quick%2015s%20test%20cut">Or email directly · ziyangli283@gmail.com</a>
+          <a id="direct-mail" class="mail-fallback" href="mailto:ziyang@ziyangcuts.com?subject=Quick%2015s%20test%20cut">Or email directly · ziyang@ziyangcuts.com</a>
         </div>
         <div id="intake-status" class="intake-status" hidden></div>
       </form>
@@ -202,7 +202,7 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
   <script>
   (function(){
     var REELS = [{"src": "assets/sample_b2b_before_after.mp4", "poster": "assets/sample_b2b_before_after_poster.jpg", "tab": "Before / After", "caption": "Restrained B2B pacing, leveled audio, sharp captions. Source footage: World Economic Forum (CC BY 3.0)."}, {"src": "assets/sample_shortform_pacing.mp4", "poster": "assets/sample_shortform_pacing_poster.jpg", "tab": "Short-Form Pacing", "caption": "Tight cut rhythm and high-legibility mobile subtitles for Reels / Shorts / TikTok."}];
-    var CFG = {"slug": "site-home", "zone": "en", "plan": "test_15s", "sending": "Sending...", "sent": "Request Sent", "submit": "Send 15s Test Clip Request", "ok": "Got it — I'll review your link and reply with a 15s test clip plan within 24h.", "errContact": "Please enter a valid work email or Telegram (min 3 chars).", "errFail": "Could not submit — check your contact & https:// link, or email ziyangli283@gmail.com.", "errNet": "Network error — please email ziyangli283@gmail.com.", "geoRoute": true};
+    var CFG = {"slug": "site-home", "zone": "en", "plan": "test_15s", "sending": "Sending...", "sent": "Request Sent", "submit": "Send 15s Test Clip Request", "ok": "Got it — I'll review your link and reply with a 15s test clip plan within 24h.", "errContact": "Please enter a valid work email or Telegram (min 3 chars).", "errFail": "Could not submit — check your contact & https:// link, or email ziyang@ziyangcuts.com.", "errNet": "Network error — please email ziyang@ziyangcuts.com.", "geoRoute": true};
     var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
     var beaconEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");

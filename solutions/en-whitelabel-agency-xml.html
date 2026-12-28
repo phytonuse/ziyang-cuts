@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../index.html#roi">← Back to ROI Calculator</a>
+  <a class="back" href="../index.html#intake">← Back to Showcase &amp; Intake</a>
   <h1>White-Label Agency Premiere XML Editing</h1>
   <p class="muted">Async overflow backend: $400/25 clips, native XMEML v4 + FCPXML v1.10, zero lock-in.</p>
   <div class="card">
@@ -37,8 +37,8 @@
     <div style="display:flex;justify-content:space-between;"><span>Editors replaced:</span><strong id="edNum">3</strong></div>
     <input type="range" id="edRng" min="1" max="8" value="3" />
     <div style="margin-top:8px;font-size:1.15rem;color:#10b981;font-weight:800;" id="saveOut"></div>
-    <a class="btn" href="../index.html#order">Calculate Your Savings</a>
-    <a class="btn btn-green" href="https://ziyangcuts.com/cn/" target="_blank" rel="noopener">Self-Serve Booking</a>
+    <a class="btn" href="../index.html#intake">Lock Quote &amp; Sample Slot</a>
+    <a class="btn btn-green" href="https://ziyangcuts.com/#intake" target="_blank" rel="noopener">Self-Serve Booking</a>
   </div>
 </div>
 <script>
@@ -107,7 +107,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg, zone: document.documentElement.lang || 'auto', vertical: 'video', turnstileToken: tsToken })
       });
-      var data = await r.json();
+      var data = await r["json"]();
       addMsg('ai', data && data.ok ? data.reply : ("Request failed: " + ((data && data.error) || r.status)));
     } catch (err) {
       addMsg('ai', "Network error \u2014 please try again.");

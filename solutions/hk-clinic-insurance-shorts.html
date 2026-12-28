@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../index.html#roi">← 返回 ROI 計算機</a>
+  <a class="back" href="../tw/index.html#intake">← 返回首頁與預約報價</a>
   <h1>香港醫美保險短影音白標代工</h1>
   <p class="muted">24-48h穩定起貨，附1頁客戶交付卡與-14 LUFS母帶達標，支援港幣結算。</p>
   <div class="card">
@@ -37,8 +37,8 @@
     <div style="display:flex;justify-content:space-between;"><span>可壓縮人力人數：</span><strong id="edNum">3</strong></div>
     <input type="range" id="edRng" min="1" max="8" value="3" />
     <div style="margin-top:8px;font-size:1.15rem;color:#10b981;font-weight:800;" id="saveOut"></div>
-    <a class="btn" href="../index.html#order">立即計算回本數</a>
-    <a class="btn btn-green" href="https://ziyangcuts.com/cn/" target="_blank" rel="noopener">自助預約 / 下單</a>
+    <a class="btn" href="../tw/index.html#intake">立即鎖定報價與試剪</a>
+    <a class="btn btn-green" href="https://ziyangcuts.com/tw/#intake" target="_blank" rel="noopener">自助預約 / 下單</a>
   </div>
 </div>
 <script>
@@ -107,7 +107,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg, zone: document.documentElement.lang || 'auto', vertical: 'video', turnstileToken: tsToken })
       });
-      var data = await r.json();
+      var data = await r["json"]();
       addMsg('ai', data && data.ok ? data.reply : ("\u8acb\u6c42\u5931\u6557: " + ((data && data.error) || r.status)));
     } catch (err) {
       addMsg('ai', "\u7db2\u8def\u7570\u5e38\uff0c\u8acb\u7a0d\u5f8c\u518d\u8a66\u3002");
