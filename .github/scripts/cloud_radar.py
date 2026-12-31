@@ -15,6 +15,7 @@ import argparse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+import functools
 import hashlib
 import html
 import json
@@ -39,6 +40,93 @@ TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
 USD_RANGE_RE = re.compile(r"\$\s*([\d,]+(?:\.\d+)?)\s*(k)?(?:\s*[-–to]+\s*\$?\s*([\d,]+(?:\.\d+)?)\s*(k)?)?", re.I)
+
+FX_TO_USD: dict[str, float] = {
+    "USD": 1.0,
+    "EUR": 1.08,
+    "GBP": 1.27,
+    "CAD": 0.72,
+    "AUD": 0.65,
+    "NZD": 0.59,
+    "SGD": 0.74,
+    "CHF": 1.12,
+    "INR": 0.012,
+    "PHP": 0.017,
+    "PKR": 0.0036,
+    "BRL": 0.17,
+    "MXN": 0.05,
+    "PLN": 0.25,
+    "SEK": 0.095,
+    "NOK": 0.09,
+    "DKK": 0.145,
+    "ZAR": 0.055,
+    "HKD": 0.128,
+    "JPY": 0.0065,
+    "CNY": 0.138,
+    "MYR": 0.22,
+    "IDR": 0.000062,
+    "NGN": 0.00065,
+    "BDT": 0.0083,
+}
+
+HN_LEAD_NOISE_PREFIXES = (
+    "show hn",
+    "ask hn: feedback",
+    "ask hn: who wants to be hired",
+    "ask hn: who is hiring",
+    "ask hn: what are you working on",
+)
+HN_BUYER_INTENT_KWS = (
+    "looking for",
+    "hiring",
+    "need a",
+    "need an",
+    "need help",
+    "seeking a",
+    "seeking an",
+    "freelancer",
+    "contractor",
+    "recommend a",
+    "recommendations for",
+    "anyone recommend",
+    "budget",
+    "rfp",
+    "outsource",
+    "vendor for",
+    "service for",
+)
+HN_BUDGET_CUE_KWS = (
+    "budget",
+    "/hr",
+    "per hour",
+    "per page",
+    "flat fee",
+    "retainer",
+    "willing to pay",
+    "paying",
+)
+FR_CORE_A11Y_KWS = (
+    "title ii",
+    "wcag",
+    "section 508",
+    "pdf/ua",
+    "web accessibility",
+    "digital accessibility",
+    "ict accessibility",
+    "accessible pdf",
+    "document accessibility",
+    "electronic and information technology",
+)
+FR_TITLE_NOISE_KWS = (
+    "sunshine act",
+    "notice of meeting",
+    "change of meeting location",
+    "agency information collection",
+    "funding hiatus",
+    "ambient air quality",
+    "hydropower",
+    "adas",
+)
 
 
 def redact_pii(text: str) -> str:
@@ -123,6 +211,28 @@ def parse_budget_usd(text: str) -> tuple[float, float]:
     return min(v1, v2), max(v1, v2)
 
 
+def budget_to_usd(amount: float, currency: str) -> float:
+    if amount <= 0:
+        return 0.0
+    rate = FX_TO_USD.get(str(currency or "USD").strip().upper())
+    return amount * rate if rate else 0.0
+
+
+@functools.lru_cache(maxsize=512)
+def _kw_pattern(kw: str) -> re.Pattern[str]:
+    norm = re.sub(r"\s+", r"\\s+", re.escape(kw.strip()).replace(r"\ ", " "))
+    prefix = r"(?<![a-z0-9])" if kw[0].isalnum() else ""
+    suffix = r"(?![a-z0-9])" if kw[-1].isalnum() else ""
+    return re.compile(f"{prefix}{norm}{suffix}", re.I)
+
+
+def contains_keyword(hay: str, kw: str) -> bool:
+    k = str(kw or "").strip()
+    if not k or not hay:
+        return False
+    return bool(_kw_pattern(k).search(hay))
+
+
 def _http_get_bytes(url: str, headers: dict[str, str] | None = None, timeout: int = 12) -> bytes:
     req = urllib.request.Request(
         url,
@@ -175,7 +285,7 @@ def match_vertical(text: str, cfg: dict[str, Any], fallback: str = "") -> str:
     vmk = cfg.get("vertical_match_keywords") or {}
     for vertical in ("a11y", "docfix", "b2bops", "video"):
         for kw in vmk.get(vertical) or []:
-            if kw.lower() in hay:
+            if contains_keyword(hay, kw):
                 return vertical
     return fallback
 
@@ -207,7 +317,7 @@ def score_signal(item: dict[str, Any], cfg: dict[str, Any], now_dt: datetime | N
         score = int(vbw.get(vertical, vbw.get("intel", 16)))
         score += int(item.get("_authority_bonus") or 24)
         impact_kws = cfg.get("intel_impact_keywords") or []
-        hits = sum(1 for kw in impact_kws if kw.lower() in title_l)
+        hits = sum(1 for kw in impact_kws if contains_keyword(title_l, kw))
         score += min(24, hits * 8)
         score += fresh_bonus
         score = min(100, max(0, score))
@@ -234,8 +344,9 @@ def score_signal(item: dict[str, Any], cfg: dict[str, Any], now_dt: datetime | N
     else:
         score += 26  # Non-auction direct posts have lower bidding crowding
 
-    b_min = float(item.get("budget_min") or 0)
-    b_max = float(item.get("budget_max") or b_min or 0)
+    cur = str(item.get("currency") or "USD").upper()
+    b_min = budget_to_usd(float(item.get("budget_min") or 0), cur)
+    b_max = budget_to_usd(float(item.get("budget_max") or item.get("budget_min") or 0), cur)
     est = (b_min + b_max) / 2.0 if b_max > 0 else b_min
     if est >= 500:
         score += 32
@@ -268,6 +379,8 @@ def apply_filters_and_rank(
     max_bids = int(th.get("max_bids_cap", 25))
     min_budgets = cfg.get("min_budget_usd_by_vertical") or {}
     neg_kws = [str(k).lower() for k in (cfg.get("negative_keywords") or []) if str(k).strip()]
+    hn_lookback_days = int(((cfg.get("sources") or {}).get("hn_lead") or {}).get("lookback_days") or 14)
+    now_ref = now_dt or datetime.now(timezone.utc)
 
     seen_fps: set[str] = set()
     seen_titles: set[str] = set()
@@ -283,7 +396,7 @@ def apply_filters_and_rank(
             filtered_by_source[source] += 1
             continue
         blob_l = f"{title} {clean_text(raw.get('snippet') or '', 200)}".lower()
-        if any(nk in blob_l for nk in neg_kws):
+        if any(contains_keyword(blob_l, nk) for nk in neg_kws):
             filtered_by_source[source] += 1
             continue
 
@@ -297,9 +410,33 @@ def apply_filters_and_rank(
         b_max = float(raw.get("budget_max") or b_min or 0)
         cur = str(raw.get("currency") or "USD").upper()[:12]
         min_req = float(min_budgets.get(vertical) or 0)
-        if sig_type == "lead" and cur == "USD" and b_max > 0 and min_req > 0 and b_max < min_req:
+        b_max_usd = budget_to_usd(b_max, cur)
+        if sig_type == "lead" and b_max > 0 and min_req > 0 and (b_max_usd == 0.0 or b_max_usd < min_req):
             filtered_by_source[source] += 1
             continue
+
+        if source == "freelancer":
+            vkws = (cfg.get("vertical_match_keywords") or {}).get(vertical) or []
+            if vkws and not any(contains_keyword(blob_l, kw) for kw in vkws):
+                filtered_by_source[source] += 1
+                continue
+
+        pub_iso = parse_timestamp_iso(raw.get("published_at") or "")
+        if source == "hn_lead":
+            if not pub_iso:
+                filtered_by_source[source] += 1
+                continue
+            try:
+                pdt = datetime.fromisoformat(pub_iso.replace("Z", "+00:00"))
+                if (now_ref - pdt).total_seconds() > hn_lookback_days * 86400:
+                    filtered_by_source[source] += 1
+                    continue
+            except Exception:
+                filtered_by_source[source] += 1
+                continue
+            if not match_vertical(blob_l, cfg, fallback=""):
+                filtered_by_source[source] += 1
+                continue
 
         fp = make_fingerprint(sig_type, url, title)
         tkey = f"{sig_type}:{normalize_title_key(title)}"
@@ -309,7 +446,7 @@ def apply_filters_and_rank(
         seen_fps.add(fp)
         seen_titles.add(tkey)
 
-        score, tier = score_signal({**raw, "title": title, "vertical": vertical, "budget_min": b_min, "budget_max": b_max}, cfg, now_dt=now_dt)
+        score, tier = score_signal({**raw, "title": title, "vertical": vertical, "budget_min": b_min, "budget_max": b_max, "currency": cur, "published_at": pub_iso}, cfg, now_dt=now_ref)
         meta = raw.get("meta") if isinstance(raw.get("meta"), dict) else {}
         kept.append({
             "fingerprint": fp,
@@ -325,7 +462,7 @@ def apply_filters_and_rank(
             "budget_max": b_max,
             "currency": cur,
             "bid_count": bid_count,
-            "published_at": parse_timestamp_iso(raw.get("published_at") or ""),
+            "published_at": pub_iso,
             "meta": meta,
         })
 
@@ -383,7 +520,20 @@ def parse_hn_algolia(data: dict[str, Any], source: str, signal_type: str, vertic
         hn_url = f"https://news.ycombinator.com/item?id={obj_id}" if obj_id.isdigit() else ext_url
         url = ext_url if (signal_type == "intel" and ext_url.startswith("https://")) else hn_url
         snippet = str(hit.get("story_text") or hit.get("comment_text") or "")
-        b_min, b_max = parse_budget_usd(f"{title} {snippet}") if signal_type == "lead" else (0.0, 0.0)
+        if signal_type == "lead":
+            tl = title.lower()
+            if tl.startswith(HN_LEAD_NOISE_PREFIXES) or "who wants to be hired" in tl:
+                continue
+            hay = f"{title} {clean_text(snippet, 400)}".lower()
+            if not any(contains_keyword(hay, k) for k in HN_BUYER_INTENT_KWS):
+                continue
+            b_min, b_max = (
+                parse_budget_usd(f"{title} {snippet}")
+                if any(contains_keyword(hay, k) for k in HN_BUDGET_CUE_KWS)
+                else (0.0, 0.0)
+            )
+        else:
+            b_min, b_max = 0.0, 0.0
         entry: dict[str, Any] = {
             "signal_type": signal_type,
             "source": source,
@@ -551,7 +701,7 @@ def parse_rss_or_atom(
         if not title or not link or link in seen_urls:
             continue
         hay = f"{title} {desc}".lower()
-        if kw_l and not any(k in hay for k in kw_l):
+        if kw_l and not any(contains_keyword(hay, k) for k in kw_l):
             continue
         vertical = default_vertical
         if match_lead_vertical:
@@ -593,6 +743,18 @@ def parse_federal_register(data: dict[str, Any], vertical: str, term: str, autho
         if not title or not url:
             continue
         abstract = str(doc.get("abstract") or "")
+        title_l = title.lower()
+        hay = f"{title} {abstract}".lower()
+        if any(contains_keyword(title_l, nk) for nk in FR_TITLE_NOISE_KWS) and not any(
+            contains_keyword(title_l, ok) for ok in ("accessibility", "wcag", "section 508", "pdf/ua", "title ii")
+        ):
+            continue
+        is_core_a11y = any(contains_keyword(hay, k) for k in FR_CORE_A11Y_KWS) or (
+            "americans with disabilities act" in hay
+            and any(contains_keyword(hay, k) for k in ("website", "web", "digital", "document", "electronic", "mobile"))
+        )
+        if not is_core_a11y:
+            continue
         out.append({
             "signal_type": "intel",
             "source": "federal_register",
@@ -692,10 +854,17 @@ def scan_all_sources(cfg: dict[str, Any], timeout: int = 12) -> tuple[list[dict[
     if hnl.get("enabled"):
         def _hnl():
             out, errs = [], []
+            lookback_days = int(hnl.get("lookback_days") or 14)
+            since_ts = int(time.time()) - lookback_days * 86400
             for spec in hnl.get("queries") or []:
                 q = spec.get("q") or ""
                 v = spec.get("vertical") or "b2bops"
-                params = urllib.parse.urlencode({"query": q, "tags": "(story,comment)", "hitsPerPage": "10"})
+                params = urllib.parse.urlencode({
+                    "query": q,
+                    "tags": "(story,comment)",
+                    "numericFilters": f"created_at_i>{since_ts}",
+                    "hitsPerPage": "10",
+                })
                 url = f"https://hn.algolia.com/api/v1/search_by_date?{params}"
                 try:
                     out.extend(parse_hn_algolia(_http_get_json(url, timeout=timeout), "hn_lead", "lead", v, q, int(hnl.get("weight_bonus") or 0)))
@@ -815,7 +984,8 @@ def scan_all_sources(cfg: dict[str, Any], timeout: int = 12) -> tuple[list[dict[
         f_type = "lead" if feed.get("signal_type") == "lead" else "intel"
         f_vert = str(feed.get("vertical") or "intel")
         f_kws = list(feed.get("keywords") or [])
-        add_result(f_name, f_type, lambda u=f_url, n=f_name, t=f_type, v=f_vert, k=f_kws: (parse_rss_or_atom(_http_get_text(u, timeout=timeout), n, t, v, cfg, bonus=26, keyword_filter=k or None, match_lead_vertical=(t == "lead" and not k)), ""))
+        f_bonus = int(feed.get("weight_bonus") or 6) if f_type == "lead" else int(feed.get("authority_bonus") or 26)
+        add_result(f_name, f_type, lambda u=f_url, n=f_name, t=f_type, v=f_vert, k=f_kws, b=f_bonus: (parse_rss_or_atom(_http_get_text(u, timeout=timeout), n, t, v, cfg, bonus=b, keyword_filter=k or None, match_lead_vertical=(t == "lead" and not k)), ""))
 
     signals, filtered_counts = apply_filters_and_rank(all_raw, cfg)
     kept_counts = Counter(s["source"] for s in signals)
@@ -1064,6 +1234,43 @@ def _run_self_test() -> int:
     assert "Intake leads: `ERR`" in md and "bob@city.gov" not in md
     ing_payload = build_ingest_payload(signals, report["source_health"], report["edge"], cfg, force_digest=False)
     assert "edge_snapshot" not in ing_payload  # Do not send partial ERR snapshot to reset watermark
+
+    # 5. Regression tests for the 5 precision fixes
+    reg_fl = parse_freelancer_projects({
+        "result": {"projects": [
+            {"id": 201, "title": "PDF OCR cleanup", "bid_stats": {"bid_count": 2}, "budget": {"minimum": 600, "maximum": 1500}, "currency": {"code": "INR"}, "seo_url": "reg-201"},
+            {"id": 202, "title": "Commission Sales Partner for College Software", "bid_stats": {"bid_count": 2}, "budget": {"minimum": 500, "maximum": 900}, "currency": {"code": "USD"}, "seo_url": "reg-202"},
+            {"id": 203, "title": "General business consulting", "bid_stats": {"bid_count": 2}, "budget": {"minimum": 500, "maximum": 900}, "currency": {"code": "USD"}, "seo_url": "reg-203"},
+        ]}
+    }, "docfix", "pdf to excel ocr", weight_bonus=4)
+    reg_kept, reg_filt = apply_filters_and_rank(reg_fl, cfg, now_dt=now_fixed)
+    assert not reg_kept and reg_filt["freelancer"] == 3, f"Expected FX+neg+vertical gates to drop 3, got kept={reg_kept} filt={reg_filt}"
+
+    reg_rok = parse_remoteok_jobs([
+        {"legal": "header"},
+        {"position": "Insider Threat Investigator", "company": "Robinhood", "tags": ["security"], "description": "Focus on micro-services and democracy workflows", "url": "https://remoteok.com/r-204", "date": recent_iso},
+    ], cfg, weight_bonus=3)
+    assert not reg_rok, f"Expected word-boundary check to block 'ocr' in micro/democracy, got {reg_rok}"
+
+    reg_hn = parse_hn_algolia({"hits": [
+        {"objectID": "301", "title": "Looking for video editor", "created_at": "2019-06-01T00:00:00Z", "points": 2},
+        {"objectID": "302", "title": "Ask HN: Feedback on Flowtru ($10k MRR)", "created_at": recent_iso, "points": 5},
+        {"objectID": "303", "title": "Ask HN: Who wants to be hired? (December 2026)", "created_at": recent_iso, "points": 5},
+        {"objectID": "304", "title": "Need a video editor for $10k MRR SaaS", "created_at": recent_iso, "points": 2},
+    ]}, "hn_lead", "lead", "video", "video editor", bonus=6)
+    assert {r["url"].split("id=")[-1] for r in reg_hn} == {"301", "304"}, f"Expected 301 & 304 before date gate, got {reg_hn}"
+    reg_hn_by_id = {r["url"].split("id=")[-1]: r for r in reg_hn}
+    assert reg_hn_by_id["304"]["budget_max"] == 0.0, f"Expected no false budget on 304, got {reg_hn_by_id['304']}"
+    reg_hn_kept, reg_hn_filt = apply_filters_and_rank(reg_hn, cfg, now_dt=now_fixed)
+    assert len(reg_hn_kept) == 1 and reg_hn_kept[0]["url"].endswith("id=304") and reg_hn_filt["hn_lead"] == 1, f"Expected 2019 hn_lead filtered, got {reg_hn_kept} {reg_hn_filt}"
+
+    reg_fr = parse_federal_register({"results": [
+        {"title": "NHTSA Workshop on Aftermarket Modifications and ADAS Performance", "html_url": "https://www.federalregister.gov/d/401", "abstract": "Reasonable accommodation available.", "publication_date": "2026-12-07"},
+        {"title": "Sunshine Act Meeting Notice", "html_url": "https://www.federalregister.gov/d/402", "abstract": "ADA accessible venue.", "publication_date": "2026-12-15"},
+        {"title": "DOJ Nondiscrimination on the Basis of Disability: Accessibility of Web Information and Services (Title II)", "html_url": "https://www.federalregister.gov/d/403", "abstract": "WCAG 2.1 AA compliance deadline.", "publication_date": "2026-12-29"},
+    ]}, "a11y", "ADA Title II", authority_bonus=42)
+    assert len(reg_fr) == 1 and reg_fr[0]["url"].endswith("/403"), f"Expected only genuine Title II FR doc, got {reg_fr}"
+
     print(f"CLOUD_RADAR_V2_SELF_TEST_PASS (signals={len(signals)}, filtered={sum(filt.values())})")
     return 0
 

@@ -35,13 +35,89 @@
     "exam help",
     "[for hire]",
     "[offer]",
-    "for hire:"
+    "for hire:",
+    "commission sales",
+    "commission-only",
+    "commission only",
+    "per paid subscription",
+    "sales representative",
+    "sales executive",
+    "cold caller",
+    "voice-over",
+    "voiceover",
+    "audiobook narration",
+    "interpreter",
+    "closed testing",
+    "who wants to be hired",
+    "spec work",
+    "equity only",
+    "looking for a job",
+    "hire me",
+    "offering my services",
+    "available for hire",
+    "available for projects",
+    "open to work",
+    "seeking employment"
   ],
   "vertical_match_keywords": {
-    "a11y": ["accessibility", "a11y", "wcag", "pdf/ua", "ada compliance", "section 508", "remediation", "screen reader"],
-    "docfix": ["acx", "audiobook", "epub", "kdp", "pdf to excel", "ocr", "ats resume", "document conversion", "typesetting"],
-    "b2bops": ["n8n", "zapier", "make.com", "workflow automation", "lead list", "hubspot", "airtable", "revops", "crm automation"],
-    "video": ["video editor", "podcast editor", "short form", "youtube editor", "tiktok editor", "reels editor", "remotion", "subtitles"]
+    "a11y": [
+      "accessibility",
+      "a11y",
+      "wcag",
+      "pdf/ua",
+      "ada compliance",
+      "ada pdf",
+      "ada title ii",
+      "section 508",
+      "remediation",
+      "accessible pdf",
+      "tagged pdf",
+      "screen reader"
+    ],
+    "docfix": [
+      "acx",
+      "audiobook",
+      "epub",
+      "kdp",
+      "ebook",
+      "pdf to excel",
+      "pdf to word",
+      "ocr",
+      "ats resume",
+      "document conversion",
+      "typesetting",
+      "latex",
+      "table extraction",
+      "scanned pdf"
+    ],
+    "b2bops": [
+      "n8n",
+      "zapier",
+      "make.com",
+      "workflow automation",
+      "lead list",
+      "hubspot",
+      "airtable",
+      "revops",
+      "crm automation",
+      "webhook",
+      "api integration",
+      "lead enrichment"
+    ],
+    "video": [
+      "video editor",
+      "video editing",
+      "podcast editor",
+      "podcast editing",
+      "short form",
+      "short-form",
+      "youtube editor",
+      "tiktok editor",
+      "reels editor",
+      "remotion",
+      "subtitles",
+      "captions"
+    ]
   },
   "intel_impact_keywords": [
     "title ii",
@@ -63,34 +139,157 @@
       "signal_type": "lead",
       "weight_bonus": 4,
       "queries": {
-        "a11y": ["pdf accessibility", "wcag pdf", "ada pdf remediation", "pdf/ua"],
-        "docfix": ["acx audiobook mastering", "kdp epub", "pdf to excel ocr", "ats resume"],
-        "b2bops": ["n8n automation", "zapier migration", "b2b lead list"],
-        "video": ["podcast video editor", "short form video editor"]
+        "a11y": [
+          "pdf accessibility",
+          "wcag pdf",
+          "ada pdf remediation",
+          "pdf/ua",
+          "section 508 pdf",
+          "pac 2024 pdf",
+          "pdf remediation tagging",
+          "vpat acr accessibility",
+          "accessible pdf forms"
+        ],
+        "docfix": [
+          "acx audiobook mastering",
+          "kdp epub",
+          "pdf to excel ocr",
+          "ats resume",
+          "acx noise floor",
+          "epubcheck validation errors",
+          "accessible epub eaa",
+          "bank statement pdf excel",
+          "scanned invoice ocr excel"
+        ],
+        "b2bops": [
+          "n8n automation",
+          "zapier migration",
+          "b2b lead list",
+          "make.com to n8n",
+          "zapier cost n8n",
+          "self hosted n8n",
+          "hubspot webhook automation",
+          "gohighlevel webhook make"
+        ],
+        "video": [
+          "podcast video editor",
+          "short form video editor",
+          "remotion video automation",
+          "podcast clips subtitles",
+          "youtube shorts repurposing",
+          "automated video captions",
+          "programmatic video react"
+        ]
       }
     },
     "hn_lead": {
       "enabled": true,
       "signal_type": "lead",
       "weight_bonus": 6,
+      "lookback_days": 14,
       "queries": [
-        { "vertical": "video", "q": "\"looking for\" \"video editor\"" },
-        { "vertical": "a11y", "q": "\"need\" \"pdf accessibility\"" },
-        { "vertical": "b2bops", "q": "\"n8n\" \"automation\"" },
-        { "vertical": "docfix", "q": "\"audiobook\" \"mastering\"" }
+        {
+          "vertical": "video",
+          "q": "\"looking for\" \"video editor\""
+        },
+        {
+          "vertical": "a11y",
+          "q": "\"need\" \"pdf accessibility\""
+        },
+        {
+          "vertical": "b2bops",
+          "q": "\"n8n\" \"automation\""
+        },
+        {
+          "vertical": "docfix",
+          "q": "\"audiobook\" \"mastering\""
+        },
+        {
+          "vertical": "a11y",
+          "q": "\"pdf/ua\" remediation"
+        },
+        {
+          "vertical": "a11y",
+          "q": "\"section 508\" pdf"
+        },
+        {
+          "vertical": "a11y",
+          "q": "\"ada title ii\" pdf"
+        },
+        {
+          "vertical": "a11y",
+          "q": "\"wcag\" pdf remediation"
+        },
+        {
+          "vertical": "docfix",
+          "q": "\"acx\" audiobook rejected"
+        },
+        {
+          "vertical": "docfix",
+          "q": "\"epubcheck\" validation errors"
+        },
+        {
+          "vertical": "docfix",
+          "q": "\"scanned pdf\" \"excel\" ocr"
+        },
+        {
+          "vertical": "docfix",
+          "q": "\"accessible epub\" eaa"
+        },
+        {
+          "vertical": "b2bops",
+          "q": "\"zapier\" \"n8n\" migrate"
+        },
+        {
+          "vertical": "b2bops",
+          "q": "\"make.com\" \"n8n\" migration"
+        },
+        {
+          "vertical": "b2bops",
+          "q": "\"n8n\" \"revops\" workflow"
+        },
+        {
+          "vertical": "b2bops",
+          "q": "\"self-hosted n8n\" consultant"
+        },
+        {
+          "vertical": "video",
+          "q": "\"remotion\" video pipeline"
+        },
+        {
+          "vertical": "video",
+          "q": "\"podcast\" \"clips\" automation"
+        },
+        {
+          "vertical": "video",
+          "q": "\"opusclip\" alternative"
+        },
+        {
+          "vertical": "video",
+          "q": "\"programmatic video\" render"
+        }
       ]
     },
     "remotive": {
       "enabled": true,
       "signal_type": "lead",
       "weight_bonus": 4,
-      "search_terms": ["video", "podcast", "accessibility", "automation", "n8n"]
+      "search_terms": [
+        "video",
+        "podcast",
+        "accessibility",
+        "automation",
+        "n8n"
+      ]
     },
     "jobicy": {
       "enabled": true,
       "signal_type": "lead",
       "weight_bonus": 3,
-      "tags": ["video", "automation"]
+      "tags": [
+        "video",
+        "automation"
+      ]
     },
     "remoteok": {
       "enabled": true,
@@ -108,7 +307,11 @@
       "enabled": false,
       "signal_type": "lead",
       "weight_bonus": 4,
-      "subs": ["HireAnEditor", "forhire", "CreatorServices"],
+      "subs": [
+        "HireAnEditor",
+        "forhire",
+        "CreatorServices"
+      ],
       "disabled_reason": "HTTP 404 on live probe 2026-12-31"
     },
     "federal_register": {
@@ -117,7 +320,13 @@
       "vertical": "a11y",
       "authority_bonus": 42,
       "lookback_days": 30,
-      "terms": ["ADA", "Section 508", "WCAG", "web accessibility"]
+      "terms": [
+        "ADA Title II",
+        "Section 508",
+        "WCAG",
+        "web accessibility",
+        "digital accessibility"
+      ]
     },
     "w3c_wai": {
       "enabled": true,
@@ -136,7 +345,14 @@
         "typst/typst",
         "n8n-io/n8n",
         "remotion-dev/remotion",
-        "pikepdf/pikepdf"
+        "pikepdf/pikepdf",
+        "dequelabs/axe-core",
+        "Kozea/WeasyPrint",
+        "w3c/epubcheck",
+        "ocrmypdf/OCRmyPDF",
+        "docling-project/docling",
+        "slhck/ffmpeg-normalize",
+        "WyattBlue/auto-editor"
       ]
     },
     "hn_intel": {
@@ -177,7 +393,241 @@
         "billing"
       ]
     },
-    "custom_rss": []
+    "custom_rss": [
+      {
+        "name": "la_county_open_bids",
+        "url": "https://camisvr.co.la.ca.us/LACoBids/RssFeed/OpenBidList",
+        "signal_type": "lead",
+        "vertical": "a11y",
+        "keywords": [
+          "accessibility",
+          "ada",
+          "wcag",
+          "508",
+          "remediation",
+          "pdf/ua",
+          "accessible pdf",
+          "tagged pdf",
+          "ocr",
+          "captioning",
+          "subtitle",
+          "automation",
+          "video production",
+          "video editing"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "eib_procurements",
+        "url": "https://www.eib.org/en/about/procurement/index.rss",
+        "signal_type": "lead",
+        "vertical": "a11y",
+        "keywords": [
+          "accessibility",
+          "eaa",
+          "wcag",
+          "pdf",
+          "remediation",
+          "ocr",
+          "automation",
+          "workflow",
+          "video",
+          "multimedia",
+          "subtitl",
+          "caption",
+          "typesetting",
+          "epub"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "n8n_community_jobs",
+        "url": "https://community.n8n.io/c/jobs.rss",
+        "signal_type": "lead",
+        "vertical": "b2bops",
+        "keywords": [
+          "hiring",
+          "looking for",
+          "contract",
+          "freelance",
+          "paid",
+          "migrate",
+          "zapier",
+          "make.com",
+          "n8n",
+          "hubspot",
+          "airtable",
+          "crm",
+          "webhook",
+          "pdf",
+          "ocr",
+          "video",
+          "budget"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "make_community_hire_help",
+        "url": "https://community.make.com/c/hire-a-pro/hire-help/74.rss",
+        "signal_type": "lead",
+        "vertical": "b2bops",
+        "keywords": [
+          "hiring",
+          "looking for",
+          "expert",
+          "freelancer",
+          "automation",
+          "webhook",
+          "airtable",
+          "crm",
+          "hubspot",
+          "pdf",
+          "video",
+          "zapier",
+          "n8n",
+          "budget"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "wordpress_jobs",
+        "url": "https://jobs.wordpress.net/feed/",
+        "signal_type": "lead",
+        "vertical": "b2bops",
+        "keywords": [
+          "accessibility",
+          "wcag",
+          "ada",
+          "section 508",
+          "pdf",
+          "automation",
+          "n8n",
+          "zapier",
+          "make.com",
+          "webhook",
+          "crm",
+          "hubspot",
+          "video",
+          "podcast"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "doj_press_releases",
+        "url": "https://www.justice.gov/news/rss?type=press_release&m=1",
+        "signal_type": "intel",
+        "vertical": "a11y",
+        "keywords": [
+          "ada",
+          "title ii",
+          "title iii",
+          "accessibility",
+          "digital access",
+          "web accessibility",
+          "section 504",
+          "section 508",
+          "wcag",
+          "pdf"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "lflegal_a11y_law",
+        "url": "https://www.lflegal.com/feed/",
+        "signal_type": "intel",
+        "vertical": "a11y",
+        "keywords": [
+          "title ii",
+          "ada",
+          "wcag",
+          "pdf",
+          "section 504",
+          "section 508",
+          "eaa",
+          "doj",
+          "lawsuit",
+          "settlement",
+          "overlay"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "webaim_blog",
+        "url": "https://webaim.org/blog/feed/",
+        "signal_type": "intel",
+        "vertical": "a11y",
+        "keywords": [
+          "pdf",
+          "wcag",
+          "ada",
+          "title ii",
+          "screen reader",
+          "document",
+          "accessibility",
+          "508",
+          "eaa"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "janefriedman_publishing",
+        "url": "https://janefriedman.com/feed/",
+        "signal_type": "intel",
+        "vertical": "docfix",
+        "keywords": [
+          "acx",
+          "audiobook",
+          "kdp",
+          "epub",
+          "kindle+",
+          "audible",
+          "accessibility",
+          "eaa",
+          "formatting"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "n8n_official_blog",
+        "url": "https://blog.n8n.io/rss/",
+        "signal_type": "intel",
+        "vertical": "b2bops",
+        "keywords": [
+          "workflow",
+          "agent",
+          "mcp",
+          "migration",
+          "zapier",
+          "make",
+          "enterprise",
+          "revops",
+          "crm",
+          "webhook",
+          "pdf",
+          "ocr"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "mux_video_blog",
+        "url": "https://www.mux.com/blog/rss.xml",
+        "signal_type": "intel",
+        "vertical": "video",
+        "keywords": [
+          "video",
+          "encoding",
+          "ffmpeg",
+          "captions",
+          "subtitles",
+          "agent",
+          "thumbnails",
+          "chapters",
+          "streaming",
+          "ai"
+        ],
+        "enabled": true
+      }
+    ]
   },
   "escalation": {
     "tactical_min_score": 80,
