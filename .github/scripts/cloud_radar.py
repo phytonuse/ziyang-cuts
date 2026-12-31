@@ -33,6 +33,7 @@ import xml.etree.ElementTree as ET
 MAX_HTTP_BYTES = 1024 * 1024  # 1 MiB cap per response
 USER_AGENT = "ZiyangCloudRadar/2.0 (+https://ziyangcuts.com)"
 DEFAULT_CONFIG_PATH = Path(__file__).with_name("radar_config.json")
+DEFAULT_POLICY_PATH = Path(__file__).with_name("policy.json")
 
 EMAIL_PII_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PHONE_PII_RE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{6,}\d)(?!\w)")
@@ -126,6 +127,52 @@ FR_TITLE_NOISE_KWS = (
     "ambient air quality",
     "hydropower",
     "adas",
+)
+
+DISCOURSE_TOPIC_PATH_RE = re.compile(r"^/t/(?:[^/]+/)?(\d+)(?:/\d+)?/?$")
+L15_FORM_URL_RE = re.compile(
+    r"(?:forms\.gle|docs\.google\.com/forms|typeform\.com|airtable\.com/(?:app|shr|pag)|"
+    r"tally\.so|jotform\.com|calendly\.com|cal\.com|notion\.site|fillout\.com|"
+    r"paperform\.co|greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com)",
+    re.I,
+)
+L15_IGNORED_EMAIL_DOMAINS = ("example.com", "example.org", "n8n.io", "make.com", "discourse.org")
+L15_APPLICANT_TITLE_RE = re.compile(
+    r"^(?:application\s+for|applying\s+for|my\s+application|proposal\s+for|\[for\s+hire\]|available\s+for)\b",
+    re.I,
+)
+L15_APPLICANT_BODY_RE = re.compile(
+    r"\b(?:applying\s+for\s+(?:your|this)\s+(?:role|position|job)|mencoba\s+mengirim\s+dm|"
+    r"offering\s+my\s+(?:services|automation)|i\s+am\s+looking\s+for\s+(?:work|a\s+job|clients))\b",
+    re.I,
+)
+L15_HARD_COMP_RE = re.compile(
+    r"\b(?:commission[\s-]?based|commission[\s-]?only|earnings\s+are\s+not\s+guaranteed|"
+    r"profit[\s-]?share\s+only|equity[\s-]?only|unpaid\s+trial|unpaid\s+test\s+project)\b",
+    re.I,
+)
+L15_FULLTIME_HARD_RE = re.compile(
+    r"(?:employment\s+type\s*[:\-]\s*full[\s-]?time|\[[^\]]*\bhybrid\b[^\]]*\]|"
+    r"\b(?:flexible\s+hybrid|hybrid\s+(?:role|work|position|office)|on[\s-]?site|onsite|"
+    r"in[\s-]?office|w-?2\s+(?:employee|role|only)|full[\s-]?time\s*,\s*entry[\s-]?level)\b)",
+    re.I,
+)
+L15_FULLTIME_SOFT_RE = re.compile(r"\bfull[\s-]?time\b", re.I)
+L15_CONTRACT_CUE_RE = re.compile(
+    r"\b(?:contract|contractor|freelance|freelancer|fixed[\s-]?price|milestone|"
+    r"white[\s-]?label|per[\s-]?project|per[\s-]?build|pilot|project[\s-]?work)\b",
+    re.I,
+)
+# Match ONLY applicant/contractor geo restrictions, not client markets ("US/UK/AU service businesses")
+# or poster self-location ("I'm based in France").
+L15_GEOLOCK_RE = re.compile(
+    r"(?:\b(?:hiring|recruiting)\s+in\s+(?:US|U\.S\.|USA|UK|EU|Canada|Vietnam|India|Philippines|Europe|Australia|Hong\s+Kong|Singapore|Germany|France|Brazil|Mexico|[A-Z][a-z]+)\b"
+    r"|\bremote\s+in\s+[A-Z][A-Za-z.]+(?:,\s*[A-Z][A-Za-z.]+)?\b"
+    r"|\b(?:must\s+be|need\s+to\s+be|should\s+be)\s+(?:located\s+in|based\s+in|in)\s+(?:the\s+)?(?:US|U\.S\.|USA|United\s+States|UK|United\s+Kingdom|Canada|Hong\s+Kong|Vietnam|Australia|Europe|EU|[A-Z][a-z]+)\b"
+    r"|\b(?:must\s+be|candidates?|applicants?|contractors?|freelancers?|developers?|individuals?)\s+(?:who\s+are\s+)?(?:US|U\.S\.|USA|UK|EU|Canada|Hong\s+Kong|Vietnam|Australia|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)-based\b"
+    r"|\b(?:contractors?|freelancers?|candidates?|applicants?|developers?)\s+based\s+in\s+[A-Z]"
+    r"|\b(?:US|U\.S\.|USA|UK|EU|Canada|Canadian|Australian|local)\s+(?:residents?|citizens?)\s+only\b"
+    r"|\b(?:authorized|eligible)\s+to\s+work\s+in\s+(?:the\s+)?(?:US|U\.S\.|USA|UK|Canada|EU|Australia)\b)",
 )
 
 
@@ -278,6 +325,42 @@ def load_config(path: Path | None = None) -> dict[str, Any]:
     if not isinstance(cfg, dict) or "sources" not in cfg:
         raise ValueError(f"Invalid radar config at {cfg_path}")
     return cfg
+
+
+def apply_policy_overrides(cfg: dict[str, Any], policy_path: Path | None = None) -> dict[str, Any]:
+    """Optionally overlay radar/timeout knobs from policy.json onto a config copy."""
+    pp = policy_path if policy_path is not None else DEFAULT_POLICY_PATH
+    if not pp or not pp.exists():
+        return cfg
+    try:
+        policy = json.loads(pp.read_text(encoding="utf-8"))
+    except Exception:
+        return cfg
+    knobs = policy.get("knobs") if isinstance(policy, dict) else None
+    if not isinstance(knobs, dict):
+        return cfg
+    merged = json.loads(json.dumps(cfg))
+    radar_k = knobs.get("radar")
+    if isinstance(radar_k, dict):
+        th = merged.setdefault("thresholds", {})
+        for key in ("p0_min_score", "p1_min_score", "intel_p0_min_score", "max_bids_cap"):
+            if isinstance(radar_k.get(key), (int, float)) and not isinstance(radar_k.get(key), bool):
+                th[key] = int(round(radar_k[key]))
+        if isinstance(merged.get("enrichment"), dict):
+            enr = merged["enrichment"]
+            for pkey, ckey in (
+                ("l15_max_fetches_per_run", "max_fetches_per_run"),
+                ("l15_crowded_replies_drop", "crowded_replies_drop"),
+                ("l15_crowded_replies_soft", "crowded_replies_soft"),
+            ):
+                if isinstance(radar_k.get(pkey), (int, float)) and not isinstance(radar_k.get(pkey), bool):
+                    enr[ckey] = int(round(radar_k[pkey]))
+    compute_k = knobs.get("compute_budget")
+    if isinstance(compute_k, dict):
+        t_val = compute_k.get("radar_timeout_sec")
+        if isinstance(t_val, (int, float)) and not isinstance(t_val, bool):
+            merged["_policy_radar_timeout_sec"] = max(5, min(30, int(round(t_val))))
+    return merged
 
 
 def match_vertical(text: str, cfg: dict[str, Any], fallback: str = "") -> str:
@@ -944,6 +1027,216 @@ def parse_socrata_nyc_notices(
     return out
 
 
+def discourse_json_url(raw_url: str, allowed_hosts: set[str]) -> tuple[str, str] | None:
+    """Validate an HTTPS Discourse topic URL against an explicit host allowlist."""
+    u = str(raw_url or "").strip()
+    if not u.startswith("https://") or not allowed_hosts:
+        return None
+    try:
+        parsed = urllib.parse.urlsplit(u)
+    except Exception:
+        return None
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        return None
+    host = parsed.hostname.strip().lower()
+    if host not in allowed_hosts:
+        return None
+    m = DISCOURSE_TOPIC_PATH_RE.match(parsed.path or "")
+    if not m:
+        return None
+    return host, f"https://{host}/t/{m.group(1)}.json"
+
+
+def _has_external_email(text: str) -> bool:
+    for m in EMAIL_PII_RE.findall(str(text or "")):
+        domain = m.rsplit("@", 1)[-1].strip().lower()
+        if not any(domain == d or domain.endswith("." + d) for d in L15_IGNORED_EMAIL_DOMAINS):
+            return True
+    return False
+
+
+def analyze_discourse_l15(
+    topic_json: dict[str, Any],
+    host: str,
+    title: str,
+    cfg: dict[str, Any],
+    now_dt: datetime | None = None,
+) -> dict[str, Any]:
+    """Classify a Discourse topic .json into KEEP / SOFT_P2 / DROP with zero PII stored."""
+    now_ref = now_dt or datetime.now(timezone.utc)
+    enr = cfg.get("enrichment") or {}
+    auto_closed_hosts = {str(h).strip().lower() for h in (enr.get("auto_closed_hosts") or []) if str(h).strip()}
+    crowded_drop = int(enr.get("crowded_replies_drop", 25))
+    crowded_soft = int(enr.get("crowded_replies_soft", 12))
+    max_age_soft = int(enr.get("max_age_days_soft", 30))
+    max_age_drop = int(enr.get("max_age_days_drop", 90))
+    neg_kws = [str(k).lower() for k in (cfg.get("negative_keywords") or []) if str(k).strip()]
+
+    posts_count = max(1, int(topic_json.get("posts_count") or 1))
+    replies = max(0, posts_count - 1)
+    closed = bool(topic_json.get("closed"))
+    archived = bool(topic_json.get("archived"))
+    pinned = bool(topic_json.get("pinned") or topic_json.get("pinned_globally"))
+    created_iso = parse_timestamp_iso(topic_json.get("created_at") or "")
+    age_days: float | None = None
+    if created_iso:
+        try:
+            cdt = datetime.fromisoformat(created_iso.replace("Z", "+00:00"))
+            age_days = max(0.0, (now_ref - cdt).total_seconds() / 86400.0)
+        except Exception:
+            age_days = None
+
+    posts = ((topic_json.get("post_stream") or {}).get("posts")) or []
+    p0 = posts[0] if posts and isinstance(posts[0], dict) else {}
+    cooked = str(p0.get("cooked") or "")
+    plain_raw = WS_RE.sub(" ", html.unescape(TAG_RE.sub(" ", cooked))).strip()
+    plain_l = plain_raw.lower()
+    combined = f"{title} {plain_raw}"
+
+    has_email = _has_external_email(plain_raw)
+    has_form = bool(L15_FORM_URL_RE.search(cooked))
+    if has_email:
+        contact_channel = "email"
+    elif has_form:
+        contact_channel = "form"
+    elif host.lower() in auto_closed_hosts:
+        contact_channel = "dm"
+    else:
+        contact_channel = "reply_or_dm"
+
+    hard_reasons: list[str] = []
+    if archived or pinned:
+        hard_reasons.append("archived_or_pinned")
+    if closed and host.lower() not in auto_closed_hosts:
+        hard_reasons.append("closed_topic")
+    if replies >= crowded_drop:
+        hard_reasons.append("crowded_replies")
+    if age_days is not None and age_days > max_age_drop:
+        hard_reasons.append("stale_gt_90d")
+    if L15_APPLICANT_TITLE_RE.search(title) or L15_APPLICANT_BODY_RE.search(plain_raw):
+        hard_reasons.append("applicant_or_self_promo")
+    if any(contains_keyword(plain_l, nk) for nk in neg_kws) or L15_HARD_COMP_RE.search(plain_raw):
+        hard_reasons.append("hard_negative_body")
+    has_contract_cue = bool(L15_CONTRACT_CUE_RE.search(combined))
+    if L15_FULLTIME_HARD_RE.search(combined):
+        hard_reasons.append("fulltime_or_hybrid")
+    elif L15_FULLTIME_SOFT_RE.search(plain_raw) and not has_contract_cue:
+        hard_reasons.append("fulltime_employee")
+
+    soft_reasons: list[str] = []
+    if L15_GEOLOCK_RE.search(combined):
+        soft_reasons.append("geo_lock")
+    if crowded_soft <= replies < crowded_drop:
+        soft_reasons.append("moderately_crowded")
+    if age_days is not None and max_age_soft < age_days <= max_age_drop:
+        soft_reasons.append("aging_gt_30d")
+    if L15_FULLTIME_SOFT_RE.search(plain_raw) and has_contract_cue:
+        soft_reasons.append("ambiguous_fulltime")
+
+    if hard_reasons:
+        verdict = "DROP"
+    elif soft_reasons:
+        verdict = "SOFT_P2"
+    else:
+        verdict = "KEEP"
+
+    return {
+        "verdict": verdict,
+        "replies": replies,
+        "closed": closed,
+        "auto_closed_host": host.lower() in auto_closed_hosts,
+        "age_days": round(age_days, 1) if age_days is not None else None,
+        "has_email": has_email,
+        "has_form": has_form,
+        "contact_channel": contact_channel,
+        "hard_reasons": hard_reasons,
+        "soft_reasons": soft_reasons,
+    }
+
+
+def enrich_signals_l15(
+    signals: list[dict[str, Any]],
+    cfg: dict[str, Any],
+    fetcher=None,
+    now_dt: datetime | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, int], Counter[str]]:
+    """Lightweight 0-Token Discourse .json enrichment for P0/P1 leads only."""
+    stats = {"enriched": 0, "dropped": 0, "soft_p2": 0, "errors": 0}
+    l15_filtered: Counter[str] = Counter()
+    enr = cfg.get("enrichment")
+    if not isinstance(enr, dict) or not enr.get("enabled", False):
+        return signals, stats, l15_filtered
+
+    allowed_hosts = {str(h).strip().lower() for h in (enr.get("discourse_hosts") or []) if str(h).strip()}
+    if not allowed_hosts:
+        return signals, stats, l15_filtered
+
+    target_tiers = {str(t).upper() for t in (enr.get("tiers") or ["P0", "P1"])}
+    max_fetches = max(0, int(enr.get("max_fetches_per_run", 25)))
+    timeout_sec = max(1, int(enr.get("timeout_sec", 10)))
+    th = cfg.get("thresholds") or {}
+    p0_min = int(th.get("p0_min_score", 85))
+    p1_min = int(th.get("p1_min_score", 65))
+    fetch_fn = fetcher or (lambda u, t: _http_get_json(u, timeout=t))
+
+    out: list[dict[str, Any]] = []
+    fetches_done = 0
+    for sig in signals:
+        if sig.get("signal_type") != "lead" or str(sig.get("tier") or "").upper() not in target_tiers:
+            out.append(sig)
+            continue
+        parsed = discourse_json_url(str(sig.get("url") or ""), allowed_hosts)
+        if not parsed or fetches_done >= max_fetches:
+            out.append(sig)
+            continue
+        host, json_url = parsed
+        fetches_done += 1
+        meta = dict(sig.get("meta") or {}) if isinstance(sig.get("meta"), dict) else {}
+        try:
+            topic_json = fetch_fn(json_url, timeout_sec)
+            if not isinstance(topic_json, dict):
+                raise ValueError("non_dict_discourse_json")
+        except Exception as exc:
+            meta["l15_error"] = type(exc).__name__
+            stats["errors"] += 1
+            out.append({**sig, "meta": meta})
+            continue
+
+        res = analyze_discourse_l15(topic_json, host, str(sig.get("title") or ""), cfg, now_dt=now_dt)
+        stats["enriched"] += 1
+        meta["l15"] = res
+        updated = {**sig, "meta": meta, "bid_count": max(int(sig.get("bid_count") or 0), int(res["replies"]))}
+
+        if res["verdict"] == "DROP":
+            stats["dropped"] += 1
+            l15_filtered[str(sig.get("source") or "unknown")] += 1
+            continue
+        if res["verdict"] == "SOFT_P2":
+            new_score = min(max(0, int(sig.get("score") or 0) - 15), max(0, p1_min - 1))
+            updated["score"] = new_score
+            updated["tier"] = "P2"
+            stats["soft_p2"] += 1
+            out.append(updated)
+            continue
+
+        # KEEP: small actionability boost when direct email or form is present
+        new_score = int(sig.get("score") or 0)
+        if res["has_email"] or res["has_form"]:
+            new_score = min(100, new_score + 3)
+        updated["score"] = new_score
+        if new_score >= p0_min:
+            updated["tier"] = "P0"
+        elif new_score >= p1_min:
+            updated["tier"] = "P1"
+        else:
+            updated["tier"] = "P2"
+        out.append(updated)
+
+    tier_rank = {"P0": 3, "P1": 2, "P2": 1}
+    out.sort(key=lambda r: (tier_rank.get(r["tier"], 0), r["score"], -r["bid_count"], r["budget_max"]), reverse=True)
+    return out, stats, l15_filtered
+
+
 # ---------------- Live Source Runners (isolated graceful degradation) ----------------
 
 def _run_source(
@@ -980,7 +1273,14 @@ def _run_source(
         }
 
 
-def scan_all_sources(cfg: dict[str, Any], timeout: int = 12) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+LAST_L15_STATS: dict[str, int] = {"enriched": 0, "dropped": 0, "soft_p2": 0, "errors": 0}
+
+
+def scan_all_sources(
+    cfg: dict[str, Any],
+    timeout: int = 12,
+    enable_l15: bool = True,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
     sources_cfg = cfg.get("sources") or {}
     all_raw: list[dict[str, Any]] = []
     health_list: list[dict[str, Any]] = []
@@ -1188,7 +1488,16 @@ def scan_all_sources(cfg: dict[str, Any], timeout: int = 12) -> tuple[list[dict[
         f_tmpl = str(feed.get("notice_url_template") or "https://a856-cityrecord.nyc.gov/RequestDetail/{id}")
         add_result(f_name, "lead", lambda u=f_url, n=f_name, v=f_vert, k=f_kws, b=f_bonus, tm=f_tmpl: (parse_socrata_nyc_notices(_http_get_json(u, timeout=timeout), n, v, cfg, bonus=b, keyword_filter=k or None, notice_url_template=tm), ""))
 
+    global LAST_L15_STATS
     signals, filtered_counts = apply_filters_and_rank(all_raw, cfg)
+    if enable_l15:
+        signals, LAST_L15_STATS, l15_filtered = enrich_signals_l15(signals, cfg)
+        for src, cnt in l15_filtered.items():
+            filtered_counts[src] += cnt
+        if LAST_L15_STATS.get("errors"):
+            errors.append(f"l15_enrich:errors={LAST_L15_STATS['errors']}")
+    else:
+        LAST_L15_STATS = {"enriched": 0, "dropped": 0, "soft_p2": 0, "errors": 0}
     kept_counts = Counter(s["source"] for s in signals)
     for h in health_list:
         h["kept_count"] = kept_counts.get(h["source"], 0)
@@ -1299,6 +1608,12 @@ def render_summary_md(report: dict[str, Any], cfg: dict[str, Any] | None = None)
         f"- Run UTC: `{report['generated_at']}`",
         f"- Leads: **`{len(leads)}`** | Intel: **`{len(intel)}`** | P0: **`{report['p0_count']}`** | P1: **`{report['p1_count']}`** | Errors: `{len(report['errors'])}`",
     ]
+    l15 = report.get("l15_stats") or {}
+    if l15:
+        lines.append(
+            f"- L1.5 Enrichment: enriched=`{l15.get('enriched', 0)}` dropped=`{l15.get('dropped', 0)}` "
+            f"soft_p2=`{l15.get('soft_p2', 0)}` errors=`{l15.get('errors', 0)}`"
+        )
     ing = report.get("d1_ingest") or {}
     if ing:
         lines.append(
@@ -1331,7 +1646,15 @@ def render_summary_md(report: dict[str, Any], cfg: dict[str, Any] | None = None)
     else:
         for s in leads[:15]:
             btxt = f"`{s['currency']} {s['budget_min']:.0f}-{s['budget_max']:.0f}` · " if s["budget_max"] > 0 else ""
-            lines.append(f"- `[{s['tier']}/{s['score']}]` **{s['vertical']}** (`{s['source']}`) · {s['title']} · {btxt}`{s['bid_count']} bids` · {s['url']}")
+            l15_meta = (s.get("meta") or {}).get("l15") if isinstance(s.get("meta"), dict) else None
+            if isinstance(l15_meta, dict):
+                ch_tag = str(l15_meta.get("contact_channel") or "")
+                rep_tag = f"{int(l15_meta.get('replies') or 0)} rep"
+                soft_tag = f" soft:{','.join(l15_meta.get('soft_reasons') or [])}" if l15_meta.get("soft_reasons") else ""
+                l15_txt = f"`{ch_tag}` · `{rep_tag}{soft_tag}` · "
+            else:
+                l15_txt = ""
+            lines.append(f"- `[{s['tier']}/{s['score']}]` **{s['vertical']}** (`{s['source']}`) · {s['title']} · {btxt}{l15_txt}`{s['bid_count']} bids` · {s['url']}")
 
     lines += ["", "## Intel Track (Regulatory / Stack / Market)"]
     if not intel:
@@ -1496,7 +1819,87 @@ def _run_self_test() -> int:
     ], cfg, now_dt=now_fixed)
     assert not reg_noise and sum(reg_noise_filt.values()) == 3, f"Expected 3 noisy items blocked, got kept={reg_noise} filt={reg_noise_filt}"
 
-    print(f"CLOUD_RADAR_V2_SELF_TEST_PASS (signals={len(signals)}, filtered={sum(filt.values())})")
+    # 7. Regression tests for L1.5 Discourse enrichment & layered filtering (zero PII)
+    mock_topics = {
+        "https://community.n8n.io/t/336010.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-14T01:08:53Z",
+            "post_stream": {"posts": [{"cooked": "<p>Phase 1 fixed price ($200-$300) Docker + n8n audit microservice.</p>"}]},
+        },
+        "https://community.n8n.io/t/340912.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-28T01:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>I bring in international B2B clients (US/UK/AU) and need white-label project work.</p>"}]},
+        },
+        "https://community.n8n.io/t/341078.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-28T02:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>I'm based in France building an AI automation agency. Fixed price per project.</p>"}]},
+        },
+        "https://community.n8n.io/t/341358.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-28T03:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>Paid pilot. Email botproof@muse.ai to apply.</p>"}]},
+        },
+        "https://community.make.com/t/118999.json": {
+            "posts_count": 35, "closed": True, "archived": False, "pinned": False, "created_at": "2026-11-02T00:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>Fixed-fee per build $300-$900.</p>"}]},
+        },
+        "https://community.n8n.io/t/337469.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-17T00:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>Halo @Sash, saya mencoba mengirim DM terkait lowongan Anda.</p>"}]},
+        },
+        "https://community.n8n.io/t/334241.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-07T00:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>Location: Remote Employment Type: Full-Time, Entry-Level</p>"}]},
+        },
+        "https://community.n8n.io/t/339879.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-24T00:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>Location: Central, Hong Kong Flexible Hybrid (must be Hong Kong-based)</p>"}]},
+        },
+        "https://community.make.com/t/124168.json": {
+            "posts_count": 1, "closed": False, "archived": False, "pinned": False, "created_at": "2026-12-30T00:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>Compensation: Initially commission-based. U.S.-based individuals preferred.</p>"}]},
+        },
+        "https://community.make.com/t/124428.json": {
+            "posts_count": 2, "closed": False, "archived": False, "pinned": False, "created_at": "2026-12-30T00:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>We are hiring two part-time contractors based in Vietnam.</p>"}]},
+        },
+        "https://community.n8n.io/t/340599.json": {
+            "posts_count": 1, "closed": True, "archived": False, "pinned": False, "created_at": "2026-12-26T00:00:00Z",
+            "post_stream": {"posts": [{"cooked": "<p>Contractor to build workflows in n8n for local SMBs.</p>"}]},
+        },
+    }
+    l15_candidates = [
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "[Hiring] Docker + Self-Hosted n8n Audit Microservice", "url": "https://community.n8n.io/t/docker-audit/336010", "score": 74, "tier": "P1", "budget_min": 200, "budget_max": 300, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "[HIRING] Remote n8n Automation Builder for US/UK/AU Service Businesses", "url": "https://community.n8n.io/t/us-uk-au/340912", "score": 77, "tier": "P1", "budget_min": 150, "budget_max": 300, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "[HIRING] AI Automation Developer — Long-Term Collaboration (Remote)", "url": "https://community.n8n.io/t/france-agency/341078", "score": 67, "tier": "P1", "budget_min": 0, "budget_max": 0, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "Hiring 10 agent owners for a paid pilot: EUR 45 research packs", "url": "https://community.n8n.io/t/botproof/341358", "score": 67, "tier": "P1", "budget_min": 0, "budget_max": 0, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "make_community_hire_help", "vertical": "b2bops", "title": "Looking for Make.com contractors for ongoing project work", "url": "https://community.make.com/t/make-contractors/118999", "score": 82, "tier": "P1", "budget_min": 300, "budget_max": 900, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "Application for Phase 1 Docker, self-hosted n8n and Playwright audit", "url": "https://community.n8n.io/t/app/337469", "score": 74, "tier": "P1", "budget_min": 200, "budget_max": 300, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "HIRING - AI Product Associate for Paid Ads Academy", "url": "https://community.n8n.io/t/paid-ads/334241", "score": 82, "tier": "P1", "budget_min": 0, "budget_max": 0, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "[Hiring][Hong Kong / Hybrid] Corporate Operations Manager", "url": "https://community.n8n.io/t/hk/339879", "score": 82, "tier": "P1", "budget_min": 0, "budget_max": 0, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "make_community_hire_help", "vertical": "b2bops", "title": "AI Video Production & Automation Specialist", "url": "https://community.make.com/t/startup/124168", "score": 70, "tier": "P1", "budget_min": 0, "budget_max": 0, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "make_community_hire_help", "vertical": "b2bops", "title": "Hiring in Vietnam: two remote contracts", "url": "https://community.make.com/t/vietnam/124428", "score": 74, "tier": "P1", "budget_min": 0, "budget_max": 0, "currency": "USD", "bid_count": 0, "meta": {}},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "[Hiring] AI Automation Specialist (contract, remote in BC, Canada)", "url": "https://community.n8n.io/t/bc/340599", "score": 67, "tier": "P1", "budget_min": 0, "budget_max": 0, "currency": "USD", "bid_count": 0, "meta": {}},
+    ]
+    enriched, l15_st, l15_filt = enrich_signals_l15(
+        l15_candidates,
+        cfg,
+        fetcher=lambda u, _t: mock_topics[u],
+        now_dt=now_fixed,
+    )
+    by_id = {s["url"].rsplit("/", 1)[-1]: s for s in enriched}
+    assert set(by_id) == {"336010", "340912", "341078", "341358", "124428", "340599"}, f"Unexpected L1.5 kept set: {sorted(by_id)}"
+    assert l15_st["dropped"] == 5 and l15_st["soft_p2"] == 2 and l15_st["enriched"] == 11, f"Bad L1.5 stats: {l15_st}"
+    assert sum(l15_filt.values()) == 5
+    for gid in ("336010", "340912", "341078"):
+        assert by_id[gid]["tier"] == "P1" and by_id[gid]["meta"]["l15"]["verdict"] == "KEEP", f"Golden lead {gid} harmed: {by_id[gid]}"
+    assert by_id["336010"]["meta"]["l15"]["contact_channel"] == "dm"
+    assert by_id["341358"]["meta"]["l15"]["has_email"] is True and by_id["341358"]["meta"]["l15"]["contact_channel"] == "email"
+    for sid in ("124428", "340599"):
+        assert by_id[sid]["tier"] == "P2" and by_id[sid]["score"] < 65 and "geo_lock" in by_id[sid]["meta"]["l15"]["soft_reasons"], f"Expected soft geo_lock P2 for {sid}: {by_id[sid]}"
+    # Zero PII leak in enriched meta or rendered summary
+    assert "botproof@muse.ai" not in json.dumps(enriched)
+    assert "botproof@muse.ai" not in render_summary_md({**report, "signals": enriched, "l15_stats": l15_st}, cfg)
+
+    print(f"CLOUD_RADAR_V2_SELF_TEST_PASS (signals={len(signals)}, filtered={sum(filt.values())}, l15_drop={l15_st['dropped']}, l15_soft={l15_st['soft_p2']})")
     return 0
 
 
@@ -1504,19 +1907,25 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="24h config-driven multi-source Lead & Intel radar")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--config", default=str(DEFAULT_CONFIG_PATH))
+    ap.add_argument("--policy", default=str(DEFAULT_POLICY_PATH))
     ap.add_argument("--out-json", default="radar_report.json")
     ap.add_argument("--out-md", default="radar_summary.md")
     ap.add_argument("--hours", type=int, default=24)
     ap.add_argument("--force-digest", action="store_true")
+    ap.add_argument("--no-l15", action="store_true")
     args = ap.parse_args()
 
     if args.self_test:
         if args.config != str(DEFAULT_CONFIG_PATH):
             load_config(Path(args.config))
+        if args.policy and Path(args.policy).exists():
+            json.loads(Path(args.policy).read_text(encoding="utf-8"))
         return _run_self_test()
 
-    cfg = load_config(Path(args.config))
-    signals, source_health, errors = scan_all_sources(cfg)
+    cfg = apply_policy_overrides(load_config(Path(args.config)), Path(args.policy) if args.policy else None)
+    run_timeout = int(cfg.get("_policy_radar_timeout_sec") or 12)
+    signals, source_health, errors = scan_all_sources(cfg, timeout=run_timeout, enable_l15=not args.no_l15)
+    l15_stats = dict(LAST_L15_STATS)
     edge_url = os.getenv("EDGE_API_URL", "").strip()
     bridge_token = os.getenv("BRIDGE_TOKEN", "").strip()
     edge = fetch_edge_counts(edge_url, bridge_token, hours=args.hours)
@@ -1531,6 +1940,7 @@ def main() -> int:
         "source_health": source_health,
         "errors": errors,
         "edge": edge,
+        "l15_stats": l15_stats,
     }
 
     ok_sources = sum(1 for h in source_health if h.get("ok"))

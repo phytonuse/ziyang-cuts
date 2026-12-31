@@ -719,6 +719,26 @@
       }
     ]
   },
+  "enrichment": {
+    "enabled": true,
+    "tiers": [
+      "P0",
+      "P1"
+    ],
+    "max_fetches_per_run": 25,
+    "timeout_sec": 10,
+    "discourse_hosts": [
+      "community.n8n.io",
+      "community.make.com"
+    ],
+    "auto_closed_hosts": [
+      "community.n8n.io"
+    ],
+    "crowded_replies_drop": 25,
+    "crowded_replies_soft": 12,
+    "max_age_days_soft": 30,
+    "max_age_days_drop": 90
+  },
   "escalation": {
     "tactical_min_score": 80,
     "tactical_max_items": 5,

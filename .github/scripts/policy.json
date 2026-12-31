@@ -1,0 +1,91 @@
+{
+  "version": "1.0",
+  "description": "Single-source dynamic tuning policy for the 4 core operational knobs (max ±20% step cap, Git-rollbackable).",
+  "step_cap_pct": 20,
+  "knobs": {
+    "radar": {
+      "p0_min_score": 85,
+      "p1_min_score": 65,
+      "intel_p0_min_score": 92,
+      "max_bids_cap": 25,
+      "l15_max_fetches_per_run": 25,
+      "l15_crowded_replies_drop": 25,
+      "l15_crowded_replies_soft": 12
+    },
+    "outreach_thompson": {
+      "prior_a": 2.0,
+      "prior_b": 98.0,
+      "min_n": 10,
+      "delay_hours": 48.0,
+      "explore_floor_pct": 10.0,
+      "bounce_trip_rate": 0.05
+    },
+    "pricing_floor": {
+      "a11y_min_order_usd": 300,
+      "a11y_track_b_low_usd": 2.0,
+      "a11y_track_c_low_usd": 15.0,
+      "a11y_track_c_max_pages": 15,
+      "b2bops_min_fixed_usd": 150,
+      "min_effective_hourly_usd": 100
+    },
+    "compute_budget": {
+      "modal_monthly_cap_usd": 30.0,
+      "modal_daily_soft_cap_usd": 1.0,
+      "self_check_ip_daily_limit": 3,
+      "self_check_preview_pages_cap": 2,
+      "llm_offpeak_budget_usd": 5.0,
+      "radar_timeout_sec": 12
+    }
+  },
+  "bounds": {
+    "radar.p0_min_score": [75, 95],
+    "radar.p1_min_score": [50, 80],
+    "radar.intel_p0_min_score": [82, 98],
+    "radar.max_bids_cap": [10, 40],
+    "radar.l15_max_fetches_per_run": [10, 60],
+    "radar.l15_crowded_replies_drop": [15, 50],
+    "radar.l15_crowded_replies_soft": [5, 25],
+    "outreach_thompson.prior_a": [0.5, 10.0],
+    "outreach_thompson.prior_b": [20.0, 200.0],
+    "outreach_thompson.min_n": [5, 50],
+    "outreach_thompson.delay_hours": [24.0, 96.0],
+    "outreach_thompson.explore_floor_pct": [5.0, 25.0],
+    "outreach_thompson.bounce_trip_rate": [0.02, 0.1],
+    "pricing_floor.a11y_min_order_usd": [200, 1000],
+    "pricing_floor.a11y_track_b_low_usd": [1.5, 6.0],
+    "pricing_floor.a11y_track_c_low_usd": [10.0, 35.0],
+    "pricing_floor.a11y_track_c_max_pages": [5, 20],
+    "pricing_floor.b2bops_min_fixed_usd": [100, 500],
+    "pricing_floor.min_effective_hourly_usd": [60, 300],
+    "compute_budget.modal_monthly_cap_usd": [10.0, 30.0],
+    "compute_budget.modal_daily_soft_cap_usd": [0.2, 2.0],
+    "compute_budget.self_check_ip_daily_limit": [1, 10],
+    "compute_budget.self_check_preview_pages_cap": [1, 5],
+    "compute_budget.llm_offpeak_budget_usd": [0.0, 15.0],
+    "compute_budget.radar_timeout_sec": [5, 30]
+  },
+  "int_keys": [
+    "radar.p0_min_score",
+    "radar.p1_min_score",
+    "radar.intel_p0_min_score",
+    "radar.max_bids_cap",
+    "radar.l15_max_fetches_per_run",
+    "radar.l15_crowded_replies_drop",
+    "radar.l15_crowded_replies_soft",
+    "outreach_thompson.min_n",
+    "pricing_floor.a11y_min_order_usd",
+    "pricing_floor.a11y_track_c_max_pages",
+    "pricing_floor.b2bops_min_fixed_usd",
+    "pricing_floor.min_effective_hourly_usd",
+    "compute_budget.self_check_ip_daily_limit",
+    "compute_budget.self_check_preview_pages_cap",
+    "compute_budget.radar_timeout_sec"
+  ],
+  "invariants": [
+    "radar.p1_min_score < radar.p0_min_score",
+    "radar.p1_min_score < radar.intel_p0_min_score",
+    "radar.l15_crowded_replies_soft < radar.l15_crowded_replies_drop",
+    "compute_budget.modal_monthly_cap_usd <= 30.0",
+    "compute_budget.modal_daily_soft_cap_usd * 30 <= compute_budget.modal_monthly_cap_usd * 2"
+  ]
+}
