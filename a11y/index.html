@@ -7,62 +7,165 @@
 <title>PDF/UA-1 &amp; ADA Title II Remediation Showcase — Ziyang Li</title>
 <style>
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b0f19; color: #e2e8f0; line-height: 1.55; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 20px 64px; }
-  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 10px; color: #fff; }
-  .sub { color: #94a3b8; font-size: 16px; max-width: 72ch; margin: 0 0 24px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 20px 104px; }
+  h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.2; margin: 0 0 10px; color: #fff; }
+  h2 { color: #fff; font-size: 20px; }
+  .sub { color: #94a3b8; font-size: 16px; max-width: 72ch; margin: 0 0 18px; }
   .badge { display: inline-block; background: #1e293b; border: 1px solid #334155; color: #38bdf8; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
-  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 32px; }
+  .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; }
+  .scope-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #cbd5e1; margin: 0 0 22px; }
+  .scope-bar strong { color: #fff; }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 30px; }
   .tier { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; font-size: 13px; }
   .tier .p { font-size: 18px; font-weight: 700; color: #fff; margin: 4px 0; }
   .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; margin-bottom: 20px; }
-  .card h3 { margin: 0 0 6px; color: #fff; font-size: 18px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .card h3 { margin: 0; color: #fff; font-size: 18px; }
+  .ins-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ins-tab { background: #0f172a; color: #94a3b8; border: 1px solid #334155; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 32px; }
+  .ins-tab.active { background: #38bdf8; color: #0b0f19; border-color: #38bdf8; }
+  .ins-checks { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 12px 16px; }
   .meta { font-size: 13px; color: #94a3b8; margin: 0 0 12px; }
   .ok { color: #4ade80; }
+  .warn { color: #fbbf24; }
+  .err { color: #f87171; }
   .card img { width: 100%; height: auto; border-radius: 8px; border: 1px solid #334155; display: block; }
   .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-  .btn { display: inline-block; background: #38bdf8; color: #0b0f19; font-weight: 700; padding: 9px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; border: none; cursor: pointer; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; background: #38bdf8; color: #0b0f19; font-weight: 700; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-size: 13px; border: none; cursor: pointer; }
+  .btn:hover { opacity: 0.92; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
   .btn.sec { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
-  .box { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; margin-top: 24px; }
+  .btn.pulse { box-shadow: 0 0 0 3px rgba(56,189,248,0.45); }
+  .box { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; margin-top: 24px; }
+  .dropzone { border: 2px dashed #334155; border-radius: 10px; background: #0f172a; padding: 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; margin-bottom: 14px; }
+  .dropzone:hover, .dropzone.dragover { border-color: #38bdf8; background: #11223a; }
+  .dropzone strong { color: #fff; display: block; margin-bottom: 4px; font-size: 14px; }
+  .dropzone span { color: #94a3b8; font-size: 12px; }
+  .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .step-item { font-size: 12px; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; }
+  .step-item.active { border-color: #38bdf8; color: #38bdf8; font-weight: 700; }
+  .step-item.done { border-color: #4ade80; color: #4ade80; font-weight: 700; }
+  .skel-bar { height: 12px; border-radius: 6px; margin-top: 8px; background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%); background-size: 200% 100%; animation: skel 1.2s infinite linear; }
+  @keyframes skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .diag-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .diag-pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; }
+  .diag-pill.pass { border-color: #166534; background: #052e16; color: #86efac; }
+  .diag-pill.fail { border-color: #7f1d1d; background: #450a0a; color: #fca5a5; }
+  .pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .pack-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .pack-card h3 { margin: 0; font-size: 15px; color: #fff; }
+  .pack-price { font-size: 24px; font-weight: 800; color: #fff; }
+  .pack-desc { font-size: 12px; color: #94a3b8; margin: 0; }
+  .faq-list { display: grid; gap: 8px; margin-top: 10px; }
+  .faq-list details { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px; }
+  .faq-list summary { cursor: pointer; font-weight: 600; font-size: 14px; color: #f1f5f9; list-style: none; }
+  .faq-list p { margin: 8px 0 2px; font-size: 13px; color: #cbd5e1; }
+  .trust-strip { font-size: 12px; color: #cbd5e1; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 9px 12px; margin-top: 8px; }
+  .receipt-card { background: #052e16; border: 1px solid #166534; border-radius: 10px; padding: 14px; margin-top: 10px; font-size: 13px; color: #dcfce7; }
+  .receipt-card strong { color: #fff; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   ul { padding-left: 20px; }
   li { margin: 6px 0; font-size: 14px; }
   a { color: #38bdf8; }
-  form { display: grid; gap: 10px; max-width: 520px; margin-top: 12px; }
-  input, textarea, select { width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font: inherit; }
-  .sc-result { margin-top: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; font-size: 13px; }
+  form { display: grid; gap: 10px; max-width: 600px; margin-top: 12px; }
+  input, textarea, select { width: 100%; min-height: 44px; padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font: inherit; font-size: 14px; }
+  .sc-result { margin-top: 12px; padding: 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; font-size: 13px; }
   .sc-result pre { margin: 8px 0 0; white-space: pre-wrap; color: #cbd5e1; font-family: inherit; }
+  .sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(11,15,25,0.95); border-top: 1px solid #334155; backdrop-filter: blur(8px); padding: 10px 16px; display: flex; align-items: center; justify-content: center; gap: 10px; transform: translateY(110%); transition: transform .2s ease; }
+  .sticky-cta.show { transform: translateY(0); }
+  .sticky-cta .st-label { font-size: 13px; color: #e2e8f0; font-weight: 600; }
+  .sticky-cta .st-close { background: transparent; border: 0; color: #94a3b8; font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  .concierge-fab { position: fixed; right: 18px; bottom: 72px; z-index: 50; background: #38bdf8; color: #0b0f19; border: 0; border-radius: 999px; padding: 12px 16px; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,0.45); min-height: 44px; }
+  .concierge-drawer { position: fixed; right: 18px; bottom: 126px; z-index: 55; width: min(350px, calc(100vw - 28px)); max-height: 70vh; display: flex; flex-direction: column; background: #111827; border: 1px solid #334155; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); overflow: hidden; }
+  .concierge-drawer[hidden] { display: none; }
+  .cg-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #0f172a; border-bottom: 1px solid #1e293b; font-size: 13px; font-weight: 700; color: #fff; }
+  .cg-tabs { display: flex; border-bottom: 1px solid #1e293b; }
+  .cg-tab { flex: 1; background: #0f172a; color: #94a3b8; border: 0; padding: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .cg-tab.active { background: #111827; color: #38bdf8; border-bottom: 2px solid #38bdf8; }
+  .cg-body { padding: 12px 14px; overflow-y: auto; font-size: 13px; color: #cbd5e1; display: grid; gap: 8px; }
+  .cg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cg-chip { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 999px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  .cg-answer { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; white-space: pre-wrap; color: #e2e8f0; }
   footer { margin-top: 32px; font-size: 12px; color: #64748b; border-top: 1px solid #1f2937; padding-top: 14px; }
-  @media (max-width: 800px) { .tiers { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .tiers { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) { .tiers, .pack-grid { grid-template-columns: 1fr 1fr; } .scope-bar { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .tiers, .pack-grid, .form-row, .stepper { grid-template-columns: 1fr; }
+    .hero-cta .btn, .links .btn { width: 100%; }
+    .sticky-cta .st-label { display: none; }
+    .concierge-fab { bottom: 68px; right: 12px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <span class="badge">ADA Title II Deadline: April 26, 2027 · Solo Under Mutual NDA</span>
   <h1>White-Label PDF/UA-1 Remediation &amp; Accessible Document Rebuilds</h1>
-  <p class="sub">I help municipal agencies, higher-ed teams, and web agencies ship compliant documents backed by 3-tier verification: automated PDF/UA-1 validation, DOJ archival-exception logging, and manual NVDA/PAC 2026 sign-off templates. Zero third-party branding inside client deliverables or metadata.</p>
+  <p class="sub">I help municipal agencies, higher-ed teams, and web agencies ship compliant documents backed by 3-tier verification: machine PDF/UA-1 validation, DOJ archival-exception logging, and manual NVDA/PAC 2026 sign-off templates. Zero third-party branding inside client deliverables or metadata.</p>
+  <div class="hero-cta">
+    <a class="btn" href="#instant-check" data-cta="hero_check">Run 30s Pre-Check</a>
+    <a class="btn sec" href="#sample-form" data-cta="hero_sample">Free 2-Page Fix</a>
+    <a class="btn sec" href="#checkout-packs" data-cta="hero_packs">Express Credit Packs</a>
+  </div>
+  <div class="scope-bar">
+    <div><strong>Included:</strong> PDF/UA-1 tag tree, reading order, alt text, veraPDF cert, mobile HTML (Option B), mutual NDA.</div>
+    <div><strong>Out-of-Scope:</strong> Legal compliance opinion or rewriting uneditable raw source prose.</div>
+  </div>
 
   <section class="tiers">
     <div class="tier"><strong>Option A · In-Place</strong><div class="p">$4–$10 / page</div>Legal notices, board packets &amp; signed records requiring exact visual fidelity.</div>
     <div class="tier"><strong>Option B · Rebuild + HTML</strong><div class="p">$2–$3.50 / page</div>Handbooks, catalogs &amp; scans rebuilt as PDF/UA-1 + responsive mobile HTML.</div>
     <div class="tier"><strong>Option C · AcroForms</strong><div class="p">$15–$30 / page</div>Fillable interactive forms with tooltip (/TU) &amp; NVDA tab-order QA.</div>
-    <div class="tier"><strong>Care Plan Retainer</strong><div class="p">$350–$600 / mo</div>Ongoing automated scans + monthly remediation of new uploads.</div>
+    <div class="tier"><strong>Care Plan Retainer</strong><div class="p">$350–$600 / mo</div>Ongoing scans + monthly remediation of new uploads.</div>
   </section>
 
   <h2>Before &amp; After 2-Page Proofs</h2>
-  <article class="card">
-  <h3>Lone Star College 2026 Annual Security Report (Accessible 2-Page Sample)</h3>
+  <article class="card" id="scard-0">
+  <div class="card-head">
+    <h3>Lone Star College 2026 Annual Security Report (Accessible 2-Page Sample)</h3>
+    <div class="ins-tabs" role="tablist" aria-label="Sample view">
+      <button type="button" class="ins-tab active" data-ins-target="scard-0" data-ins-pane="visual">Before vs After Proof</button>
+      <button type="button" class="ins-tab" data-ins-target="scard-0" data-ins-pane="checks">Verification Checklist</button>
+    </div>
+  </div>
   <p class="meta">Before: <strong>12 failed rules (138 checks)</strong> &rarr; After: <strong class="ok">106 passed / 0 failed</strong> &middot; Token retention: 100.0%</p>
-  <a href="samples/lonestar_security_2p/compare_side_by_side.png"><img src="samples/lonestar_security_2p/compare_side_by_side.webp" alt="Side-by-side before and after comparison for lonestar_security_2p" loading="lazy"></a>
+  <div class="ins-pane" data-pane="visual">
+    <a href="samples/lonestar_security_2p/compare_side_by_side.png"><img src="samples/lonestar_security_2p/compare_side_by_side.webp" alt="Side-by-side before and after comparison for lonestar_security_2p" loading="lazy"></a>
+  </div>
+  <div class="ins-pane ins-checks" data-pane="checks" hidden>
+    <ul>
+      <li><strong>Tier 1 (PDF/UA-1 Machine Check):</strong> 106 passed rules / 0 failed rules (veraPDF).</li>
+      <li><strong>Content Integrity:</strong> 100.0% token retention vs source document.</li>
+      <li><strong>Tier 2 (Remediation Log):</strong> Structural reading order, heading hierarchy &amp; exception notes included.</li>
+      <li><strong>Tier 3 (Manual Sign-Off):</strong> NVDA + PAC 2026 verification template attached with zero third-party branding.</li>
+    </ul>
+  </div>
   <div class="links">
     <a class="btn" href="samples/lonestar_security_2p/rebuilt_ua1.pdf">Open PDF/UA-1</a>
     <a class="btn sec" href="samples/lonestar_security_2p/mobile_preview.html">Mobile HTML Preview</a>
     <a class="btn sec" href="samples/lonestar_security_2p/tier1_verapdf_cert.html">Tier 1 Certificate</a>
   </div>
-</article><article class="card">
-  <h3>MDC Standards of Apprenticeship (Accessible 2-Page Sample)</h3>
+</article><article class="card" id="scard-1">
+  <div class="card-head">
+    <h3>MDC Standards of Apprenticeship (Accessible 2-Page Sample)</h3>
+    <div class="ins-tabs" role="tablist" aria-label="Sample view">
+      <button type="button" class="ins-tab active" data-ins-target="scard-1" data-ins-pane="visual">Before vs After Proof</button>
+      <button type="button" class="ins-tab" data-ins-target="scard-1" data-ins-pane="checks">Verification Checklist</button>
+    </div>
+  </div>
   <p class="meta">Before: <strong>6 failed rules (462 checks)</strong> &rarr; After: <strong class="ok">106 passed / 0 failed</strong> · OCR p.10 &middot; Token retention: 100.0%</p>
-  <a href="samples/mdc_apprenticeship_2p/compare_side_by_side.png"><img src="samples/mdc_apprenticeship_2p/compare_side_by_side.webp" alt="Side-by-side before and after comparison for mdc_apprenticeship_2p" loading="lazy"></a>
+  <div class="ins-pane" data-pane="visual">
+    <a href="samples/mdc_apprenticeship_2p/compare_side_by_side.png"><img src="samples/mdc_apprenticeship_2p/compare_side_by_side.webp" alt="Side-by-side before and after comparison for mdc_apprenticeship_2p" loading="lazy"></a>
+  </div>
+  <div class="ins-pane ins-checks" data-pane="checks" hidden>
+    <ul>
+      <li><strong>Tier 1 (PDF/UA-1 Machine Check):</strong> 106 passed rules / 0 failed rules (veraPDF).</li>
+      <li><strong>Content Integrity:</strong> 100.0% token retention vs source document · OCR p.10.</li>
+      <li><strong>Tier 2 (Remediation Log):</strong> Structural reading order, heading hierarchy &amp; exception notes included.</li>
+      <li><strong>Tier 3 (Manual Sign-Off):</strong> NVDA + PAC 2026 verification template attached with zero third-party branding.</li>
+    </ul>
+  </div>
   <div class="links">
     <a class="btn" href="samples/mdc_apprenticeship_2p/rebuilt_ua1.pdf">Open PDF/UA-1</a>
     <a class="btn sec" href="samples/mdc_apprenticeship_2p/mobile_preview.html">Mobile HTML Preview</a>
@@ -77,7 +180,17 @@
 
   <section class="box" id="instant-check">
     <h2 style="margin-top:0;">30-Second Instant PDF/UA-1 Self-Check &amp; Quote</h2>
-    <p class="meta">2-page preview cap · 3 checks/IP/day · 24h URL cache · Cloudflare Turnstile protected.</p>
+    <p class="meta">2-page preview cap · 3 live URL checks/IP/day · 24h URL cache · Instant local drag-and-drop never uploads your file.</p>
+    <div id="a11y-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Drop a local PDF for instant browser inspection">
+      <strong>Drop a local PDF here (or click to browse)</strong>
+      <span>Inspected 100% locally in your browser &mdash; file bytes never leave your device.</span>
+      <input id="a11y-file-input" type="file" accept=".pdf,application/pdf" hidden>
+    </div>
+    <div id="a11y-stepper" class="stepper" hidden>
+      <div class="step-item">1. Reading PDF</div>
+      <div class="step-item">2. Checking PDF/UA-1 Tags</div>
+      <div class="step-item">3. Computing Quote</div>
+    </div>
     <form id="a11y-check-form">
       <input type="url" name="pdf_url" required placeholder="Public PDF URL (https://...pdf)">
       <select name="track">
@@ -89,10 +202,30 @@
       <div id="a11y-ts-box"></div>
       <div class="links" style="margin-top:4px;">
         <button class="btn" type="submit" id="a11y-check-btn">Run 30s Pre-Check &amp; Estimate</button>
+        <button class="btn sec" type="button" id="a11y-try-demo">Try Sample PDF</button>
         <button class="btn sec" type="button" id="a11y-fill-sample">Use URL for Free 2-Page Fix</button>
       </div>
     </form>
     <div id="a11y-check-result" class="sc-result" hidden></div>
+  </section>
+
+  <section class="box" id="checkout-packs">
+    <h2 style="margin-top:0;">Express Credit Packs &amp; Monitoring</h2>
+    <p class="meta">Self-serve software credit packs — instant checkout when live, or lock pre-order pricing &amp; invoice today.</p>
+    <div class="pack-grid">
+      <article class="pack-card">
+        <div><h3>PDF/UA API 100 Pages</h3><div class="pack-price">$199</div><p class="pack-desc">100 page credits · Tier 1 veraPDF cert + mobile HTML output.</p></div>
+        <button type="button" class="btn" data-pack-sku="a11y_api_100" data-pack-label="PDF/UA API 100 Pages">Lock Pre-Order · $199</button>
+      </article>
+      <article class="pack-card">
+        <div><h3>PDF/UA API 500 Pages</h3><div class="pack-price">$799</div><p class="pack-desc">500 page credits · Best rate for agency batches ($1.60/p).</p></div>
+        <button type="button" class="btn" data-pack-sku="a11y_api_500" data-pack-label="PDF/UA API 500 Pages">Lock Pre-Order · $799</button>
+      </article>
+      <article class="pack-card">
+        <div><h3>PDF/UA Watch Monthly</h3><div class="pack-price">$350/mo</div><p class="pack-desc">250 credits/mo · Ongoing site monitoring for new uploads.</p></div>
+        <button type="button" class="btn" data-pack-sku="a11y_watch_monthly" data-pack-label="PDF/UA Watch Monthly">Lock Pre-Order · $350</button>
+      </article>
+    </div>
   </section>
 
   <section class="box" id="sample-form">
@@ -100,50 +233,161 @@
     <p class="meta">Send 1 public PDF URL (handbook, guide, catalog, or scanned page). Zero obligation.</p>
     <form id="a11y-intake">
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;">
+      <input type="hidden" name="plan" value="a11y_sample">
+      <input type="hidden" name="job_id" value="">
       <input type="email" name="email" required placeholder="Work email (you@agency.com)">
       <input type="url" name="sample_url" placeholder="Public PDF URL (https://...pdf)">
+      <div class="form-row">
+        <select name="volume" aria-label="Estimated page volume">
+          <option value="1-10 pages">Volume: 1–10 pages</option>
+          <option value="11-50 pages">Volume: 11–50 pages</option>
+          <option value="51-200 pages">Volume: 51–200 pages</option>
+          <option value="200+ pages / Agency Batch">Volume: 200+ pages / Agency Batch</option>
+        </select>
+        <select name="urgency" aria-label="Project timeline">
+          <option value="Standard 24-48h">Timeline: Standard 24–48h</option>
+          <option value="Rush <=48h">Timeline: Rush (&lt;=48h)</option>
+          <option value="Fixed ADA Deadline">Timeline: Fixed ADA Deadline</option>
+        </select>
+      </div>
       <textarea name="note" rows="2" placeholder="White-label agency or direct deadline?"></textarea>
       <button class="btn" type="submit">Send Sample Request</button>
+      <div class="trust-strip">Mutual NDA · Zero third-party branding · Source files purged within 72h of delivery · Scope locked upfront.</div>
       <div id="a11y-msg" style="font-size:13px;"></div>
+      <div id="a11y-receipt" class="receipt-card" hidden></div>
     </form>
+  </section>
+
+  <section class="box" id="customer-portal">
+    <h2 style="margin-top:0;">Customer Portal: Credit Balance &amp; Job Status</h2>
+    <p class="meta">Check remaining credit packs or inspect a recent preflight Job ID.</p>
+    <form id="a11y-portal-form">
+      <div class="form-row">
+        <input type="email" name="email" placeholder="Billing email (optional)">
+        <input type="text" name="job_id" placeholder="Job ID (e.g. job_a11y_...)">
+      </div>
+      <div id="a11y-portal-ts"></div>
+      <button class="btn sec" type="submit">Check Balance &amp; Status</button>
+    </form>
+    <div id="a11y-portal-result" class="sc-result" hidden></div>
+  </section>
+
+  <section class="box" id="faq">
+    <h2 style="margin-top:0;">Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <details data-faq="privacy"><summary>How are confidential files and NDAs handled?</summary><p>All work is performed solo under mutual NDA and strict non-solicitation. Source documents and working copies are permanently purged within 72 hours after final sign-off.</p></details>
+      <details data-faq="guarantee"><summary>What if a remediated file fails veraPDF or PAC verification?</summary><p>Every deliverable includes a Tier 1 PDF/UA-1 report. Any failing machine rule caused by my remediation is fixed at zero extra cost before delivery sign-off.</p></details>
+      <details data-faq="pricing"><summary>How do turnaround and bulk discounts work?</summary><p>Free 2-page samples ship in 24 hours. Full orders follow Track A ($4–$10/p), Track B ($2–$3.50/p), or Track C ($15–$30/p) with a $300 minimum order. Credit packs lower unit cost to $1.60/page.</p></details>
+      <details data-faq="whitelabel"><summary>Is white-label agency delivery truly unbranded?</summary><p>Yes. Unbranded reports, rebuilt PDFs, certificates, and metadata contain zero references to my name, site, or third-party tooling.</p></details>
+      <details data-faq="acroforms"><summary>Do you handle fillable interactive AcroForms?</summary><p>Yes under Option C ($15–$30/page, 15-page batch cap) including tooltip (/TU) labeling, logical tab order, and NVDA read-aloud check templates.</p></details>
+    </div>
   </section>
 
   <footer>Ziyang Li · Independent Document Accessibility Specialist · ziyang@ziyangcuts.com · Mutual NDA &amp; strict non-solicitation.</footer>
 </div>
+
+<div id="sticky-cta" class="sticky-cta" aria-label="Quick actions">
+  <span class="st-label">Need ADA Title II PDF/UA-1 compliance?</span>
+  <a class="btn" href="#instant-check" data-cta="sticky_check" style="min-height:40px;padding:7px 14px;">Run 30s Pre-Check</a>
+  <a class="btn sec" href="#sample-form" data-cta="sticky_sample" style="min-height:40px;padding:7px 14px;">Free 2-Page Fix</a>
+  <button type="button" id="sticky-close" class="st-close" aria-label="Dismiss">&times;</button>
+</div>
+
+<button type="button" id="concierge-fab" class="concierge-fab" aria-label="Open quick help">Ask / Quick FAQ</button>
+<div id="concierge-drawer" class="concierge-drawer" hidden>
+  <div class="cg-head"><span>Self-Serve Help</span><button type="button" id="cg-close" style="background:none;border:0;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button></div>
+  <div class="cg-tabs">
+    <button type="button" class="cg-tab active" data-cg-tab="faq">Instant Answers</button>
+    <button type="button" class="cg-tab" data-cg-tab="live">Live Q&amp;A</button>
+  </div>
+  <div class="cg-body cg-pane" data-cg-pane="faq">
+    <div class="cg-chips">
+      <button type="button" class="cg-chip" data-cg-chip="pricing">Pricing tiers</button>
+      <button type="button" class="cg-chip" data-cg-chip="turnaround">Turnaround</button>
+      <button type="button" class="cg-chip" data-cg-chip="nda">NDA &amp; White-Label</button>
+      <button type="button" class="cg-chip" data-cg-chip="proof">Free 2-page proof</button>
+    </div>
+    <div id="cg-chip-answer" class="cg-answer" hidden></div>
+  </div>
+  <div class="cg-body cg-pane" data-cg-pane="live" hidden>
+    <form id="a11y-chat-form" style="margin-top:0;">
+      <input type="text" name="message" placeholder="Ask about PDF/UA-1, tracks, or SLA...">
+      <div id="a11y-chat-ts"></div>
+      <button type="submit" class="btn" style="min-height:38px;">Send Question</button>
+    </form>
+    <div id="a11y-chat-out" class="cg-answer" hidden></div>
+  </div>
+</div>
+
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__a11yTsLoad&amp;render=explicit" async defer></script>
 <script>
 (function(){
-  var cfg = {"slug": "a11y-showcase", "beacon": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping", "intake": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake", "selfCheck": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/self-check", "turnstileSitekey": "0x4AAAAAAHK_5fu-IoB4jRue"};
+  var cfg = {"slug": "a11y-showcase", "beacon": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping", "intake": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake", "selfCheck": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/self-check", "checkoutConfig": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/checkout/config", "portalLookup": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/portal/lookup", "chat": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/chat", "turnstileSitekey": "0x4AAAAAAHK_5fu-IoB4jRue"};
   var a11yTsToken = '';
   var a11yTsWidgetId = null;
-  function resetA11yTs() {
-    a11yTsToken = '';
+  var portalTsToken = '';
+  var portalTsWidgetId = null;
+  var chatTsToken = '';
+  var chatTsWidgetId = null;
+  var lastJobId = '';
+  var tsReady = false;
+
+  var utm = { utm_source: '', utm_medium: '', utm_campaign: '' };
+  try {
+    var sp = new URLSearchParams(location.search || '');
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function(k) {
+      var v = (sp.get(k) || '').trim().slice(0, 48);
+      if (v) { utm[k] = v; sessionStorage.setItem('zc_' + k, v); }
+      else { utm[k] = sessionStorage.getItem('zc_' + k) || ''; }
+    });
+  } catch(_u) {}
+  var utmTag = [utm.utm_source, utm.utm_medium, utm.utm_campaign].filter(Boolean).join('/');
+
+  var vid = 'v_' + Math.random().toString(36).slice(2, 10);
+  try {
+    vid = localStorage.getItem('zc_vid') || vid;
+    localStorage.setItem('zc_vid', vid);
+  } catch(_v) {}
+  function ping(slug, evt, extraMeta) {
     try {
-      if (window.turnstile && a11yTsWidgetId !== null) window.turnstile.reset(a11yTsWidgetId);
-    } catch(_re) {}
-  }
-  window.__a11yTsLoad = function() {
-    try {
-      var box = document.getElementById('a11y-ts-box');
-      if (box && window.turnstile && cfg.turnstileSitekey) {
-        a11yTsWidgetId = window.turnstile.render(box, {
-          sitekey: cfg.turnstileSitekey,
-          theme: 'dark',
-          callback: function(tok) { a11yTsToken = tok || ''; },
-          'expired-callback': function() { a11yTsToken = ''; }
-        });
+      var meta = extraMeta || ('a11y' + (utmTag ? '|' + utmTag : ''));
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(cfg.beacon, new Blob([JSON.stringify({s: slug, e: evt, v: vid, m: meta.slice(0, 120)})], {type:'text/plain'}));
       }
     } catch(_e) {}
-  };
-  var vid = 'v_' + Math.random().toString(36).slice(2, 10);
-  function ping(slug, evt) {
-    try {
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(cfg.beacon, new Blob([JSON.stringify({s: slug, e: evt, v: vid, m: 'a11y'})], {type:'text/plain'}));
-      }
-    } catch(e) {}
   }
   ping(cfg.slug, 'page_view');
+
+  function renderTs(boxId, setTok) {
+    var box = document.getElementById(boxId);
+    if (!box || !tsReady || !window.turnstile || !cfg.turnstileSitekey || box.getAttribute('data-ts-init') === '1') return null;
+    box.setAttribute('data-ts-init', '1');
+    try {
+      return window.turnstile.render(box, {
+        sitekey: cfg.turnstileSitekey,
+        theme: 'dark',
+        callback: function(tok) { setTok(tok || ''); },
+        'expired-callback': function() { setTok(''); }
+      });
+    } catch(_e) { return null; }
+  }
+  function resetTs(id, setTok) {
+    setTok('');
+    try { if (window.turnstile && id !== null) window.turnstile.reset(id); } catch(_re) {}
+  }
+  window.__a11yTsLoad = function() {
+    tsReady = true;
+    a11yTsWidgetId = renderTs('a11y-ts-box', function(t){ a11yTsToken = t; });
+    var portalSec = document.getElementById('customer-portal');
+    if (portalSec && portalSec.getAttribute('data-want-ts') === '1') {
+      portalTsWidgetId = renderTs('a11y-portal-ts', function(t){ portalTsToken = t; });
+    }
+    var cgDrawer = document.getElementById('concierge-drawer');
+    if (cgDrawer && !cgDrawer.hidden) {
+      chatTsWidgetId = renderTs('a11y-chat-ts', function(t){ chatTsToken = t; });
+    }
+  };
+
   // Hot-lead beacon lives ONLY on showcase links; audit_whitelabel.html itself remains 100% beacon-free.
   var wlLinks = document.querySelectorAll('a[data-wl-report]');
   for (var i = 0; i < wlLinks.length; i++) {
@@ -152,20 +396,193 @@
       ping('a11y-' + rSlug, 'a11y_wl_download');
     });
   }
-  var cf = document.getElementById('a11y-check-form');
+
+  // CTA click tracking
+  var ctaLinks = document.querySelectorAll('[data-cta]');
+  for (var ci = 0; ci < ctaLinks.length; ci++) {
+    ctaLinks[ci].addEventListener('click', function(){ ping(cfg.slug, 'cta_click', 'a11y|' + (this.getAttribute('data-cta') || 'cta')); });
+  }
+
+  // Sticky bottom CTA bar
+  var sticky = document.getElementById('sticky-cta');
+  var stickyClosed = false;
+  var stickyClose = document.getElementById('sticky-close');
+  if (stickyClose && sticky) {
+    stickyClose.addEventListener('click', function(){ stickyClosed = true; sticky.classList.remove('show'); });
+  }
+  window.addEventListener('scroll', function(){
+    if (!sticky || stickyClosed) return;
+    if (window.scrollY > 360) sticky.classList.add('show');
+    else sticky.classList.remove('show');
+  }, { passive: true });
+
+  // Interactive Before/After Inspector tabs
+  var insTabs = document.querySelectorAll('.ins-tab');
+  for (var it = 0; it < insTabs.length; it++) {
+    insTabs[it].addEventListener('click', function(){
+      var cid = this.getAttribute('data-ins-target');
+      var pane = this.getAttribute('data-ins-pane');
+      var card = document.getElementById(cid);
+      if (!card) return;
+      var bt = card.querySelectorAll('.ins-tab');
+      for (var j = 0; j < bt.length; j++) bt[j].classList.toggle('active', bt[j] === this);
+      var pn = card.querySelectorAll('.ins-pane');
+      for (var k = 0; k < pn.length; k++) pn[k].hidden = pn[k].getAttribute('data-pane') !== pane;
+    });
+  }
+
+  // Progress Stepper helpers
+  var stepper = document.getElementById('a11y-stepper');
+  function setStep(idx) {
+    if (!stepper) return;
+    stepper.hidden = false;
+    var items = stepper.querySelectorAll('.step-item');
+    for (var s = 0; s < items.length; s++) {
+      items[s].classList.toggle('done', s < idx);
+      items[s].classList.toggle('active', s === idx);
+    }
+  }
+  function showSkeleton(el, label) {
+    el.hidden = false;
+    el.innerHTML = '<div><strong>' + label + '</strong></div><div class="skel-bar" style="width:92%"></div><div class="skel-bar" style="width:70%"></div><div class="skel-bar" style="width:54%"></div>';
+  }
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function volumeBucket(pages) {
+    if (pages <= 10) return '1-10 pages';
+    if (pages <= 50) return '11-50 pages';
+    if (pages <= 200) return '51-200 pages';
+    return '200+ pages / Agency Batch';
+  }
+  function fillIntakeFromCheck(opts) {
+    var dstUrl = document.querySelector('#a11y-intake [name="sample_url"]');
+    var dstNote = document.querySelector('#a11y-intake [name="note"]');
+    var dstVol = document.querySelector('#a11y-intake [name="volume"]');
+    var dstJob = document.querySelector('#a11y-intake [name="job_id"]');
+    var dstPlan = document.querySelector('#a11y-intake [name="plan"]');
+    if (dstUrl && opts.url) dstUrl.value = opts.url;
+    if (dstVol && opts.pages) dstVol.value = volumeBucket(opts.pages);
+    if (dstJob && opts.jobId) dstJob.value = opts.jobId;
+    if (dstPlan && opts.plan) dstPlan.value = opts.plan;
+    if (dstNote && opts.note) dstNote.value = opts.note;
+    var sBox = document.getElementById('sample-form');
+    if (sBox && sBox.scrollIntoView) sBox.scrollIntoView({behavior:'smooth'});
+    var em = document.querySelector('#a11y-intake [name="email"]');
+    if (em) em.focus();
+  }
+
+  // Drag-and-Drop Local PDF Inspector (100% client-side, zero bytes uploaded)
+  var dz = document.getElementById('a11y-dropzone');
+  var fileIn = document.getElementById('a11y-file-input');
   var cRes = document.getElementById('a11y-check-result');
+  function inspectLocalPdf(file) {
+    if (!file || !cRes) return;
+    if (!/pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      cRes.hidden = false;
+      cRes.textContent = 'Please select a .pdf file for instant local preflight.';
+      return;
+    }
+    setStep(0);
+    showSkeleton(cRes, 'Inspecting ' + escapeHtml(file.name) + ' locally in your browser...');
+    var headSlice = file.slice(0, 262144);
+    var tailStart = Math.max(0, file.size - 65536);
+    var tailSlice = file.size > 262144 ? file.slice(tailStart, file.size) : null;
+    Promise.all([headSlice.arrayBuffer(), tailSlice ? tailSlice.arrayBuffer() : Promise.resolve(new ArrayBuffer(0))])
+      .then(function(bufs) {
+        setStep(1);
+        var dec = new TextDecoder('latin1');
+        var latin = dec.decode(bufs[0]) + '\n' + dec.decode(bufs[1]);
+        var isPdf = latin.slice(0, 1024).indexOf('%PDF-') !== -1;
+        var hasStruct = /\/StructTreeRoot\b/.test(latin);
+        var hasMark = /\/MarkInfo\b/.test(latin);
+        var hasLang = /\/Lang\s*\(/.test(latin);
+        var hasForm = /\/AcroForm\b/.test(latin);
+        var isScanned = /\/Subtype\s*\/Image\b/.test(latin) && !/\/Font\b/.test(latin);
+        var countMatches = latin.match(/\/Count\s+(\d+)/g) || [];
+        var maxCount = 0;
+        for (var cm = 0; cm < countMatches.length; cm++) {
+          var n = parseInt(countMatches[cm].replace(/\D+/g, ''), 10) || 0;
+          if (n > maxCount && n <= 2000) maxCount = n;
+        }
+        var pageHits = (latin.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
+        var estPages = Math.max(1, maxCount || pageHits || Math.min(400, Math.round(file.size / 85000)));
+        var track = hasForm ? 'C' : (isScanned || !hasStruct ? 'B' : 'A');
+        var lowRate = track === 'C' ? 15 : (track === 'A' ? 4 : 2);
+        var highRate = track === 'C' ? 30 : (track === 'A' ? 10 : 3.5);
+        var estLow = Math.max(300, Math.round(estPages * lowRate));
+        var estHigh = Math.max(300, Math.round(estPages * highRate));
+        var passed = isPdf && hasStruct && hasMark && hasLang && !hasForm;
+        setStep(3);
+        var pills = [
+          '<span class="diag-pill ' + (isPdf ? 'pass' : 'fail') + '">' + (isPdf ? 'PASS' : 'FAIL') + ' PDF Header</span>',
+          '<span class="diag-pill ' + (hasStruct ? 'pass' : 'fail') + '">' + (hasStruct ? 'PASS' : 'MISSING') + ' /StructTreeRoot</span>',
+          '<span class="diag-pill ' + (hasMark ? 'pass' : 'fail') + '">' + (hasMark ? 'PASS' : 'MISSING') + ' /MarkInfo</span>',
+          '<span class="diag-pill ' + (hasLang ? 'pass' : 'fail') + '">' + (hasLang ? 'PASS' : 'MISSING') + ' /Lang</span>',
+          '<span class="diag-pill ' + (hasForm ? 'fail' : 'pass') + '">' + (hasForm ? 'AcroForm Detected' : 'No AcroForm') + '</span>'
+        ];
+        if (isScanned) pills.push('<span class="diag-pill fail">Image-Only / OCR Needed</span>');
+        cRes.innerHTML =
+          '<div><strong class="' + (passed ? 'ok' : 'warn') + '">' + (passed ? 'Quick Pass Signals' : 'Remediation Needed') + '</strong> &middot; ' + escapeHtml(file.name) + ' (~' + estPages + 'p, ' + Math.max(1, Math.round(file.size / 1024)) + ' KB)</div>' +
+          '<div class="diag-badges">' + pills.join('') + '</div>' +
+          '<div>Recommended: <strong>Track ' + track + '</strong> ($' + lowRate + '&ndash;$' + highRate + '/p) &middot; Est. range: <strong>$' + estLow + '&ndash;$' + estHigh + '</strong> (min $300)</div>' +
+          '<div class="meta" style="margin:6px 0 8px;">Inspected 100% locally in your browser &mdash; file bytes never left your device.</div>' +
+          '<button type="button" class="btn" id="a11y-local-use">Request Free 2-Page Fix for This File</button>';
+        var useBtn = document.getElementById('a11y-local-use');
+        if (useBtn) {
+          useBtn.addEventListener('click', function(){
+            fillIntakeFromCheck({
+              pages: estPages,
+              plan: 'a11y_track_' + track.toLowerCase(),
+              note: '[LOCAL-DROP] ' + file.name + ' (~' + estPages + 'p, Track ' + track + ', est $' + estLow + '-$' + estHigh + ').'
+            });
+          });
+        }
+        ping('a11y-local-drop', 'sc_local_drop', 'a11y|p=' + estPages + '|t=' + track);
+      }).catch(function(){
+        cRes.textContent = 'Could not read local PDF bytes. Paste a public https:// URL below instead.';
+      });
+  }
+  if (dz && fileIn) {
+    dz.addEventListener('click', function(){ fileIn.click(); });
+    dz.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fileIn.click(); } });
+    fileIn.addEventListener('change', function(){ if (fileIn.files && fileIn.files[0]) inspectLocalPdf(fileIn.files[0]); });
+    ['dragenter', 'dragover'].forEach(function(evName){
+      dz.addEventListener(evName, function(ev){ ev.preventDefault(); dz.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(function(evName){
+      dz.addEventListener(evName, function(ev){ ev.preventDefault(); dz.classList.remove('dragover'); });
+    });
+    dz.addEventListener('drop', function(ev){
+      var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f) inspectLocalPdf(f);
+    });
+  }
+
+  // One-click sample demo button
+  var cf = document.getElementById('a11y-check-form');
+  var demoBtn = document.getElementById('a11y-try-demo');
+  if (demoBtn && cf) {
+    demoBtn.addEventListener('click', function(){
+      var u = cf.querySelector('[name="pdf_url"]');
+      if (u) u.value = 'https://pdfobject.com/pdf/sample.pdf';
+      var tsBox = document.getElementById('a11y-ts-box');
+      if (tsBox && tsBox.scrollIntoView) tsBox.scrollIntoView({behavior:'smooth', block:'center'});
+      var runBtn = document.getElementById('a11y-check-btn');
+      if (runBtn) { runBtn.classList.add('pulse'); setTimeout(function(){ runBtn.classList.remove('pulse'); }, 1800); }
+      ping(cfg.slug, 'sc_demo_click');
+    });
+  }
+
   var fillBtn = document.getElementById('a11y-fill-sample');
   if (fillBtn && cf) {
     fillBtn.addEventListener('click', function(){
       var u = cf.querySelector('[name="pdf_url"]');
-      var dst = document.querySelector('#a11y-intake [name="sample_url"]');
-      if (u && dst && u.value) dst.value = u.value;
-      var sBox = document.getElementById('sample-form');
-      if (sBox && sBox.scrollIntoView) sBox.scrollIntoView({behavior:'smooth'});
-      var em = document.querySelector('#a11y-intake [name="email"]');
-      if (em) em.focus();
+      fillIntakeFromCheck({ url: u ? u.value.trim() : '', jobId: lastJobId });
     });
   }
+
+  // Live URL self-check with 3-step stepper + skeleton UI
   if (cf && cRes) {
     cf.addEventListener('submit', function(ev){
       ev.preventDefault();
@@ -180,10 +597,14 @@
       if (!cfg.turnstileSitekey || !a11yTsToken) {
         cRes.textContent = cfg.turnstileSitekey
           ? 'Please complete the Turnstile check above before running the live 30s probe.'
-          : 'Live Turnstile check is awaiting activation. Click "Use URL for Free 2-Page Fix" below for a manual 24h proof.';
+          : 'Live Turnstile check is awaiting activation. Drop a local PDF above or use the 2-page sample form below.';
         return;
       }
-      cRes.textContent = 'Running 2-page preflight...';
+      ping(cfg.slug, 'sc_start');
+      setStep(0);
+      showSkeleton(cRes, 'Fetching PDF & running 2-page preflight...');
+      var t1 = setTimeout(function(){ setStep(1); }, 1800);
+      var t2 = setTimeout(function(){ setStep(2); }, 4200);
       fetch(cfg.selfCheck, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -194,65 +615,280 @@
           max_pages: 2,
           turnstileToken: a11yTsToken
         })
-      }).then(function(r){ return r["json"]().then(function(d){ return {ok: r.ok, d: d || {}}; }); })
+      }).then(function(r){ return r['json']().then(function(d){ return {ok: r.ok, d: d || {}}; }); })
       .then(function(out){
+        clearTimeout(t1); clearTimeout(t2);
         if (!out.ok || !out.d.ok) {
           cRes.textContent = 'Check blocked: ' + ((out.d && out.d.error) || 'retry_later');
           return;
         }
+        setStep(3);
         var d = out.d;
+        lastJobId = d.job_id || '';
         var q = d.quote || {};
-        var lines = [
-          'Job: ' + d.job_id + (d.cached ? ' (24h cached)' : ''),
-          'Mode: ' + d.mode + ' | Billed cap: ' + d.pages_billed + 'p | Passed: ' + (d.passed ? 'YES' : 'NEEDS REMEDIATION'),
-          'Recommended: Track ' + (q.recommended_track || 'B') + ' (' + (q.rate_range || '$2-$3.50/page') + ')',
-          'Est. range: $' + (q.estimate_usd ? q.estimate_usd.low : 300) + '-$' + (q.estimate_usd ? q.estimate_usd.high : 300) + ' (min order $' + (q.min_order_usd || 300) + ')'
-        ];
-        if (d.checks && d.checks.issues && d.checks.issues.length) {
-          lines.push('Flags: ' + d.checks.issues.join(', '));
+        var low = q.estimate_usd ? q.estimate_usd.low : 300;
+        var high = q.estimate_usd ? q.estimate_usd.high : 300;
+        var flagsHtml = (d.checks && d.checks.issues && d.checks.issues.length)
+          ? '<div class="diag-badges">' + d.checks.issues.map(function(x){ return '<span class="diag-pill fail">' + escapeHtml(x) + '</span>'; }).join('') + '</div>'
+          : '';
+        cRes.innerHTML =
+          '<div><strong>Job:</strong> ' + escapeHtml(d.job_id) + (d.cached ? ' (24h cached)' : '') + ' &middot; <strong class="' + (d.passed ? 'ok' : 'warn') + '">' + (d.passed ? 'PASSED' : 'NEEDS REMEDIATION') + '</strong></div>' +
+          '<div>Mode: ' + escapeHtml(d.mode) + ' &middot; Billed cap: ' + escapeHtml(d.pages_billed) + 'p &middot; Recommended: <strong>Track ' + escapeHtml(q.recommended_track || 'B') + '</strong> (' + escapeHtml(q.rate_range || '$2-$3.50/page') + ')</div>' +
+          '<div>Est. range: <strong>$' + escapeHtml(low) + '&ndash;$' + escapeHtml(high) + '</strong> (min order $' + escapeHtml(q.min_order_usd || 300) + ')</div>' +
+          flagsHtml +
+          '<div class="links"><button type="button" class="btn" id="a11y-lock-job">Lock Pre-Order / Free 2-Page Fix</button></div>';
+        var lockBtn = document.getElementById('a11y-lock-job');
+        if (lockBtn) {
+          lockBtn.addEventListener('click', function(){
+            fillIntakeFromCheck({
+              url: pdfUrl,
+              jobId: d.job_id,
+              pages: Number(d.pages_billed || 2),
+              note: 'Follow-up on Job ' + d.job_id + ' (Track ' + (q.recommended_track || 'B') + ', est $' + low + '-$' + high + ').'
+            });
+          });
         }
-        cRes.innerHTML = '';
-        var pre = document.createElement('pre');
-        pre.textContent = lines.join('\n');
-        cRes.appendChild(pre);
-        ping('a11y-selfcheck', 'copy_click');
+        ping('a11y-selfcheck', 'sc_success', 'a11y|' + (d.mode || 'probe'));
       }).catch(function(){
+        clearTimeout(t1); clearTimeout(t2);
         cRes.textContent = 'Network error running self-check. Use the 2-page sample form below.';
       }).finally(function(){
-        resetA11yTs();
+        resetTs(a11yTsWidgetId, function(t){ a11yTsToken = t; });
       });
     });
   }
+
+  // Express Credit Packs hydration from GET /api/checkout/config
+  var packButtons = document.querySelectorAll('[data-pack-sku]');
+  function wirePackAction(btn, sku, liveUrl, label) {
+    btn.onclick = function() {
+      ping('a11y-' + sku, 'checkout_click', 'a11y|' + sku + (liveUrl ? '|live' : '|preorder'));
+      if (liveUrl) {
+        window.open(liveUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        fillIntakeFromCheck({
+          plan: 'preorder_' + sku,
+          note: 'Pre-order / Invoice Lock: ' + label + ' (' + sku + ').'
+        });
+      }
+    };
+  }
+  for (var pb = 0; pb < packButtons.length; pb++) {
+    wirePackAction(packButtons[pb], packButtons[pb].getAttribute('data-pack-sku'), '', packButtons[pb].getAttribute('data-pack-label') || 'Credit Pack');
+  }
+  if (cfg.checkoutConfig) {
+    fetch(cfg.checkoutConfig, { method: 'GET', mode: 'cors' })
+      .then(function(r){ return r.ok ? r['json']() : null; })
+      .then(function(d){
+        if (!d || !d.ok || !Array.isArray(d.skus)) return;
+        for (var i = 0; i < d.skus.length; i++) {
+          var item = d.skus[i];
+          var el = document.querySelector('[data-pack-sku="' + item.sku + '"]');
+          if (!el) continue;
+          if (item.checkout_url) {
+            el.textContent = 'Buy Now · $' + item.price_usd;
+            wirePackAction(el, item.sku, item.checkout_url, item.label);
+          } else {
+            el.textContent = 'Lock Pre-Order · $' + item.price_usd;
+          }
+        }
+      }).catch(function(){});
+  }
+
+  // Objection-Handling FAQ tracking
+  var faqs = document.querySelectorAll('.faq-list details');
+  for (var fq = 0; fq < faqs.length; fq++) {
+    faqs[fq].addEventListener('toggle', function(){
+      if (this.open) ping(cfg.slug, 'faq_open', 'a11y|' + (this.getAttribute('data-faq') || 'q'));
+    });
+  }
+
+  // Lead Qualification + Instant Receipt Card intake
   var f = document.getElementById('a11y-intake');
+  var intakeStarted = false;
   if (f) {
+    f.addEventListener('focusin', function(){ if (!intakeStarted) { intakeStarted = true; ping(cfg.slug, 'intake_start'); } });
     f.addEventListener('submit', function(ev){
       ev.preventDefault();
       var msg = document.getElementById('a11y-msg');
+      var rcptBox = document.getElementById('a11y-receipt');
+      var btn = f.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      msg.style.color = '#94a3b8';
       msg.textContent = 'Sending...';
       var fd = new FormData(f);
+      ping(cfg.slug, 'intake_submit');
       fetch(cfg.intake, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           email: String(fd.get('email') || ''),
           sample_url: String(fd.get('sample_url') || ''),
+          volume: String(fd.get('volume') || ''),
+          urgency: String(fd.get('urgency') || ''),
+          plan: String(fd.get('plan') || 'a11y_sample'),
+          job_id: String(fd.get('job_id') || ''),
+          utm_source: utm.utm_source,
+          utm_medium: utm.utm_medium,
+          utm_campaign: utm.utm_campaign,
           note: '[A11Y] ' + String(fd.get('note') || ''),
           vertical: 'a11y',
           website: String(fd.get('website') || '')
         })
-      }).then(function(r){ return r["json"](); }).then(function(d){
+      }).then(function(r){ return r['json'](); }).then(function(d){
+        if (btn) btn.disabled = false;
         if (d && d.ok) {
-          msg.style.color = '#4ade80';
-          msg.textContent = 'Received. Expect your 2-page proof within 24h.';
+          msg.textContent = '';
+          if (rcptBox) {
+            var rid = d.receipt_id || 'received';
+            var gradeBadge = d.lead_grade === 'S' ? ' <span class="diag-pill pass">Priority Queue</span>' : '';
+            rcptBox.hidden = false;
+            rcptBox.innerHTML =
+              '<div><strong>Request Confirmed</strong>' + gradeBadge + '</div>' +
+              '<div style="margin:6px 0;">Receipt ID: <code id="a11y-rcpt-id">' + escapeHtml(rid) + '</code> &middot; Expect your 2-page proof within 24h.</div>' +
+              '<button type="button" class="btn sec" id="a11y-copy-rcpt" style="min-height:36px;padding:5px 12px;">Copy Receipt ID</button>';
+            var copyBtn = document.getElementById('a11y-copy-rcpt');
+            if (copyBtn && navigator.clipboard) {
+              copyBtn.addEventListener('click', function(){
+                navigator.clipboard.writeText(rid).then(function(){ copyBtn.textContent = 'Copied!'; }).catch(function(){});
+              });
+            }
+          }
           f.reset();
         } else {
           msg.style.color = '#f87171';
           msg.textContent = (d && d.error) ? d.error : 'Could not submit.';
         }
       }).catch(function(){
+        if (btn) btn.disabled = false;
         msg.style.color = '#f87171';
         msg.textContent = 'Network error. Please retry.';
       });
+    });
+  }
+
+  // Customer Portal (lazy Turnstile + POST /api/portal/lookup)
+  var portalSec = document.getElementById('customer-portal');
+  var portalForm = document.getElementById('a11y-portal-form');
+  var portalRes = document.getElementById('a11y-portal-result');
+  if (portalSec) {
+    portalSec.addEventListener('focusin', function(){
+      portalSec.setAttribute('data-want-ts', '1');
+      if (portalTsWidgetId === null) portalTsWidgetId = renderTs('a11y-portal-ts', function(t){ portalTsToken = t; });
+    });
+  }
+  if (portalForm && portalRes) {
+    portalForm.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var fd = new FormData(portalForm);
+      var email = String(fd.get('email') || '').trim();
+      var jobId = String(fd.get('job_id') || '').trim();
+      portalRes.hidden = false;
+      if (!email && !jobId) {
+        portalRes.textContent = 'Enter a work email or Job ID to look up status.';
+        return;
+      }
+      if (!cfg.turnstileSitekey || !portalTsToken) {
+        if (portalSec) portalSec.setAttribute('data-want-ts', '1');
+        if (portalTsWidgetId === null) portalTsWidgetId = renderTs('a11y-portal-ts', function(t){ portalTsToken = t; });
+        portalRes.textContent = 'Please complete the Turnstile verification above to run lookup.';
+        return;
+      }
+      ping(cfg.slug, 'portal_lookup');
+      portalRes.textContent = 'Checking records...';
+      fetch(cfg.portalLookup, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email: email, job_id: jobId, turnstileToken: portalTsToken })
+      }).then(function(r){ return r['json']().then(function(d){ return {ok: r.ok, d: d || {}}; }); })
+      .then(function(out){
+        if (!out.ok || !out.d.ok) {
+          portalRes.textContent = 'Lookup failed: ' + ((out.d && out.d.error) || 'retry_later');
+          return;
+        }
+        var d = out.d;
+        var parts = [];
+        if (d.credits) {
+          parts.push('<div><strong>Credit Balance:</strong> ' + escapeHtml(d.credits.balance) + ' credits (' + escapeHtml(d.credits.tx_count) + ' tx, ' + escapeHtml(d.requests_count || 0) + ' requests)</div>');
+        }
+        if (Array.isArray(d.recent_tx) && d.recent_tx.length) {
+          parts.push('<ul>' + d.recent_tx.map(function(t){ return '<li>' + escapeHtml(t.product_sku) + ': ' + escapeHtml(t.credits_delta) + ' (' + escapeHtml(t.status) + ')</li>'; }).join('') + '</ul>');
+        }
+        if (d.job) {
+          parts.push('<div><strong>Job ' + escapeHtml(d.job.job_id) + ':</strong> ' + escapeHtml(d.job.status) + ' &middot; ' + escapeHtml(d.job.pages_billed) + 'p &middot; ' + (d.job.passed ? 'PASSED' : 'NEEDS REMEDIATION') + '</div>');
+        } else if (jobId) {
+          parts.push('<div class="meta">No job found for ID ' + escapeHtml(jobId) + '.</div>');
+        }
+        portalRes.innerHTML = parts.join('') || 'No matching records yet.';
+      }).catch(function(){
+        portalRes.textContent = 'Network error checking records.';
+      }).finally(function(){
+        resetTs(portalTsWidgetId, function(t){ portalTsToken = t; });
+      });
+    });
+  }
+
+  // Guided Self-Serve Concierge Widget (0ms chips + live /api/chat)
+  var cgFab = document.getElementById('concierge-fab');
+  var cgDrawer = document.getElementById('concierge-drawer');
+  var cgClose = document.getElementById('cg-close');
+  var cgTabs = document.querySelectorAll('.cg-tab');
+  var cgPanes = document.querySelectorAll('.cg-pane');
+  var cgAnswer = document.getElementById('cg-chip-answer');
+  var CHIP_ANSWERS = {
+    pricing: 'Option B Rebuild + HTML: $2-$3.50/page. Option A In-Place: $4-$10/page. Option C AcroForms: $15-$30/page (<=15p cap). Minimum order: $300. Monthly Care Plan: $350-$600/mo.',
+    turnaround: 'Free 2-page sample proof in 24h. Full batches ship in 24-48h for up to 50 pages; larger municipal/agency batches are scheduled upfront.',
+    nda: 'Solo under mutual NDA and strict non-solicitation. White-label reports carry zero third-party branding or metadata. Source files are purged within 72h after delivery.',
+    proof: 'Drop a local PDF above for an instant 0-upload diagnostic, or paste a public https:// URL for a live 2-page preflight & quote.'
+  };
+  if (cgFab && cgDrawer) {
+    cgFab.addEventListener('click', function(){
+      cgDrawer.hidden = !cgDrawer.hidden;
+      if (!cgDrawer.hidden) {
+        ping(cfg.slug, 'chat_open');
+        if (chatTsWidgetId === null) chatTsWidgetId = renderTs('a11y-chat-ts', function(t){ chatTsToken = t; });
+      }
+    });
+  }
+  if (cgClose && cgDrawer) cgClose.addEventListener('click', function(){ cgDrawer.hidden = true; });
+  for (var ct = 0; ct < cgTabs.length; ct++) {
+    cgTabs[ct].addEventListener('click', function(){
+      var target = this.getAttribute('data-cg-tab');
+      for (var j = 0; j < cgTabs.length; j++) cgTabs[j].classList.toggle('active', cgTabs[j] === this);
+      for (var k = 0; k < cgPanes.length; k++) cgPanes[k].hidden = cgPanes[k].getAttribute('data-cg-pane') !== target;
+      if (target === 'live' && chatTsWidgetId === null) chatTsWidgetId = renderTs('a11y-chat-ts', function(t){ chatTsToken = t; });
+    });
+  }
+  var cgChips = document.querySelectorAll('[data-cg-chip]');
+  for (var cc = 0; cc < cgChips.length; cc++) {
+    cgChips[cc].addEventListener('click', function(){
+      var k = this.getAttribute('data-cg-chip');
+      if (cgAnswer) { cgAnswer.hidden = false; cgAnswer.textContent = CHIP_ANSWERS[k] || ''; }
+    });
+  }
+  var chatForm = document.getElementById('a11y-chat-form');
+  var chatOut = document.getElementById('a11y-chat-out');
+  if (chatForm && chatOut) {
+    chatForm.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var q = String((new FormData(chatForm)).get('message') || '').trim();
+      chatOut.hidden = false;
+      if (!q) { chatOut.textContent = 'Type a question about pricing, formats, or turnaround.'; return; }
+      if (!cfg.turnstileSitekey || !chatTsToken) {
+        chatOut.textContent = 'Complete Turnstile below to send a live question, or use the Instant Answers tab.';
+        return;
+      }
+      chatOut.textContent = 'Thinking...';
+      fetch(cfg.chat, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ message: q, vertical: 'a11y', zone: 'en', turnstileToken: chatTsToken })
+      }).then(function(r){ return r['json']().then(function(d){ return {ok: r.ok, d: d || {}}; }); })
+      .then(function(out){
+        if (!out.ok || !out.d.ok) { chatOut.textContent = 'Error: ' + ((out.d && out.d.error) || 'retry'); return; }
+        chatOut.textContent = out.d.reply || 'No reply.';
+      }).catch(function(){ chatOut.textContent = 'Network error — try Instant Answers tab.'; })
+      .finally(function(){ resetTs(chatTsWidgetId, function(t){ chatTsToken = t; }); });
     });
   }
 })();

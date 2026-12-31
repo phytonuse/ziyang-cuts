@@ -98,8 +98,49 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
 .offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
 .offer-tier strong { color: var(--text); white-space: nowrap; }
 .mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
+.scope-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 16px 0 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.02); font-size: 12px; color: #D4D4D8; }
+.scope-bar strong { color: var(--text); }
+.trust-strip { margin-top: 6px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.02); font-size: 12px; color: #D4D4D8; }
+.faq-list { display: grid; gap: 8px; margin-top: 12px; }
+.faq-list details { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 16px; }
+.faq-list summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text); list-style: none; }
+.faq-list p { margin: 8px 0 2px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.receipt-card { margin-top: 10px; padding: 14px; border: 1px solid rgba(74,222,128,0.45); border-radius: 12px; background: rgba(22,101,52,0.22); font-size: 13px; color: #DCFCE7; }
+.receipt-card strong { color: #FAFAFA; }
+.receipt-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #166534; color: #DCFCE7; }
+.dropzone { border: 2px dashed var(--border-strong); border-radius: 14px; background: rgba(255,255,255,0.02); padding: 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; margin-top: 14px; }
+.dropzone:hover, .dropzone.dragover { border-color: #FAFAFA; background: rgba(255,255,255,0.06); }
+.dropzone strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+.dropzone span { font-size: 12px; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.step-item { font-size: 12px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: #050505; color: var(--muted); }
+.step-item.active { border-color: #FAFAFA; color: #FAFAFA; font-weight: 700; }
+.step-item.done { border-color: #4ADE80; color: #4ADE80; font-weight: 700; }
+.skel-bar { height: 11px; border-radius: 6px; margin-top: 8px; background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.06) 75%); background-size: 200% 100%; animation: zcskel 1.2s infinite linear; }
+@keyframes zcskel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 14px; }
+.pack-card { border: 1px solid var(--border); border-radius: 14px; background: #050505; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.pack-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--text); }
+.pack-price { font-size: 24px; font-weight: 800; color: var(--text); }
+.pack-desc { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.portal-card { margin-top: 26px; padding: 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; background: rgba(5,5,5,0.94); border-top: 1px solid var(--border-strong); backdrop-filter: blur(8px); transform: translateY(115%); transition: transform .2s ease; }
+.sticky-cta.show { transform: translateY(0); }
+.sticky-cta .st-text { font-size: 12px; color: #E4E4E7; font-weight: 600; }
+.sticky-cta .st-close { background: transparent; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; min-height: 40px; }
+.concierge-fab { position: fixed; right: 16px; bottom: 72px; z-index: 50; background: #FAFAFA; color: #050505; border: 0; border-radius: 999px; padding: 11px 16px; font-weight: 700; font-size: 12px; cursor: pointer; min-height: 44px; box-shadow: 0 10px 28px rgba(0,0,0,0.65); }
+.concierge-drawer { position: fixed; right: 16px; bottom: 126px; z-index: 55; width: min(350px, calc(100vw - 28px)); max-height: 68vh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; box-shadow: 0 22px 54px rgba(0,0,0,0.85); overflow: hidden; }
+.concierge-drawer[hidden] { display: none; }
+.cg-head { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text); }
+.cg-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.cg-tab { flex: 1; background: #050505; color: var(--muted); border: 0; padding: 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.cg-tab.active { background: var(--surface); color: var(--text); border-bottom: 2px solid #FAFAFA; }
+.cg-body { padding: 12px 14px; overflow-y: auto; display: grid; gap: 8px; font-size: 13px; color: #E4E4E7; }
+.cg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cg-chip { background: rgba(255,255,255,0.06); color: #FAFAFA; border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px; font-size: 12px; cursor: pointer; min-height: 34px; }
+.cg-answer { background: #050505; border: 1px solid var(--border); border-radius: 10px; padding: 10px; white-space: pre-wrap; font-size: 12px; color: #E4E4E7; }
 @media (max-width: 768px) {
-  .wrap { padding: 0 16px 48px; }
+  .wrap { padding: 0 16px 104px; }
   .topbar { padding: 12px 0; }
   .hero { grid-template-columns: 1fr; gap: 18px; padding: 18px 0 28px; }
   .eyebrow { margin-bottom: 6px; }
@@ -109,7 +150,11 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
   .stage { max-width: 248px; padding: 8px; border-radius: 22px; }
   .stage video { max-height: 46vh; border-radius: 15px; }
   .reel-meta { font-size: 11px; margin-top: 6px; }
-  .cta { padding: 20px; margin-top: 32px; }
+  .cta, .portal-card { padding: 20px; margin-top: 32px; }
+  .stepper { grid-template-columns: 1fr; }
+  .btn, .intake-input { min-height: 44px; }
+  .sticky-cta .st-text { display: none; }
+  .concierge-fab { bottom: 68px; right: 12px; }
 }
 </style>
 </head>
@@ -118,7 +163,9 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
     <div class="eyebrow" data-i18n="eyebrow">Publishing, Audio Compliance &amp; Document Specialist · Solo Under NDA</div>
     <h1 data-i18n="h1">Fix rejected files fast — ACX mastering, KDP EPUB, bilingual PDF &amp; ATS resumes.</h1>
     <p class="lead" data-i18n="lead">I&#x27;m Ziyang — I work solo to turn failing audio, messy multi-column PDFs, and rejected manuscripts into clean, spec-compliant deliverables. Preview a free sample slice before you pay.</p>
+    <div class="hero-actions" style="margin-top:18px;"><a class="btn" href="#instant-check" data-cta="hero_check">Run 30s Pre-Check</a><a class="btn btn-ghost" href="#v-intake" data-cta="hero_sample">Free Preview Slice</a><a class="btn btn-ghost" href="#checkout-packs" data-cta="hero_packs">Credit Packs</a></div>
     <div class="badges"><span class="badge" data-i18n="b0">Free sample / pass-fail check first</span><span class="badge" data-i18n="b1">24–48h async turnaround</span><span class="badge" data-i18n="b2">Confidential handling under NDA</span><span class="badge" data-i18n="b3">2 rounds of timestamped revisions</span></div>
+    <div class="scope-bar"><div><strong>Included:</strong> Spec-compliant output, pass/fail check report, NDA handling, 2 rounds of located fixes.</div><div><strong>Out-of-Scope:</strong> Legal advice, ghostwriting, or re-recording raw studio audio.</div></div>
     <section class="pricing-grid">
       <article class="price-card"><div class="price-name">ACX Audiobook &amp; Podcast Mastering</div><div class="price-val" style="font-size:22px;">$45 / PFH</div><p class="price-note">44.1kHz CBR 192k · RMS -23 to -18 dB · Peak &lt;= -3 dBFS · Noise &lt;= -60 dB. Includes free 3-min mastered sample + pass/fail report.</p></article>
 <article class="price-card"><div class="price-name">Layout-Preserving Bilingual PDF &amp; Table CSV</div><div class="price-val" style="font-size:22px;">$29 / batch</div><p class="price-note">Keeps original formulas and charts intact alongside clean UTF-8 CSV/Excel extraction. Includes free 3-page preview.</p></article>
@@ -128,7 +175,17 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
     
     <section class="cta" id="instant-check" style="margin-top:26px;">
       <h2>30-Second Instant Compliance Pre-Check &amp; Quote</h2>
-      <p class="meta" style="margin:6px 0 0;">3 live checks/IP/day · 24h URL cache · Cloudflare Turnstile protected.</p>
+      <p class="meta" style="margin:6px 0 0;">3 live checks/IP/day · 24h URL cache · Local drag-and-drop never uploads your file.</p>
+      <div id="df-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Drop a local file for instant browser estimate">
+        <strong>Drop a local audio, PDF, EPUB, or DOCX file here (or click)</strong>
+        <span>Checked locally in your browser &mdash; file never leaves your device.</span>
+        <input id="df-file-input" type="file" accept=".mp3,.wav,.m4a,.pdf,.docx,.epub" hidden>
+      </div>
+      <div id="df-stepper" class="stepper" hidden>
+        <div class="step-item">1. Reading File</div>
+        <div class="step-item">2. Checking Specs</div>
+        <div class="step-item">3. Calculating Quote</div>
+      </div>
       <form id="docfix-check-form" class="intake-form" novalidate>
         <div class="intake-row">
           <select class="intake-input" name="tool">
@@ -143,19 +200,39 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         <div id="docfix-ts-box"></div>
         <div class="actions" style="justify-content:flex-start;margin-top:4px;">
           <button id="df-check-btn" class="btn" type="submit">Run Pre-Check &amp; Estimate</button>
+          <button id="df-try-demo" class="btn btn-ghost" type="button">Try Sample File</button>
           <button id="df-fill-intake" class="btn btn-ghost" type="button">Use in Free Preview Form</button>
         </div>
         <div id="df-check-result" class="offer-box" hidden style="white-space:pre-wrap;font-size:13px;"></div>
       </form>
     </section>
-    <section class="cta">
+    <section class="cta" id="checkout-packs" style="margin-top:26px;">
+      <h2>Express Credit Packs</h2>
+      <p class="meta" style="margin:6px 0 0;">Self-serve software credit packs — instant checkout when live, or lock pre-order pricing today.</p>
+      <div class="pack-grid">
+        <article class="pack-card">
+          <div><h3>DocFix API 100 Credits</h3><div class="pack-price">$149</div><p class="pack-desc">Prepaid batch credits for ACX, PDF OCR/CSV, ATS &amp; EPUB prep.</p></div>
+          <button type="button" class="btn" data-pack-sku="docfix_api_100" data-pack-label="DocFix API 100 Credits">Lock Pre-Order · $149</button>
+        </article>
+        <article class="pack-card">
+          <div><h3>Digital Asset License</h3><div class="pack-price">$49</div><p class="pack-desc">One-time template &amp; checklist kit for repeat self-checks.</p></div>
+          <button type="button" class="btn" data-pack-sku="digital_asset_pack" data-pack-label="Digital Asset License">Lock Pre-Order · $49</button>
+        </article>
+      </div>
+    </section>
+    <section class="cta" id="v-intake">
       <h2 data-i18n="cta_h2">Request your free compliance check or preview slice</h2>
       <p class="meta" style="margin:6px 0 0;" data-i18n="cta_meta">Share a link to your audio, PDF, manuscript, or resume (Drive / Dropbox / WeTransfer). Zero upfront payment required to test quality.</p>
       <form id="vertical-intake-form" class="intake-form" novalidate>
+        <input type="hidden" name="job_id" value="">
         <select class="intake-input" name="plan"><option value="acx_master">ACX Audio Mastering (Free 3-min sample)</option><option value="pdf_ops">Bilingual PDF / Table CSV (Free 3-page preview)</option><option value="ats_audit">ATS Resume Audit &amp; Rebuild (Free score check)</option><option value="kdp_epub">KDP EPUB 3.0 / LaTeX (Free 20-page preflight)</option></select>
         <div class="intake-row">
           <input class="intake-input" type="text" name="contact" maxlength="160" required placeholder="Work email or WeChat / Telegram (required)">
           <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// public sample link (Drive / Dropbox / Loom)">
+        </div>
+        <div class="intake-row">
+          <select class="intake-input" name="volume" aria-label="Volume"><option value="1-5 units">Volume: 1–5 files / PFH / resumes</option><option value="6-20 units">Volume: 6–20 units</option><option value="20+ units / recurring">Volume: 20+ units / recurring publisher</option></select>
+          <select class="intake-input" name="urgency" aria-label="Timeline"><option value="Standard 24-48h">Timeline: Standard 24–48h</option><option value="Rush <=24h">Timeline: Rush (&lt;=24h)</option><option value="Fixed launch deadline">Timeline: Fixed launch deadline</option></select>
         </div>
         <input class="intake-input" type="text" name="note" maxlength="600" placeholder="Scope, deadline, or target volume (optional)">
         <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
@@ -163,43 +240,121 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
           <button id="v-intake-submit" class="btn" type="submit">Request Free Preview Slice</button>
           <a id="v-direct-mail" class="btn btn-ghost" href="mailto:ziyang@ziyangcuts.com?subject=Ziyang%20Li%20%E2%80%94%20Publishing%2C%20Audio%20Compliance%20%26%20Document%20Specialist">Or email · ziyang@ziyangcuts.com</a>
         </div>
+        <div class="trust-strip">Confidential under NDA · Source files purged within 72h of sign-off · Free preview before paying.</div>
         <div id="v-intake-status" class="intake-status" hidden></div>
+        <div id="v-intake-receipt" class="receipt-card" hidden></div>
       </form>
+    </section>
+    
+    <section class="portal-card" id="customer-portal">
+      <h2>Customer Portal: Credit Balance &amp; Job Status</h2>
+      <p class="meta" style="margin:6px 0 0;">Look up remaining credits or inspect a recent pre-check Job ID.</p>
+      <form id="df-portal-form" class="intake-form" novalidate>
+        <div class="intake-row">
+          <input class="intake-input" type="email" name="email" placeholder="Billing email (optional)">
+          <input class="intake-input" type="text" name="job_id" placeholder="Job ID (e.g. job_docfix_...)">
+        </div>
+        <div id="df-portal-ts"></div>
+        <button class="btn btn-ghost" type="submit">Check Balance &amp; Status</button>
+      </form>
+      <div id="df-portal-result" class="offer-box" hidden style="font-size:13px;"></div>
+    </section>
+    <section class="section-block" id="faq">
+      <div class="section-label">FAQ</div>
+      <div class="faq-list"><details data-faq="privacy"><summary>How are manuscripts, audio, and resumes kept private?</summary><p>Handled solo under NDA. Source files and working exports are purged within 72 hours after final approval.</p></details><details data-faq="guarantee"><summary>What if ACX or KDP flags a technical issue?</summary><p>Deliverables follow exact platform specs (44.1kHz CBR 192k, RMS -23 to -18 dB, EPUB 3.0 preflight). Any technical miss is corrected free.</p></details><details data-faq="pricing"><summary>Can I test a slice before paying?</summary><p>Yes — free 3-min audio sample, 3-page PDF preview, ATS score check, or 20-page EPUB preflight before committing.</p></details><details data-faq="packs"><summary>How do Express Credit Packs work?</summary><p>Prepaid credits lower per-batch cost and speed up repeat turnaround for publishers and studios.</p></details></div>
     </section>
     <footer data-i18n="footer">Ziyang Li · Publishing, Audio &amp; Document Compliance · Solo async delivery</footer>
   </main>
+  <div id="sticky-cta" class="sticky-cta" aria-label="Quick actions">
+    <span class="st-text">Check your file compliance or grab a free preview slice</span>
+    <a class="btn" href="#v-intake" data-cta="sticky" style="min-height:40px;padding:7px 14px;">Free Preview Slice</a>
+    <button type="button" id="sticky-close" class="st-close" aria-label="Dismiss">&times;</button>
+  </div>
+  <button type="button" id="concierge-fab" class="concierge-fab">Ask / Quick FAQ</button>
+  <div id="concierge-drawer" class="concierge-drawer" hidden>
+    <div class="cg-head"><span>Self-Serve Help</span><button type="button" id="cg-close" style="background:none;border:0;color:#A1A1AA;font-size:18px;cursor:pointer;">&times;</button></div>
+    <div class="cg-tabs">
+      <button type="button" class="cg-tab active" data-cg-tab="faq">Instant Answers</button>
+      <button type="button" class="cg-tab" data-cg-tab="live">Live Q&amp;A</button>
+    </div>
+    <div class="cg-body cg-pane" data-cg-pane="faq">
+      <div class="cg-chips">
+        <button type="button" class="cg-chip" data-cg-chip="pricing">Pricing</button>
+        <button type="button" class="cg-chip" data-cg-chip="turnaround">Turnaround</button>
+        <button type="button" class="cg-chip" data-cg-chip="nda">NDA &amp; Privacy</button>
+        <button type="button" class="cg-chip" data-cg-chip="proof">Free preview</button>
+      </div>
+      <div id="cg-chip-answer" class="cg-answer" hidden></div>
+    </div>
+    <div class="cg-body cg-pane" data-cg-pane="live" hidden>
+      <form id="v-chat-form" style="display:grid;gap:8px;">
+        <input class="intake-input" type="text" name="message" placeholder="Ask about pricing, specs, or timeline..." style="padding:9px 12px;font-size:13px;">
+        <div id="v-chat-ts"></div>
+        <button type="submit" class="btn" style="min-height:38px;padding:8px 14px;">Send</button>
+      </form>
+      <div id="v-chat-out" class="cg-answer" hidden></div>
+    </div>
+  </div>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__dfTsLoad&amp;render=explicit" async defer></script>
   <script>
   (function(){
     var I18N = {"zh-CN": {"title": "李梓扬 — 音频合规、PDF 双语与文档急修", "eyebrow": "出版 / 音频合规 / 文档排版专家 · 独立签 NDA", "h1": "快速修复退稿文件——ACX 音频母带、KDP EPUB、原版式双语 PDF 与 ATS 简历。", "lead": "我是李梓扬——把不合格音频、多栏乱码 PDF 与退稿文稿整理为一次过审的标准交付件，先看免费样张再付款。", "b0": "先看免费样张 / 过审报告", "b1": "24–48h 异步交付", "b2": "全程签 NDA 保密处理", "b3": "2 轮时间码/定位修改", "cta_h2": "提交文件链接，免费领合规体检或试修样张", "cta_meta": "留下您的微信号、手机号或邮箱，附上音频 / PDF / 文稿网盘链接，先验质再定合作。", "ph_contact": "您的微信号 / 手机号 / 邮箱（必填）", "ph_url": "https:// 样稿或待修文件链接（选填）", "ph_note": "备注：文件页数/时长、交期要求（选填）", "btn_text": "申请免费试修样张", "sending": "提交中...", "sent": "已提交", "ok_msg": "已收到！我将在 24 小时内通过您留下的方式回复免费样张或体检报告。", "err_contact": "请填写至少 3 位有效微信号、手机号或邮箱。", "err_fail": "提交未成功，请检查联系方式或链接，或直接发邮件至 ", "err_net": "网络异常，请直接发邮件至 ", "mail_label": "或直接发邮件 · ziyang@ziyangcuts.com", "footer": "李梓扬 · 出版、音频与文档合规急修 · 独立异步交付"}, "zh-TW": {"title": "李梓揚 — 音訊合規、PDF 雙語與文件急修", "eyebrow": "出版 / 音訊合規 / 文件排版專家 · 獨立簽 NDA", "h1": "快速修復退稿檔案——ACX 音訊母帶、KDP EPUB、原版式雙語 PDF 與 ATS 履歷。", "lead": "我是李梓揚——把不合格音訊、多欄亂碼 PDF 與退稿文稿整理為合規交付件，先看免費樣張再付款。", "b0": "先看免費樣張 / 過審報告", "b1": "24–48h 非同步交付", "b2": "全程簽 NDA 保密處理", "b3": "2 輪修改", "cta_h2": "提交檔案連結，免費領取合規體檢或試修樣張", "cta_meta": "留下您的 LINE、微信或 Email，附上雲端檔案連結，先驗質再決定。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 樣稿或待修檔案連結（選填）", "ph_note": "備註：頁數/時長與交期（選填）", "btn_text": "申請免費試修樣張", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆免費樣張與體檢報告。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyang@ziyangcuts.com", "footer": "李梓揚 · 出版、音訊與文件合規急修 · 獨立非同步交付"}, "zh-HK": {"title": "李梓揚 — 音訊合規、PDF 雙語與文件急修", "eyebrow": "出版 / 音訊合規 / 文件排版專家 · 獨立簽 NDA", "h1": "快速修復退稿檔案——ACX 音訊母帶、KDP EPUB、原版式雙語 PDF 與 ATS 履歷。", "lead": "我是李梓揚——把不合格音訊、多欄亂碼 PDF 與退稿文稿整理為合規交付件，先看免費樣張再付款。", "b0": "先看免費樣張 / 過審報告", "b1": "24–48h 非同步交付", "b2": "全程簽 NDA 保密處理", "b3": "2 輪修改", "cta_h2": "提交檔案連結，免費領取合規體檢或試修樣張", "cta_meta": "留下您的 LINE、微信或 Email，附上雲端檔案連結，先驗質再決定。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 樣稿或待修檔案連結（選填）", "ph_note": "備註：頁數/時長與交期（選填）", "btn_text": "申請免費試修樣張", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆免費樣張與體檢報告。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyang@ziyangcuts.com", "footer": "李梓揚 · 出版、音訊與文件合規急修 · 獨立非同步交付"}, "en": {"title": "Ziyang Li — Publishing, Audio Compliance & Document Specialist", "eyebrow": "Publishing, Audio Compliance & Document Specialist · Solo Under NDA", "h1": "Fix rejected files fast — ACX mastering, KDP EPUB, bilingual PDF & ATS resumes.", "lead": "I'm Ziyang — I work solo to turn failing audio, messy multi-column PDFs, and rejected manuscripts into clean, spec-compliant deliverables. Preview a free sample slice before you pay.", "b0": "Free sample / pass-fail check first", "b1": "24–48h async turnaround", "b2": "Confidential handling under NDA", "b3": "2 rounds of timestamped revisions", "cta_h2": "Request your free compliance check or preview slice", "cta_meta": "Share a link to your audio, PDF, manuscript, or resume (Drive / Dropbox / WeTransfer). Zero upfront payment required to test quality.", "ph_contact": "Work email or WeChat / Telegram (required)", "ph_url": "https:// public sample link (Drive / Dropbox / Loom)", "ph_note": "Scope, deadline, or target volume (optional)", "btn_text": "Request Free Preview Slice", "sending": "Sending...", "sent": "Request Sent", "ok_msg": "Got it — I'll review your file link and reply with your free preview or compliance report within 24h.", "err_contact": "Please enter a valid email, WeChat ID, or phone (min 3 chars).", "err_fail": "Could not submit — check your contact & https:// link, or email ", "err_net": "Network error — please email ", "mail_label": "Or email · ziyang@ziyangcuts.com", "footer": "Ziyang Li · Publishing, Audio & Document Compliance · Solo async delivery"}};
+    var CHIP_ANSWERS = {"pricing": "ACX Mastering: $45/PFH · Bilingual PDF/CSV: $29/batch · ATS Resume: $59 · KDP EPUB 3.0: $49/book. Credit pack: $149 (100 credits).", "turnaround": "Free preview slice in 24h. Full orders typically complete within 24-48h async.", "nda": "Solo under NDA. Files purged within 72h after delivery approval. 2 rounds of located fixes included.", "proof": "Drop a local audio/PDF/EPUB/DOCX file above for an instant 0-upload estimate, or submit a public link below."};
     var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
     var beaconEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
     var selfCheckEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/self-check";
+    var checkoutCfgEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/checkout/config";
+    var portalEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/portal/lookup";
+    var chatEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/chat";
     var turnstileSitekey = "0x4AAAAAAHK_5fu-IoB4jRue";
-    var dfTsToken = "";
-    var dfTsWidgetId = null;
-    function resetDfTs() {
-      dfTsToken = "";
-      try {
-        if (window.turnstile && dfTsWidgetId !== null) window.turnstile.reset(dfTsWidgetId);
-      } catch (_tr) {}
-    }
-    window.__dfTsLoad = function() {
-      try {
-        var box = document.getElementById("docfix-ts-box");
-        if (box && window.turnstile && turnstileSitekey) {
-          dfTsWidgetId = window.turnstile.render(box, {
-            sitekey: turnstileSitekey,
-            theme: "dark",
-            callback: function(tok) { dfTsToken = tok || ""; },
-            "expired-callback": function() { dfTsToken = ""; }
-          });
-        }
-      } catch (_ts) {}
-    };
     var fallbackEmail = "ziyang@ziyangcuts.com";
     var verticalName = "docfix";
     var pageSlug = "docfix-home";
+    var tsReady = false;
+    var dfTsToken = "";
+    var dfTsWidgetId = null;
+    var portalTsToken = "";
+    var portalTsWidgetId = null;
+    var chatTsToken = "";
+    var chatTsWidgetId = null;
+    var lastJobId = "";
+    var utm = { utm_source: "", utm_medium: "", utm_campaign: "" };
+    try {
+      var sp = new URLSearchParams(location.search || "");
+      ["utm_source", "utm_medium", "utm_campaign"].forEach(function(k){
+        var v = (sp.get(k) || "").trim().slice(0, 48);
+        if (v) { utm[k] = v; sessionStorage.setItem("zc_" + k, v); }
+        else { utm[k] = sessionStorage.getItem("zc_" + k) || ""; }
+      });
+    } catch (_u) {}
+    var utmTag = [utm.utm_source, utm.utm_medium, utm.utm_campaign].filter(Boolean).join("/");
+
+    function renderTs(boxId, setTok) {
+      var box = document.getElementById(boxId);
+      if (!box || !tsReady || !window.turnstile || !turnstileSitekey || box.getAttribute("data-ts-init") === "1") return null;
+      box.setAttribute("data-ts-init", "1");
+      try {
+        return window.turnstile.render(box, {
+          sitekey: turnstileSitekey,
+          theme: "dark",
+          callback: function(tok) { setTok(tok || ""); },
+          "expired-callback": function() { setTok(""); }
+        });
+      } catch (_ts) { return null; }
+    }
+    function resetTs(id, setTok) {
+      setTok("");
+      try { if (window.turnstile && id !== null) window.turnstile.reset(id); } catch (_tr) {}
+    }
+    window.__dfTsLoad = function() {
+      tsReady = true;
+      dfTsWidgetId = renderTs("docfix-ts-box", function(t){ dfTsToken = t; });
+      var ps = document.getElementById("customer-portal");
+      if (ps && ps.getAttribute("data-want-ts") === "1") portalTsWidgetId = renderTs("df-portal-ts", function(t){ portalTsToken = t; });
+      var cd = document.getElementById("concierge-drawer");
+      if (cd && !cd.hidden) chatTsWidgetId = renderTs("v-chat-ts", function(t){ chatTsToken = t; });
+    };
+
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
     var vid = "";
@@ -262,8 +417,11 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
       if (dm) dm.textContent = t.mail_label;
     }
     applyLang(activeLang);
-    if (beaconEndpoint && !qaMuted) {
-      var pvPayload = { s: pageSlug, e: "page_view", v: vid, m: activeLang };
+
+    function emit(evt, extra) {
+      if (!beaconEndpoint || qaMuted) return;
+      var meta = (extra || (activeLang + (utmTag ? "|" + utmTag : ""))).slice(0, 120);
+      var pvPayload = { s: pageSlug, e: evt, v: vid, m: meta };
       if (isQa) pvPayload.qa = 1;
       var pvBody = JSON.stringify(pvPayload);
       try {
@@ -272,6 +430,30 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         }
       } catch (_be) {}
     }
+    emit("page_view");
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    var ctaEls = document.querySelectorAll("[data-cta]");
+    for (var ci = 0; ci < ctaEls.length; ci++) {
+      ctaEls[ci].addEventListener("click", function(){ emit("cta_click", verticalName + "|" + (this.getAttribute("data-cta") || "cta")); });
+    }
+    var sticky = document.getElementById("sticky-cta");
+    var stickyOff = false;
+    var stickyClose = document.getElementById("sticky-close");
+    if (stickyClose && sticky) stickyClose.addEventListener("click", function(){ stickyOff = true; sticky.classList.remove("show"); });
+    window.addEventListener("scroll", function(){
+      if (!sticky || stickyOff) return;
+      if (window.scrollY > 360) sticky.classList.add("show");
+      else sticky.classList.remove("show");
+    }, { passive: true });
+    var faqs = document.querySelectorAll(".faq-list details");
+    for (var fq = 0; fq < faqs.length; fq++) {
+      faqs[fq].addEventListener("toggle", function(){ if (this.open) emit("faq_open", verticalName + "|" + (this.getAttribute("data-faq") || "q")); });
+    }
+
     if (!hasExplicitPref && beaconEndpoint) {
       try {
         var geoUrl = new URL("/v/geo", beaconEndpoint).toString();
@@ -297,21 +479,133 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         }).catch(function(){ if (timer) clearTimeout(timer); });
       } catch (_ge) {}
     }
+
     var dfForm = document.getElementById("docfix-check-form");
     var dfRes = document.getElementById("df-check-result");
     var dfFill = document.getElementById("df-fill-intake");
+    var dfDemo = document.getElementById("df-try-demo");
+    var dfStepper = document.getElementById("df-stepper");
     var DF_PRICES = { acx_audio: [45, "PFH", "Free 3-min mastered sample"], pdf_ocr: [29, "batch", "Free 3-page preview"], ats_audit: [59, "resume", "Free ATS score check"], kdp_epub: [49, "book", "Free 20-page preflight"] };
     var DF_PLAN_MAP = { acx_audio: "acx_master", pdf_ocr: "pdf_ops", ats_audit: "ats_audit", kdp_epub: "kdp_epub" };
+    function setDfStep(idx) {
+      if (!dfStepper) return;
+      dfStepper.hidden = false;
+      var items = dfStepper.querySelectorAll(".step-item");
+      for (var s = 0; s < items.length; s++) {
+        items[s].classList.toggle("done", s < idx);
+        items[s].classList.toggle("active", s === idx);
+      }
+    }
+    function fillVIntake(opts) {
+      var planDst = document.querySelector('#vertical-intake-form [name="plan"]');
+      var urlDst = document.querySelector('#vertical-intake-form [name="raw_url"]');
+      var noteDst = document.querySelector('#vertical-intake-form [name="note"]');
+      var jobDst = document.querySelector('#vertical-intake-form [name="job_id"]');
+      if (planDst && opts.plan) planDst.value = opts.plan;
+      if (urlDst && opts.url) urlDst.value = opts.url;
+      if (noteDst && opts.note) noteDst.value = opts.note;
+      if (jobDst && opts.jobId) jobDst.value = opts.jobId;
+      var ct = document.querySelector('#vertical-intake-form [name="contact"]');
+      if (ct) { if (ct.scrollIntoView) ct.scrollIntoView({behavior:"smooth"}); ct.focus(); }
+    }
+
+    // Drag-and-drop local file estimator on /docfix/
+    var dz = document.getElementById("df-dropzone");
+    var fileIn = document.getElementById("df-file-input");
+    function inspectLocalDocfix(file) {
+      if (!file || !dfRes || !dfForm) return;
+      var name = file.name || "file";
+      var lower = name.toLowerCase();
+      var toolSel = dfForm.querySelector('[name="tool"]');
+      var unitsIn = dfForm.querySelector('[name="units"]');
+      setDfStep(0);
+      dfRes.hidden = false;
+      dfRes.innerHTML = '<div><strong>Inspecting ' + esc(name) + ' locally...</strong></div><div class="skel-bar" style="width:88%"></div><div class="skel-bar" style="width:62%"></div>';
+      function finishLocal(tool, units, detail) {
+        setDfStep(3);
+        if (toolSel) toolSel.value = tool;
+        if (unitsIn) unitsIn.value = String(units);
+        var p = DF_PRICES[tool] || DF_PRICES.pdf_ocr;
+        var est = p[0] * units;
+        dfRes.innerHTML =
+          '<div><strong>Local Pre-Check Complete:</strong> ' + esc(name) + '</div>' +
+          '<div>Detected: <strong>' + esc(tool) + '</strong> &middot; ' + esc(detail) + ' &middot; Est.: <strong>$' + esc(est) + '</strong> (' + esc(units) + ' &times; $' + esc(p[0]) + '/' + esc(p[1]) + ')</div>' +
+          '<div class="meta" style="margin:6px 0 8px;">Checked locally in your browser &mdash; file never leaves your device.</div>' +
+          '<button type="button" class="btn" id="df-local-use" style="min-height:40px;padding:7px 14px;">Use in Free Preview Form</button>';
+        var useBtn = document.getElementById("df-local-use");
+        if (useBtn) {
+          useBtn.addEventListener("click", function(){
+            fillVIntake({ plan: DF_PLAN_MAP[tool] || "pdf_ops", note: "[LOCAL-DROP] " + name + " (" + detail + ", est $" + est + ")." });
+          });
+        }
+        emit("sc_local_drop", "docfix|" + tool + "|u=" + units);
+      }
+      if (/\.(mp3|wav|m4a)$/i.test(lower)) {
+        var objUrl = URL.createObjectURL(file);
+        var audio = new Audio();
+        audio.preload = "metadata";
+        audio.onloadedmetadata = function(){
+          setDfStep(1);
+          var durSec = audio.duration || 0;
+          var pfh = Math.max(1, Math.ceil((durSec / 3600) * 10) / 10);
+          var billUnits = Math.max(1, Math.ceil(pfh));
+          URL.revokeObjectURL(objUrl);
+          finishLocal("acx_audio", billUnits, Math.round(durSec / 60) + " min audio (~" + pfh + " PFH)");
+        };
+        audio.onerror = function(){
+          URL.revokeObjectURL(objUrl);
+          var estUnits = Math.max(1, Math.ceil(file.size / (14 * 1024 * 1024)));
+          finishLocal("acx_audio", estUnits, Math.max(1, Math.round(file.size / 1048576)) + " MB audio");
+        };
+        audio.src = objUrl;
+      } else if (/\.epub$/i.test(lower)) {
+        setDfStep(1);
+        finishLocal("kdp_epub", 1, Math.max(1, Math.round(file.size / 1024)) + " KB EPUB manuscript");
+      } else if (/\.docx$/i.test(lower)) {
+        setDfStep(1);
+        finishLocal("ats_audit", 1, Math.max(1, Math.round(file.size / 1024)) + " KB DOCX document");
+      } else {
+        file.slice(0, 262144).arrayBuffer().then(function(buf){
+          setDfStep(1);
+          var latin = new TextDecoder("latin1").decode(buf);
+          var hits = (latin.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
+          var estPages = Math.max(1, hits || Math.round(file.size / 85000));
+          var batches = Math.max(1, Math.ceil(estPages / 15));
+          finishLocal("pdf_ocr", batches, "~" + estPages + " PDF pages (" + batches + " batch" + (batches > 1 ? "es" : "") + ")");
+        }).catch(function(){
+          finishLocal("pdf_ocr", 1, Math.max(1, Math.round(file.size / 1024)) + " KB PDF");
+        });
+      }
+    }
+    if (dz && fileIn) {
+      dz.addEventListener("click", function(){ fileIn.click(); });
+      dz.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); fileIn.click(); } });
+      fileIn.addEventListener("change", function(){ if (fileIn.files && fileIn.files[0]) inspectLocalDocfix(fileIn.files[0]); });
+      ["dragenter", "dragover"].forEach(function(nm){ dz.addEventListener(nm, function(ev){ ev.preventDefault(); dz.classList.add("dragover"); }); });
+      ["dragleave", "drop"].forEach(function(nm){ dz.addEventListener(nm, function(ev){ ev.preventDefault(); dz.classList.remove("dragover"); }); });
+      dz.addEventListener("drop", function(ev){
+        var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) inspectLocalDocfix(f);
+      });
+    }
+    if (dfDemo && dfForm) {
+      dfDemo.addEventListener("click", function(){
+        var tSel = dfForm.querySelector('[name="tool"]');
+        var uIn = dfForm.querySelector('[name="units"]');
+        var urlIn = dfForm.querySelector('[name="url"]');
+        if (tSel) tSel.value = "pdf_ocr";
+        if (uIn) uIn.value = "2";
+        if (urlIn) urlIn.value = "https://pdfobject.com/pdf/sample.pdf";
+        emit("sc_demo_click", "docfix");
+        var tsBox = document.getElementById("docfix-ts-box");
+        if (tsBox && tsBox.scrollIntoView) tsBox.scrollIntoView({behavior:"smooth", block:"center"});
+      });
+    }
     if (dfFill && dfForm) {
       dfFill.addEventListener("click", function(){
         var tSel = dfForm.querySelector('[name="tool"]');
-        var planDst = document.querySelector('#vertical-intake-form [name="plan"]');
-        if (tSel && planDst && DF_PLAN_MAP[tSel.value]) planDst.value = DF_PLAN_MAP[tSel.value];
         var uIn = dfForm.querySelector('[name="url"]');
-        var dst = document.querySelector('#vertical-intake-form [name="raw_url"]');
-        if (uIn && dst && uIn.value) dst.value = uIn.value;
-        var ct = document.querySelector('#vertical-intake-form [name="contact"]');
-        if (ct) { if (ct.scrollIntoView) ct.scrollIntoView({behavior:"smooth"}); ct.focus(); }
+        fillVIntake({ plan: tSel ? DF_PLAN_MAP[tSel.value] : "", url: uIn ? uIn.value.trim() : "", jobId: lastJobId });
       });
     }
     if (dfForm && dfRes) {
@@ -332,7 +626,10 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
             (turnstileSitekey ? "Complete Turnstile above for live URL probe." : "Live URL probe unlocks once Turnstile is active — use the preview form below.");
           return;
         }
-        dfRes.textContent = "Checking link & calculating specs...";
+        emit("sc_start", "docfix|" + tool);
+        setDfStep(0);
+        dfRes.innerHTML = '<div><strong>Checking link &amp; calculating specs...</strong></div><div class="skel-bar" style="width:90%"></div><div class="skel-bar" style="width:66%"></div>';
+        var st1 = setTimeout(function(){ setDfStep(1); }, 900);
         fetch(selfCheckEndpoint, {
           method: "POST",
           mode: "cors",
@@ -340,25 +637,156 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
           body: JSON.stringify({ vertical: "docfix", tool: tool, units: units, url: urlVal, turnstileToken: dfTsToken })
         }).then(function(r){ return r["json"]().then(function(d){ return { ok: r.ok, d: d || {} }; }); })
         .then(function(out){
+          clearTimeout(st1);
           if (!out.ok || !out.d.ok) {
             dfRes.textContent = "Estimate: $" + (p[0] * units) + " | Live probe blocked: " + ((out.d && out.d.error) || "retry_later");
             return;
           }
+          setDfStep(3);
           var q = out.d.quote || {};
+          lastJobId = out.d.job_id || "";
           dfRes.textContent = "Job: " + out.d.job_id + (out.d.cached ? " (24h cached)" : "") +
             "\nEstimate: $" + (q.estimate_usd || (p[0] * units)) + " (" + (q.units || units) + " " + (q.unit_name || p[1]) + ") · Turnaround: " + (q.turnaround || "24-48h") +
             "\nChecks: " + ((q.checks || []).join(" · "));
+          emit("sc_success", "docfix|" + tool);
         }).catch(function(){
+          clearTimeout(st1);
           dfRes.textContent = "Network error — instant estimate: $" + (p[0] * units) + ".";
         }).finally(function(){
-          resetDfTs();
+          resetTs(dfTsWidgetId, function(t){ dfTsToken = t; });
         });
       });
     }
+
+    // Express Credit Packs hydration on /docfix/
+    var packBtns = document.querySelectorAll("[data-pack-sku]");
+    function wirePack(btn, sku, liveUrl, label) {
+      btn.onclick = function(){
+        emit("checkout_click", verticalName + "|" + sku + (liveUrl ? "|live" : "|preorder"));
+        if (liveUrl) { window.open(liveUrl, "_blank", "noopener,noreferrer"); }
+        else { fillVIntake({ plan: "preorder_" + sku, note: "Pre-order / Invoice Lock: " + label + " (" + sku + ")." }); }
+      };
+    }
+    for (var pb = 0; pb < packBtns.length; pb++) wirePack(packBtns[pb], packBtns[pb].getAttribute("data-pack-sku"), "", packBtns[pb].getAttribute("data-pack-label") || "Pack");
+    if (packBtns.length && checkoutCfgEndpoint) {
+      fetch(checkoutCfgEndpoint, { method: "GET", mode: "cors" })
+        .then(function(r){ return r.ok ? r["json"]() : null; })
+        .then(function(d){
+          if (!d || !d.ok || !Array.isArray(d.skus)) return;
+          for (var i = 0; i < d.skus.length; i++) {
+            var item = d.skus[i];
+            var el = document.querySelector('[data-pack-sku="' + item.sku + '"]');
+            if (!el) continue;
+            if (item.checkout_url) { el.textContent = "Buy Now · $" + item.price_usd; wirePack(el, item.sku, item.checkout_url, item.label); }
+            else { el.textContent = "Lock Pre-Order · $" + item.price_usd; }
+          }
+        }).catch(function(){});
+    }
+
+    // Customer Portal on /docfix/
+    var pSec = document.getElementById("customer-portal");
+    var pForm = document.getElementById("df-portal-form");
+    var pRes = document.getElementById("df-portal-result");
+    if (pSec) {
+      pSec.addEventListener("focusin", function(){
+        pSec.setAttribute("data-want-ts", "1");
+        if (portalTsWidgetId === null) portalTsWidgetId = renderTs("df-portal-ts", function(t){ portalTsToken = t; });
+      });
+    }
+    if (pForm && pRes) {
+      pForm.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var fd = new FormData(pForm);
+        var email = String(fd.get("email") || "").trim();
+        var jobId = String(fd.get("job_id") || "").trim();
+        pRes.hidden = false;
+        if (!email && !jobId) { pRes.textContent = "Enter a billing email or Job ID."; return; }
+        if (!turnstileSitekey || !portalTsToken) {
+          if (pSec) pSec.setAttribute("data-want-ts", "1");
+          if (portalTsWidgetId === null) portalTsWidgetId = renderTs("df-portal-ts", function(t){ portalTsToken = t; });
+          pRes.textContent = "Complete the verification check above first.";
+          return;
+        }
+        emit("portal_lookup", verticalName);
+        pRes.textContent = "Checking records...";
+        fetch(portalEndpoint, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, job_id: jobId, turnstileToken: portalTsToken })
+        }).then(function(r){ return r["json"]().then(function(d){ return { ok: r.ok, d: d || {} }; }); })
+        .then(function(out){
+          if (!out.ok || !out.d.ok) { pRes.textContent = "Lookup failed: " + ((out.d && out.d.error) || "retry"); return; }
+          var d = out.d;
+          var parts = [];
+          if (d.credits) parts.push("<div><strong>Credit Balance:</strong> " + esc(d.credits.balance) + " (" + esc(d.credits.tx_count) + " tx)</div>");
+          if (d.job) parts.push("<div><strong>Job " + esc(d.job.job_id) + ":</strong> " + esc(d.job.status) + " &middot; " + (d.job.passed ? "PASSED" : "REVIEW") + "</div>");
+          pRes.innerHTML = parts.join("") || "No matching records yet.";
+        }).catch(function(){ pRes.textContent = "Network error."; })
+        .finally(function(){ resetTs(portalTsWidgetId, function(t){ portalTsToken = t; }); });
+      });
+    }
+
+    // Guided Self-Serve Concierge
+    var cgFab = document.getElementById("concierge-fab");
+    var cgDrawer = document.getElementById("concierge-drawer");
+    var cgClose = document.getElementById("cg-close");
+    var cgTabs = document.querySelectorAll(".cg-tab");
+    var cgPanes = document.querySelectorAll(".cg-pane");
+    var cgAnswer = document.getElementById("cg-chip-answer");
+    if (cgFab && cgDrawer) {
+      cgFab.addEventListener("click", function(){
+        cgDrawer.hidden = !cgDrawer.hidden;
+        if (!cgDrawer.hidden) { emit("chat_open", verticalName); if (chatTsWidgetId === null) chatTsWidgetId = renderTs("v-chat-ts", function(t){ chatTsToken = t; }); }
+      });
+    }
+    if (cgClose && cgDrawer) cgClose.addEventListener("click", function(){ cgDrawer.hidden = true; });
+    for (var ct = 0; ct < cgTabs.length; ct++) {
+      cgTabs[ct].addEventListener("click", function(){
+        var target = this.getAttribute("data-cg-tab");
+        for (var j = 0; j < cgTabs.length; j++) cgTabs[j].classList.toggle("active", cgTabs[j] === this);
+        for (var k = 0; k < cgPanes.length; k++) cgPanes[k].hidden = cgPanes[k].getAttribute("data-cg-pane") !== target;
+        if (target === "live" && chatTsWidgetId === null) chatTsWidgetId = renderTs("v-chat-ts", function(t){ chatTsToken = t; });
+      });
+    }
+    var cgChips = document.querySelectorAll("[data-cg-chip]");
+    for (var cc = 0; cc < cgChips.length; cc++) {
+      cgChips[cc].addEventListener("click", function(){
+        var k = this.getAttribute("data-cg-chip");
+        if (cgAnswer) { cgAnswer.hidden = false; cgAnswer.textContent = CHIP_ANSWERS[k] || ""; }
+      });
+    }
+    var chatForm = document.getElementById("v-chat-form");
+    var chatOut = document.getElementById("v-chat-out");
+    if (chatForm && chatOut) {
+      chatForm.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var msgTxt = String((new FormData(chatForm)).get("message") || "").trim();
+        chatOut.hidden = false;
+        if (!msgTxt) return;
+        if (!chatEndpoint || !turnstileSitekey || !chatTsToken) { chatOut.textContent = "Complete verification above first."; return; }
+        chatOut.textContent = "...";
+        fetch(chatEndpoint, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msgTxt, vertical: verticalName, zone: activeLang, turnstileToken: chatTsToken })
+        }).then(function(r){ return r["json"]().then(function(d){ return { ok: r.ok, d: d || {} }; }); })
+        .then(function(out){
+          if (!out.ok || !out.d.ok) { chatOut.textContent = (out.d && out.d.error) || "error"; return; }
+          chatOut.textContent = out.d.reply || "";
+        }).catch(function(){ chatOut.textContent = "Network error."; })
+        .finally(function(){ resetTs(chatTsWidgetId, function(t){ chatTsToken = t; }); });
+      });
+    }
+
     var form = document.getElementById("vertical-intake-form");
     var statusEl = document.getElementById("v-intake-status");
+    var rcptEl = document.getElementById("v-intake-receipt");
     var submitBtn = document.getElementById("v-intake-submit");
     if (!form || !statusEl || !submitBtn || !intakeEndpoint) return;
+    var iStarted = false;
+    form.addEventListener("focusin", function(){ if (!iStarted) { iStarted = true; emit("intake_start", verticalName); } });
     function showMsg(msg, isErr) {
       statusEl.textContent = msg;
       statusEl.className = isErr ? "intake-status err" : "intake-status";
@@ -377,21 +805,28 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         contact: contactVal,
         raw_url: String(fd.get("raw_url") || "").trim(),
         plan: String(fd.get("plan") || "").trim(),
+        volume: String(fd.get("volume") || "").trim(),
+        urgency: String(fd.get("urgency") || "").trim(),
+        job_id: String(fd.get("job_id") || "").trim(),
+        utm_source: utm.utm_source,
+        utm_medium: utm.utm_medium,
+        utm_campaign: utm.utm_campaign,
         note: String(fd.get("note") || "").trim(),
         company_hp: String(fd.get("company_hp") || "").trim(),
         vertical: verticalName,
         slug: pageSlug,
-        zone: activeLang === "zh-CN" ? "cn" : (activeLang === "en" ? "en" : "tw_hk"),
+        zone: activeLang === "zh-CN" ? "cn" : (activeLang === "en" ? "en" : "tw_hk")
       };
       if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactVal)) payload.email = contactVal.toLowerCase();
       if (isQa) payload.qa = 1;
+      emit("intake_submit", verticalName);
       submitBtn.disabled = true;
       submitBtn.textContent = t.sending;
       fetch(intakeEndpoint, {
         method: "POST",
         mode: "cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
       }).then(function(res){
         return res["json"]().then(function(body){
           return { ok: res.ok, body: body || {} };
@@ -401,6 +836,14 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
           form.reset();
           submitBtn.textContent = t.sent;
           showMsg(t.ok_msg, false);
+          if (rcptEl) {
+            var rid = out.body.receipt_id || "ok";
+            var badge = out.body.lead_grade === "S" ? '<span class="receipt-badge">Priority Queue</span>' : "";
+            rcptEl.hidden = false;
+            rcptEl.innerHTML = '<div><strong>Request Confirmed</strong>' + badge + '</div><div style="margin:6px 0;">Receipt ID: <code>' + esc(rid) + '</code></div><button type="button" class="btn-sm" id="v-copy-rcpt">Copy Receipt ID</button>';
+            var cp = document.getElementById("v-copy-rcpt");
+            if (cp && navigator.clipboard) cp.addEventListener("click", function(){ navigator.clipboard.writeText(rid).then(function(){ cp.textContent = "Copied!"; }).catch(function(){}); });
+          }
         } else {
           submitBtn.disabled = false;
           submitBtn.textContent = t.btn_text;
@@ -413,6 +856,6 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
       });
     });
   })();
-  </script>
+</script>
 </body>
 </html>

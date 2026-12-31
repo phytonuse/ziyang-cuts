@@ -99,8 +99,49 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
 .offer-tier { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
 .offer-tier strong { color: var(--text); white-space: nowrap; }
 .mail-fallback { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; }
+.scope-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 16px 0 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.02); font-size: 12px; color: #D4D4D8; }
+.scope-bar strong { color: var(--text); }
+.trust-strip { margin-top: 6px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.02); font-size: 12px; color: #D4D4D8; }
+.faq-list { display: grid; gap: 8px; margin-top: 12px; }
+.faq-list details { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 16px; }
+.faq-list summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text); list-style: none; }
+.faq-list p { margin: 8px 0 2px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+.receipt-card { margin-top: 10px; padding: 14px; border: 1px solid rgba(74,222,128,0.45); border-radius: 12px; background: rgba(22,101,52,0.22); font-size: 13px; color: #DCFCE7; }
+.receipt-card strong { color: #FAFAFA; }
+.receipt-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #166534; color: #DCFCE7; }
+.dropzone { border: 2px dashed var(--border-strong); border-radius: 14px; background: rgba(255,255,255,0.02); padding: 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; margin-top: 14px; }
+.dropzone:hover, .dropzone.dragover { border-color: #FAFAFA; background: rgba(255,255,255,0.06); }
+.dropzone strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+.dropzone span { font-size: 12px; color: var(--muted); }
+.stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.step-item { font-size: 12px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: #050505; color: var(--muted); }
+.step-item.active { border-color: #FAFAFA; color: #FAFAFA; font-weight: 700; }
+.step-item.done { border-color: #4ADE80; color: #4ADE80; font-weight: 700; }
+.skel-bar { height: 11px; border-radius: 6px; margin-top: 8px; background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.06) 75%); background-size: 200% 100%; animation: zcskel 1.2s infinite linear; }
+@keyframes zcskel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 14px; }
+.pack-card { border: 1px solid var(--border); border-radius: 14px; background: #050505; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.pack-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--text); }
+.pack-price { font-size: 24px; font-weight: 800; color: var(--text); }
+.pack-desc { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.portal-card { margin-top: 26px; padding: 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; background: rgba(5,5,5,0.94); border-top: 1px solid var(--border-strong); backdrop-filter: blur(8px); transform: translateY(115%); transition: transform .2s ease; }
+.sticky-cta.show { transform: translateY(0); }
+.sticky-cta .st-text { font-size: 12px; color: #E4E4E7; font-weight: 600; }
+.sticky-cta .st-close { background: transparent; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; min-height: 40px; }
+.concierge-fab { position: fixed; right: 16px; bottom: 72px; z-index: 50; background: #FAFAFA; color: #050505; border: 0; border-radius: 999px; padding: 11px 16px; font-weight: 700; font-size: 12px; cursor: pointer; min-height: 44px; box-shadow: 0 10px 28px rgba(0,0,0,0.65); }
+.concierge-drawer { position: fixed; right: 16px; bottom: 126px; z-index: 55; width: min(350px, calc(100vw - 28px)); max-height: 68vh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; box-shadow: 0 22px 54px rgba(0,0,0,0.85); overflow: hidden; }
+.concierge-drawer[hidden] { display: none; }
+.cg-head { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text); }
+.cg-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.cg-tab { flex: 1; background: #050505; color: var(--muted); border: 0; padding: 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.cg-tab.active { background: var(--surface); color: var(--text); border-bottom: 2px solid #FAFAFA; }
+.cg-body { padding: 12px 14px; overflow-y: auto; display: grid; gap: 8px; font-size: 13px; color: #E4E4E7; }
+.cg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cg-chip { background: rgba(255,255,255,0.06); color: #FAFAFA; border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px; font-size: 12px; cursor: pointer; min-height: 34px; }
+.cg-answer { background: #050505; border: 1px solid var(--border); border-radius: 10px; padding: 10px; white-space: pre-wrap; font-size: 12px; color: #E4E4E7; }
 @media (max-width: 768px) {
-  .wrap { padding: 0 16px 48px; }
+  .wrap { padding: 0 16px 104px; }
   .topbar { padding: 12px 0; }
   .hero { grid-template-columns: 1fr; gap: 18px; padding: 18px 0 28px; }
   .eyebrow { margin-bottom: 6px; }
@@ -110,7 +151,11 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
   .stage { max-width: 248px; padding: 8px; border-radius: 22px; }
   .stage video { max-height: 46vh; border-radius: 15px; }
   .reel-meta { font-size: 11px; margin-top: 6px; }
-  .cta { padding: 20px; margin-top: 32px; }
+  .cta, .portal-card { padding: 20px; margin-top: 32px; }
+  .stepper { grid-template-columns: 1fr; }
+  .btn, .intake-input { min-height: 44px; }
+  .sticky-cta .st-text { display: none; }
+  .concierge-fab { bottom: 68px; right: 12px; }
 }
 </style>
 </head>
@@ -118,7 +163,7 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
   <main class="wrap">
     <header class="topbar">
       <span class="brand">李梓揚 · 獨立剪輯</span>
-      <a class="nav-cta" href="#intake">預約試剪</a>
+      <a class="nav-cta" href="#intake" data-cta="nav">預約試剪</a>
     </header>
     <section class="hero">
       <div class="hero-copy">
@@ -127,8 +172,9 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         <p class="lead">把長訪談與口播原片精剪成 30–60 秒高留存直式短影音，無浮誇噪音，鎖定風格模板，48 小時交付。</p>
         <div class="metrics"><span class="metric-item"><span class="metric-dot" aria-hidden="true"></span>24–48h 交付</span><span class="metric-item"><span class="metric-dot" aria-hidden="true"></span>鎖模板零重工</span><span class="metric-item"><span class="metric-dot" aria-hidden="true"></span>附 XML / 乾淨 SRT</span></div>
         <div class="hero-actions">
-          <a class="btn" href="#intake">預約 15 秒試剪與報價</a>
+          <a class="btn" href="#intake" data-cta="hero">預約 15 秒試剪與報價</a>
         </div>
+        <div class="scope-bar"><div><strong>交付包含：</strong>直式精剪、克制字幕與人聲平衡、XML / 乾淨 SRT、2 輪時間碼修改。</div><div><strong>範圍邊界：</strong>不含帳號代操、腳本代寫與無限次重剪。</div></div>
       </div>
       <div class="stage-wrap"><div class="stage"><video id="reel-player" src="../assets/sample_shortform_pacing.mp4" poster="../assets/sample_shortform_pacing_poster.jpg" controls playsinline preload="metadata"></video></div><div class="reel-tabs"><button type="button" class="reel-tab active" data-reel-idx="0">動態字幕節奏</button><button type="button" class="reel-tab" data-reel-idx="1">商業口播前後對比</button></div><p id="reel-caption" class="reel-meta">緊湊剪輯節奏 · 行動端高可讀字幕</p></div>
     </section>
@@ -155,25 +201,77 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
       <form id="intake-form" class="intake-form" novalidate>
         <input id="intake-contact" class="intake-input" type="text" name="contact" maxlength="160" required placeholder="您的 LINE / 微信 / Email（必填）">
         <input class="intake-input" type="url" name="raw_url" maxlength="500" placeholder="https:// 公開影片或雲端連結（選填）">
+        <div class="intake-row">
+          <select class="intake-input" name="volume" aria-label="Volume"><option value="1-5 clips">預計數量：1–5 支試剪</option><option value="12 clips/mo">預計數量：12 支/月</option><option value="30+ clips/mo">預計數量：30+ 支/月</option></select>
+          <select class="intake-input" name="urgency" aria-label="Timeline"><option value="Standard 24-48h">期望交期：常規 24–48h</option><option value="Rush <=24h">期望交期：加急 24h 內</option><option value="Monthly schedule">期望交期：每月固定排期</option></select>
+        </div>
         <div class="hp-wrap" aria-hidden="true"><input type="text" name="company_hp" tabindex="-1" autocomplete="off"></div>
         <div class="actions" style="justify-content:flex-start;margin-top:4px;flex-direction:column;align-items:flex-start;gap:6px;">
           <button id="intake-submit" class="btn" type="submit">送出試剪 / 報價需求</button>
+          <div class="trust-strip">簽署 NDA 保密處理 · 原始素材交付 72 小時後清理 · 鎖定範圍與風格模板</div>
           <a id="direct-mail" class="mail-fallback" href="mailto:ziyang@ziyangcuts.com?subject=15s%20test%20cut">或直接寄信 · ziyang@ziyangcuts.com</a>
         </div>
         <div id="intake-status" class="intake-status" hidden></div>
+        <div id="intake-receipt" class="receipt-card" hidden></div>
       </form>
+    </section>
+    <section class="section-block" id="faq">
+      <div class="section-label">常見問題</div>
+      <div class="faq-list"><details data-faq="privacy"><summary>訪談原檔與保密如何保障？</summary><p>一對一簽署 NDA 處理，不轉包第三方，確認交付後 72 小時內清除原檔。</p></details><details data-faq="revisions"><summary>修改輪次與風格怎麼鎖定？</summary><p>先對齊品牌風格模板，每支含 2 輪時間碼精準修改。</p></details><details data-faq="turnaround"><summary>交付時間與檔案格式？</summary><p>常規 48 小時交付直式成片，附可編輯 XML 與乾淨 SRT。</p></details><details data-faq="trial"><summary>可以先試剪再決定嗎？</summary><p>可以，首單體驗包 NT$690（3 支，香港區 HK$290），滿意再談月度合作。</p></details></div>
     </section>
     <footer>李梓揚 · 獨立短影音剪輯師 · Drive / Dropbox 非同步交付</footer>
   </main>
+  <div id="sticky-cta" class="sticky-cta" aria-label="Quick actions">
+    <span class="st-text">準備預約試剪與報價？</span>
+    <a class="btn" href="#intake" data-cta="sticky" style="min-height:40px;padding:7px 14px;">預約 15 秒試剪</a>
+    <button type="button" id="sticky-close" class="st-close" aria-label="Dismiss">&times;</button>
+  </div>
+  <button type="button" id="concierge-fab" class="concierge-fab">快速問答</button>
+  <div id="concierge-drawer" class="concierge-drawer" hidden>
+    <div class="cg-head"><span>自助答疑</span><button type="button" id="cg-close" style="background:none;border:0;color:#A1A1AA;font-size:18px;cursor:pointer;">&times;</button></div>
+    <div class="cg-tabs">
+      <button type="button" class="cg-tab active" data-cg-tab="faq">常見解答</button>
+      <button type="button" class="cg-tab" data-cg-tab="live">線上提問</button>
+    </div>
+    <div class="cg-body cg-pane" data-cg-pane="faq">
+      <div class="cg-chips"><button type="button" class="cg-chip" data-cg-chip="pricing">價格與月費</button><button type="button" class="cg-chip" data-cg-chip="turnaround">交付時間</button><button type="button" class="cg-chip" data-cg-chip="privacy">保密與修改</button><button type="button" class="cg-chip" data-cg-chip="format">交付格式</button></div>
+      <div id="cg-chip-answer" class="cg-answer" hidden></div>
+    </div>
+    <div class="cg-body cg-pane" data-cg-pane="live" hidden>
+      <form id="idx-chat-form" style="display:grid;gap:8px;">
+        <input class="intake-input" type="text" name="message" placeholder="輸入報價、交期或格式問題..." style="padding:9px 12px;font-size:13px;">
+        <div id="idx-chat-ts"></div>
+        <button type="submit" class="btn" style="min-height:38px;padding:8px 14px;">送出</button>
+      </form>
+      <div id="idx-chat-out" class="cg-answer" hidden></div>
+    </div>
+  </div>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__idxTsLoad&amp;render=explicit" async defer></script>
   <script>
   (function(){
     var REELS = [{"src": "../assets/sample_shortform_pacing.mp4", "poster": "../assets/sample_shortform_pacing_poster.jpg", "tab": "動態字幕節奏", "caption": "緊湊剪輯節奏 · 行動端高可讀字幕"}, {"src": "../assets/sample_b2b_before_after.mp4", "poster": "../assets/sample_b2b_before_after_poster.jpg", "tab": "商業口播前後對比", "caption": "克制商務節奏 · 平衡人聲"}];
-    var CFG = {"slug": "site-home-tw", "zone": "tw_hk", "plan": "tw_trial", "sending": "送出中...", "sent": "已送出", "submit": "送出試剪 / 報價需求", "ok": "已收到！我會在 24 小時內透過您留下的方式回覆樣片與報價。", "errContact": "請填寫至少 3 字元有效的 LINE、微信或 Email。", "errFail": "送出未成功，請確認聯絡方式與 https:// 連結格式後重試。", "errNet": "網路連線異常，請稍後再試一次。", "geoRoute": false};
+    var CFG = {"slug": "site-home-tw", "zone": "tw_hk", "plan": "tw_trial", "sending": "送出中...", "sent": "已送出", "submit": "送出試剪 / 報價需求", "ok": "已收到！我會在 24 小時內透過您留下的方式回覆樣片與報價。", "errContact": "請填寫至少 3 字元有效的 LINE、微信或 Email。", "errFail": "送出未成功，請確認聯絡方式與 https:// 連結格式後重試。", "errNet": "網路連線異常，請稍後再試一次。", "geoRoute": false, "lang": "zh-TW", "rcptTitle": "已收到需求", "rcptPriority": "優先排期", "rcptCopy": "複製回執號", "rcptLabel": "回執號："};
+    var CHIP_ANSWERS = {"pricing": "首單體驗包 NT$690（3 支，香港區 HK$290）；月度合作 12 支起 NT$17,900/月。", "turnaround": "常規 24–48 小時交付，支援固定排期。", "privacy": "一對一簽署 NDA，交付後 72 小時清理素材。含 2 輪時間碼修改。", "format": "交付直式成片、可編輯 XML 與乾淨 SRT。"};
     var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
     var beaconEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
+    var chatEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/chat";
+    var tsSitekey = "0x4AAAAAAHK_5fu-IoB4jRue";
+    var tsReady = false;
+    var chatTsToken = "";
+    var chatTsWidgetId = null;
     var isQa = /[?&]qa=1(?:&|$)/i.test(location.search || "");
     var qaMuted = false;
     var vid = "";
+    var utm = { utm_source: "", utm_medium: "", utm_campaign: "" };
+    try {
+      var sp = new URLSearchParams(location.search || "");
+      ["utm_source", "utm_medium", "utm_campaign"].forEach(function(k){
+        var v = (sp.get(k) || "").trim().slice(0, 48);
+        if (v) { utm[k] = v; sessionStorage.setItem("zc_" + k, v); }
+        else { utm[k] = sessionStorage.getItem("zc_" + k) || ""; }
+      });
+    } catch (_u) {}
+    var utmTag = [utm.utm_source, utm.utm_medium, utm.utm_campaign].filter(Boolean).join("/");
     try {
       qaMuted = localStorage.getItem("zc_qa") === "1";
       vid = localStorage.getItem("zc_vid") || "";
@@ -202,10 +300,11 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
       });
     }
     var sentEvt = {};
-    function emit(evt) {
-      if (!beaconEndpoint || qaMuted || sentEvt[evt]) return;
-      sentEvt[evt] = true;
-      var payload = { s: CFG.slug, e: evt, v: vid, m: CFG.zone };
+    function emit(evt, once, extra) {
+      if (!beaconEndpoint || qaMuted || (once && sentEvt[evt])) return;
+      if (once) sentEvt[evt] = true;
+      var meta = (extra || (CFG.zone + (utmTag ? "|" + utmTag : ""))).slice(0, 120);
+      var payload = { s: CFG.slug, e: evt, v: vid, m: meta };
       if (isQa) payload.qa = 1;
       var body = JSON.stringify(payload);
       try {
@@ -216,9 +315,28 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         fetch(beaconEndpoint, { method: "POST", mode: "cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: body }).catch(function(){});
       } catch (_be) {}
     }
-    emit("page_view");
+    emit("page_view", true);
     if (player) {
-      player.addEventListener("play", function(){ emit("play"); });
+      player.addEventListener("play", function(){ emit("play", true); });
+    }
+    var ctaEls = document.querySelectorAll("[data-cta]");
+    for (var ci = 0; ci < ctaEls.length; ci++) {
+      ctaEls[ci].addEventListener("click", function(){ emit("cta_click", false, CFG.zone + "|" + (this.getAttribute("data-cta") || "cta")); });
+    }
+    var sticky = document.getElementById("sticky-cta");
+    var stickyOff = false;
+    var stickyClose = document.getElementById("sticky-close");
+    if (stickyClose && sticky) stickyClose.addEventListener("click", function(){ stickyOff = true; sticky.classList.remove("show"); });
+    window.addEventListener("scroll", function(){
+      if (!sticky || stickyOff) return;
+      if (window.scrollY > 360) sticky.classList.add("show");
+      else sticky.classList.remove("show");
+    }, { passive: true });
+    var faqs = document.querySelectorAll(".faq-list details");
+    for (var fi = 0; fi < faqs.length; fi++) {
+      faqs[fi].addEventListener("toggle", function(){
+        if (this.open) emit("faq_open", false, CFG.zone + "|" + (this.getAttribute("data-faq") || "q"));
+      });
     }
     if (CFG.geoRoute && beaconEndpoint) {
       var routed = "";
@@ -248,10 +366,90 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
         } catch (_ge) {}
       }
     }
+    function renderChatTs() {
+      var box = document.getElementById("idx-chat-ts");
+      if (!box || !tsReady || !window.turnstile || !tsSitekey || box.getAttribute("data-ts-init") === "1") return;
+      box.setAttribute("data-ts-init", "1");
+      try {
+        chatTsWidgetId = window.turnstile.render(box, {
+          sitekey: tsSitekey,
+          theme: "dark",
+          callback: function(tok){ chatTsToken = tok || ""; },
+          "expired-callback": function(){ chatTsToken = ""; }
+        });
+      } catch (_te) {}
+    }
+    window.__idxTsLoad = function() {
+      tsReady = true;
+      var dr = document.getElementById("concierge-drawer");
+      if (dr && !dr.hidden) renderChatTs();
+    };
+    var cgFab = document.getElementById("concierge-fab");
+    var cgDrawer = document.getElementById("concierge-drawer");
+    var cgClose = document.getElementById("cg-close");
+    var cgTabs = document.querySelectorAll(".cg-tab");
+    var cgPanes = document.querySelectorAll(".cg-pane");
+    var cgAnswer = document.getElementById("cg-chip-answer");
+    if (cgFab && cgDrawer) {
+      cgFab.addEventListener("click", function(){
+        cgDrawer.hidden = !cgDrawer.hidden;
+        if (!cgDrawer.hidden) { emit("chat_open", false); renderChatTs(); }
+      });
+    }
+    if (cgClose && cgDrawer) cgClose.addEventListener("click", function(){ cgDrawer.hidden = true; });
+    for (var ct = 0; ct < cgTabs.length; ct++) {
+      cgTabs[ct].addEventListener("click", function(){
+        var target = this.getAttribute("data-cg-tab");
+        for (var j = 0; j < cgTabs.length; j++) cgTabs[j].classList.toggle("active", cgTabs[j] === this);
+        for (var k = 0; k < cgPanes.length; k++) cgPanes[k].hidden = cgPanes[k].getAttribute("data-cg-pane") !== target;
+        if (target === "live") renderChatTs();
+      });
+    }
+    var cgChips = document.querySelectorAll("[data-cg-chip]");
+    for (var cc = 0; cc < cgChips.length; cc++) {
+      cgChips[cc].addEventListener("click", function(){
+        var k = this.getAttribute("data-cg-chip");
+        if (cgAnswer) { cgAnswer.hidden = false; cgAnswer.textContent = CHIP_ANSWERS[k] || ""; }
+      });
+    }
+    var chatForm = document.getElementById("idx-chat-form");
+    var chatOut = document.getElementById("idx-chat-out");
+    if (chatForm && chatOut) {
+      chatForm.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var msgTxt = String((new FormData(chatForm)).get("message") || "").trim();
+        chatOut.hidden = false;
+        if (!msgTxt) return;
+        if (!chatEndpoint || !tsSitekey || !chatTsToken) {
+          chatOut.textContent = "Complete the verification check above first.";
+          return;
+        }
+        chatOut.textContent = "...";
+        fetch(chatEndpoint, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msgTxt, vertical: "video", zone: CFG.zone, turnstileToken: chatTsToken })
+        }).then(function(r){ return r["json"]().then(function(d){ return { ok: r.ok, d: d || {} }; }); })
+        .then(function(out){
+          if (!out.ok || !out.d.ok) { chatOut.textContent = (out.d && out.d.error) || "error"; return; }
+          chatOut.textContent = out.d.reply || "";
+        }).catch(function(){ chatOut.textContent = "Network error."; })
+        .finally(function(){
+          chatTsToken = "";
+          try { if (window.turnstile && chatTsWidgetId !== null) window.turnstile.reset(chatTsWidgetId); } catch (_rr) {}
+        });
+      });
+    }
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
     var form = document.getElementById("intake-form");
     var statusEl = document.getElementById("intake-status");
+    var rcptEl = document.getElementById("intake-receipt");
     var submitBtn = document.getElementById("intake-submit");
     if (!form || !statusEl || !submitBtn || !intakeEndpoint) return;
+    form.addEventListener("focusin", function(){ emit("intake_start", true); });
     function showMsg(msg, isErr) {
       statusEl.textContent = msg;
       statusEl.className = isErr ? "intake-status err" : "intake-status";
@@ -268,20 +466,26 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
       var payload = {
         contact: contactVal,
         raw_url: String(data.get("raw_url") || "").trim(),
+        volume: String(data.get("volume") || "").trim(),
+        urgency: String(data.get("urgency") || "").trim(),
+        utm_source: utm.utm_source,
+        utm_medium: utm.utm_medium,
+        utm_campaign: utm.utm_campaign,
         company_hp: String(data.get("company_hp") || "").trim(),
         plan: CFG.plan,
         slug: CFG.slug,
-        zone: CFG.zone,
+        zone: CFG.zone
       };
       if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactVal)) payload.email = contactVal.toLowerCase();
       if (isQa) payload.qa = 1;
+      emit("intake_submit", false);
       submitBtn.disabled = true;
       submitBtn.textContent = CFG.sending;
       fetch(intakeEndpoint, {
         method: "POST",
         mode: "cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
       }).then(function(res){
         return res["json"]().then(function(body){
           return { ok: res.ok, body: body || {} };
@@ -291,6 +495,14 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
           form.reset();
           submitBtn.textContent = CFG.sent;
           showMsg(CFG.ok, false);
+          if (rcptEl) {
+            var rid = out.body.receipt_id || "ok";
+            var badge = out.body.lead_grade === "S" ? '<span class="receipt-badge">' + esc(CFG.rcptPriority) + '</span>' : "";
+            rcptEl.hidden = false;
+            rcptEl.innerHTML = '<div><strong>' + esc(CFG.rcptTitle) + '</strong>' + badge + '</div><div style="margin:6px 0;">' + esc(CFG.rcptLabel) + '<code>' + esc(rid) + '</code></div><button type="button" class="btn-sm" id="idx-copy-rcpt">' + esc(CFG.rcptCopy) + '</button>';
+            var cp = document.getElementById("idx-copy-rcpt");
+            if (cp && navigator.clipboard) cp.addEventListener("click", function(){ navigator.clipboard.writeText(rid).then(function(){ cp.textContent = "OK"; }).catch(function(){}); });
+          }
         } else {
           submitBtn.disabled = false;
           submitBtn.textContent = CFG.submit;
@@ -303,6 +515,6 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
       });
     });
   })();
-  </script>
+</script>
 </body>
 </html>
