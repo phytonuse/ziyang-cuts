@@ -1,0 +1,187 @@
+{
+  "version": "2.0",
+  "thresholds": {
+    "p0_min_score": 85,
+    "p1_min_score": 65,
+    "intel_p0_min_score": 92,
+    "max_bids_cap": 25,
+    "digest_utc_hour_start": 0,
+    "digest_utc_hour_end": 2
+  },
+  "vertical_base_weight": {
+    "a11y": 26,
+    "docfix": 20,
+    "b2bops": 18,
+    "video": 14,
+    "intel": 16
+  },
+  "min_budget_usd_by_vertical": {
+    "a11y": 100,
+    "docfix": 40,
+    "b2bops": 80,
+    "video": 50
+  },
+  "negative_keywords": [
+    "unpaid",
+    "internship",
+    "volunteer",
+    "revshare",
+    "revenue share",
+    "exposure only",
+    "free trial work",
+    "mlm",
+    "homework",
+    "assignment",
+    "exam help",
+    "[for hire]",
+    "[offer]",
+    "for hire:"
+  ],
+  "vertical_match_keywords": {
+    "a11y": ["accessibility", "a11y", "wcag", "pdf/ua", "ada compliance", "section 508", "remediation", "screen reader"],
+    "docfix": ["acx", "audiobook", "epub", "kdp", "pdf to excel", "ocr", "ats resume", "document conversion", "typesetting"],
+    "b2bops": ["n8n", "zapier", "make.com", "workflow automation", "lead list", "hubspot", "airtable", "revops", "crm automation"],
+    "video": ["video editor", "podcast editor", "short form", "youtube editor", "tiktok editor", "reels editor", "remotion", "subtitles"]
+  },
+  "intel_impact_keywords": [
+    "title ii",
+    "doj",
+    "pdf/ua",
+    "wcag",
+    "section 508",
+    "breaking",
+    "pricing",
+    "release",
+    "enforcement",
+    "deadline",
+    "mandate",
+    "api"
+  ],
+  "sources": {
+    "freelancer": {
+      "enabled": true,
+      "signal_type": "lead",
+      "weight_bonus": 4,
+      "queries": {
+        "a11y": ["pdf accessibility", "wcag pdf", "ada pdf remediation", "pdf/ua"],
+        "docfix": ["acx audiobook mastering", "kdp epub", "pdf to excel ocr", "ats resume"],
+        "b2bops": ["n8n automation", "zapier migration", "b2b lead list"],
+        "video": ["podcast video editor", "short form video editor"]
+      }
+    },
+    "hn_lead": {
+      "enabled": true,
+      "signal_type": "lead",
+      "weight_bonus": 6,
+      "queries": [
+        { "vertical": "video", "q": "\"looking for\" \"video editor\"" },
+        { "vertical": "a11y", "q": "\"need\" \"pdf accessibility\"" },
+        { "vertical": "b2bops", "q": "\"n8n\" \"automation\"" },
+        { "vertical": "docfix", "q": "\"audiobook\" \"mastering\"" }
+      ]
+    },
+    "remotive": {
+      "enabled": true,
+      "signal_type": "lead",
+      "weight_bonus": 4,
+      "search_terms": ["video", "podcast", "accessibility", "automation", "n8n"]
+    },
+    "jobicy": {
+      "enabled": true,
+      "signal_type": "lead",
+      "weight_bonus": 3,
+      "tags": ["video", "automation"]
+    },
+    "remoteok": {
+      "enabled": true,
+      "signal_type": "lead",
+      "weight_bonus": 3,
+      "url": "https://remoteok.com/api"
+    },
+    "weworkremotely": {
+      "enabled": true,
+      "signal_type": "lead",
+      "weight_bonus": 3,
+      "url": "https://weworkremotely.com/remote-jobs.rss"
+    },
+    "reddit_rss": {
+      "enabled": false,
+      "signal_type": "lead",
+      "weight_bonus": 4,
+      "subs": ["HireAnEditor", "forhire", "CreatorServices"],
+      "disabled_reason": "HTTP 404 on live probe 2026-12-31"
+    },
+    "federal_register": {
+      "enabled": true,
+      "signal_type": "intel",
+      "vertical": "a11y",
+      "authority_bonus": 42,
+      "lookback_days": 30,
+      "terms": ["ADA", "Section 508", "WCAG", "web accessibility"]
+    },
+    "w3c_wai": {
+      "enabled": true,
+      "signal_type": "intel",
+      "vertical": "a11y",
+      "authority_bonus": 38,
+      "url": "https://www.w3.org/WAI/feed.xml"
+    },
+    "github_releases": {
+      "enabled": true,
+      "signal_type": "intel",
+      "vertical": "intel",
+      "authority_bonus": 32,
+      "repos": [
+        "veraPDF/veraPDF-library",
+        "typst/typst",
+        "n8n-io/n8n",
+        "remotion-dev/remotion",
+        "pikepdf/pikepdf"
+      ]
+    },
+    "hn_intel": {
+      "enabled": true,
+      "signal_type": "intel",
+      "vertical": "intel",
+      "authority_bonus": 28,
+      "min_points": 15,
+      "queries": [
+        "WCAG",
+        "PDF accessibility",
+        "ADA compliance",
+        "Typst",
+        "n8n",
+        "Creem",
+        "Paddle"
+      ]
+    },
+    "product_hunt": {
+      "enabled": true,
+      "signal_type": "intel",
+      "vertical": "intel",
+      "authority_bonus": 24,
+      "url": "https://www.producthunt.com/feed",
+      "keywords": [
+        "accessibility",
+        "pdf",
+        "wcag",
+        "automation",
+        "n8n",
+        "video",
+        "podcast",
+        "audiobook",
+        "ocr",
+        "resume",
+        "epub",
+        "invoice",
+        "billing"
+      ]
+    },
+    "custom_rss": []
+  },
+  "escalation": {
+    "tactical_min_score": 80,
+    "tactical_max_items": 5,
+    "cluster_min_count": 2
+  }
+}
