@@ -1,0 +1,47 @@
+name: 24h Cloud Radar
+
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar-24h
+  cancel-in-progress: true
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run radar self-test
+        run: python .github/scripts/cloud_radar.py --self-test
+
+      - name: Run 24h multi-vertical radar
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          EDGE_API_URL: ${{ secrets.EDGE_API_URL }}
+          BRIDGE_TOKEN: ${{ secrets.BRIDGE_TOKEN }}
+        run: |
+          python .github/scripts/cloud_radar.py --out-json radar_report.json --out-md radar_summary.md
+          cat radar_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload radar artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-report-${{ github.run_id }}
+          path: |
+            radar_report.json
+            radar_summary.md
+          retention-days: 7

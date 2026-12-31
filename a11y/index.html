@@ -28,7 +28,9 @@
   li { margin: 6px 0; font-size: 14px; }
   a { color: #38bdf8; }
   form { display: grid; gap: 10px; max-width: 520px; margin-top: 12px; }
-  input, textarea { width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font: inherit; }
+  input, textarea, select { width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font: inherit; }
+  .sc-result { margin-top: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; font-size: 13px; }
+  .sc-result pre { margin: 8px 0 0; white-space: pre-wrap; color: #cbd5e1; font-family: inherit; }
   footer { margin-top: 32px; font-size: 12px; color: #64748b; border-top: 1px solid #1f2937; padding-top: 14px; }
   @media (max-width: 800px) { .tiers { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .tiers { grid-template-columns: 1fr; } }
@@ -73,6 +75,26 @@
     <ul><li><strong>ivytech.edu</strong> &mdash; <a href="reports/ivytech.edu/audit.html">Agency Audit View</a> | <a href="reports/ivytech.edu/audit_whitelabel.html" data-wl-report="ivytech.edu">Unbranded Client Report</a></li><li><strong>charleston-sc.gov</strong> &mdash; <a href="reports/charleston-sc.gov/audit.html">Agency Audit View</a> | <a href="reports/charleston-sc.gov/audit_whitelabel.html" data-wl-report="charleston-sc.gov">Unbranded Client Report</a></li><li><strong>greshamoregon.gov</strong> &mdash; <a href="reports/greshamoregon.gov/audit.html">Agency Audit View</a> | <a href="reports/greshamoregon.gov/audit_whitelabel.html" data-wl-report="greshamoregon.gov">Unbranded Client Report</a></li><li><strong>midlandtexas.gov</strong> &mdash; <a href="reports/midlandtexas.gov/audit.html">Agency Audit View</a> | <a href="reports/midlandtexas.gov/audit_whitelabel.html" data-wl-report="midlandtexas.gov">Unbranded Client Report</a></li></ul>
   </section>
 
+  <section class="box" id="instant-check">
+    <h2 style="margin-top:0;">30-Second Instant PDF/UA-1 Self-Check &amp; Quote</h2>
+    <p class="meta">2-page preview cap · 3 checks/IP/day · 24h URL cache · Cloudflare Turnstile protected.</p>
+    <form id="a11y-check-form">
+      <input type="url" name="pdf_url" required placeholder="Public PDF URL (https://...pdf)">
+      <select name="track">
+        <option value="auto">Auto-recommend Track (A / B / C)</option>
+        <option value="B">Option B · Accessible Rebuild + Mobile HTML ($2–$3.50/p)</option>
+        <option value="A">Option A · In-Place Remediation ($4–$10/p)</option>
+        <option value="C">Option C · Interactive AcroForm ($15–$30/p, &lt;=15p cap)</option>
+      </select>
+      <div id="a11y-ts-box"></div>
+      <div class="links" style="margin-top:4px;">
+        <button class="btn" type="submit" id="a11y-check-btn">Run 30s Pre-Check &amp; Estimate</button>
+        <button class="btn sec" type="button" id="a11y-fill-sample">Use URL for Free 2-Page Fix</button>
+      </div>
+    </form>
+    <div id="a11y-check-result" class="sc-result" hidden></div>
+  </section>
+
   <section class="box" id="sample-form">
     <h2 style="margin-top:0;">Request a Free 2-Page Sample Fix (24h Turnaround)</h2>
     <p class="meta">Send 1 public PDF URL (handbook, guide, catalog, or scanned page). Zero obligation.</p>
@@ -88,9 +110,24 @@
 
   <footer>Ziyang Li · Independent Document Accessibility Specialist · ziyang@ziyangcuts.com · Mutual NDA &amp; strict non-solicitation.</footer>
 </div>
+
 <script>
 (function(){
-  var cfg = {"slug": "a11y-showcase", "beacon": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping", "intake": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake"};
+  var cfg = {"slug": "a11y-showcase", "beacon": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping", "intake": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake", "selfCheck": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/self-check", "turnstileSitekey": ""};
+  var a11yTsToken = '';
+  window.__a11yTsLoad = function() {
+    try {
+      var box = document.getElementById('a11y-ts-box');
+      if (box && window.turnstile && cfg.turnstileSitekey) {
+        window.turnstile.render(box, {
+          sitekey: cfg.turnstileSitekey,
+          theme: 'dark',
+          callback: function(tok) { a11yTsToken = tok || ''; },
+          'expired-callback': function() { a11yTsToken = ''; }
+        });
+      }
+    } catch(_e) {}
+  };
   var vid = 'v_' + Math.random().toString(36).slice(2, 10);
   function ping(slug, evt) {
     try {
@@ -106,6 +143,75 @@
     wlLinks[i].addEventListener('click', function(){
       var rSlug = String(this.getAttribute('data-wl-report') || 'report').replace(/[^a-z0-9_-]/gi, '-').toLowerCase().slice(0, 48);
       ping('a11y-' + rSlug, 'a11y_wl_download');
+    });
+  }
+  var cf = document.getElementById('a11y-check-form');
+  var cRes = document.getElementById('a11y-check-result');
+  var fillBtn = document.getElementById('a11y-fill-sample');
+  if (fillBtn && cf) {
+    fillBtn.addEventListener('click', function(){
+      var u = cf.querySelector('[name="pdf_url"]');
+      var dst = document.querySelector('#a11y-intake [name="sample_url"]');
+      if (u && dst && u.value) dst.value = u.value;
+      var sBox = document.getElementById('sample-form');
+      if (sBox && sBox.scrollIntoView) sBox.scrollIntoView({behavior:'smooth'});
+      var em = document.querySelector('#a11y-intake [name="email"]');
+      if (em) em.focus();
+    });
+  }
+  if (cf && cRes) {
+    cf.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var fd = new FormData(cf);
+      var pdfUrl = String(fd.get('pdf_url') || '').trim();
+      var track = String(fd.get('track') || 'auto');
+      cRes.hidden = false;
+      if (!/^https:\/\//i.test(pdfUrl)) {
+        cRes.textContent = 'Please enter a valid public https:// PDF URL.';
+        return;
+      }
+      if (!cfg.turnstileSitekey || !a11yTsToken) {
+        cRes.textContent = cfg.turnstileSitekey
+          ? 'Please complete the Turnstile check above before running the live 30s probe.'
+          : 'Live Turnstile check is awaiting activation. Click "Use URL for Free 2-Page Fix" below for a manual 24h proof.';
+        return;
+      }
+      cRes.textContent = 'Running 2-page preflight...';
+      fetch(cfg.selfCheck, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          vertical: 'a11y',
+          url: pdfUrl,
+          track: track,
+          max_pages: 2,
+          turnstileToken: a11yTsToken
+        })
+      }).then(function(r){ return r["json"]().then(function(d){ return {ok: r.ok, d: d || {}}; }); })
+      .then(function(out){
+        if (!out.ok || !out.d.ok) {
+          cRes.textContent = 'Check blocked: ' + ((out.d && out.d.error) || 'retry_later');
+          return;
+        }
+        var d = out.d;
+        var q = d.quote || {};
+        var lines = [
+          'Job: ' + d.job_id + (d.cached ? ' (24h cached)' : ''),
+          'Mode: ' + d.mode + ' | Billed cap: ' + d.pages_billed + 'p | Passed: ' + (d.passed ? 'YES' : 'NEEDS REMEDIATION'),
+          'Recommended: Track ' + (q.recommended_track || 'B') + ' (' + (q.rate_range || '$2-$3.50/page') + ')',
+          'Est. range: $' + (q.estimate_usd ? q.estimate_usd.low : 300) + '-$' + (q.estimate_usd ? q.estimate_usd.high : 300) + ' (min order $' + (q.min_order_usd || 300) + ')'
+        ];
+        if (d.checks && d.checks.issues && d.checks.issues.length) {
+          lines.push('Flags: ' + d.checks.issues.join(', '));
+        }
+        cRes.innerHTML = '';
+        var pre = document.createElement('pre');
+        pre.textContent = lines.join('\n');
+        cRes.appendChild(pre);
+        ping('a11y-selfcheck', 'copy_click');
+      }).catch(function(){
+        cRes.textContent = 'Network error running self-check. Use the 2-page sample form below.';
+      });
     });
   }
   var f = document.getElementById('a11y-intake');

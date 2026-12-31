@@ -125,6 +125,29 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
 <article class="price-card"><div class="price-name">ATS Resume Audit &amp; Single-Column Rebuild</div><div class="price-val" style="font-size:22px;">$59 / resume</div><p class="price-note">Parseability check catching multi-column/table drops + clean single-column rewrite. Includes free ATS score check.</p></article>
 <article class="price-card"><div class="price-name">KDP EPUB 3.0 &amp; LaTeX Formatting</div><div class="price-val" style="font-size:22px;">$49 / book</div><p class="price-note">Reflowable EPUB 3.0 with verified mimetype, TOC, and XML preflight checks. Includes free 20-page preflight.</p></article>
     </section>
+    
+    <section class="cta" id="instant-check" style="margin-top:26px;">
+      <h2>30-Second Instant Compliance Pre-Check &amp; Quote</h2>
+      <p class="meta" style="margin:6px 0 0;">3 live checks/IP/day · 24h URL cache · Cloudflare Turnstile protected.</p>
+      <form id="docfix-check-form" class="intake-form" novalidate>
+        <div class="intake-row">
+          <select class="intake-input" name="tool">
+            <option value="acx_audio">ACX Audiobook Mastering ($45/PFH)</option>
+            <option value="pdf_ocr">Bilingual PDF / Table CSV ($29/batch)</option>
+            <option value="ats_audit">ATS Resume Rebuild ($59/resume)</option>
+            <option value="kdp_epub">KDP EPUB 3.0 Formatting ($49/book)</option>
+          </select>
+          <input class="intake-input" type="number" name="units" min="1" max="500" value="1" placeholder="Units (PFH / batch / book)">
+        </div>
+        <input class="intake-input" type="url" name="url" maxlength="500" placeholder="https:// public file URL to probe (optional)">
+        <div id="docfix-ts-box"></div>
+        <div class="actions" style="justify-content:flex-start;margin-top:4px;">
+          <button id="df-check-btn" class="btn" type="submit">Run Pre-Check &amp; Estimate</button>
+          <button id="df-fill-intake" class="btn btn-ghost" type="button">Use in Free Preview Form</button>
+        </div>
+        <div id="df-check-result" class="offer-box" hidden style="white-space:pre-wrap;font-size:13px;"></div>
+      </form>
+    </section>
     <section class="cta">
       <h2 data-i18n="cta_h2">Request your free compliance check or preview slice</h2>
       <p class="meta" style="margin:6px 0 0;" data-i18n="cta_meta">Share a link to your audio, PDF, manuscript, or resume (Drive / Dropbox / WeTransfer). Zero upfront payment required to test quality.</p>
@@ -145,11 +168,28 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
     </section>
     <footer data-i18n="footer">Ziyang Li · Publishing, Audio &amp; Document Compliance · Solo async delivery</footer>
   </main>
+  
   <script>
   (function(){
     var I18N = {"zh-CN": {"title": "李梓扬 — 音频合规、PDF 双语与文档急修", "eyebrow": "出版 / 音频合规 / 文档排版专家 · 独立签 NDA", "h1": "快速修复退稿文件——ACX 音频母带、KDP EPUB、原版式双语 PDF 与 ATS 简历。", "lead": "我是李梓扬——把不合格音频、多栏乱码 PDF 与退稿文稿整理为一次过审的标准交付件，先看免费样张再付款。", "b0": "先看免费样张 / 过审报告", "b1": "24–48h 异步交付", "b2": "全程签 NDA 保密处理", "b3": "2 轮时间码/定位修改", "cta_h2": "提交文件链接，免费领合规体检或试修样张", "cta_meta": "留下您的微信号、手机号或邮箱，附上音频 / PDF / 文稿网盘链接，先验质再定合作。", "ph_contact": "您的微信号 / 手机号 / 邮箱（必填）", "ph_url": "https:// 样稿或待修文件链接（选填）", "ph_note": "备注：文件页数/时长、交期要求（选填）", "btn_text": "申请免费试修样张", "sending": "提交中...", "sent": "已提交", "ok_msg": "已收到！我将在 24 小时内通过您留下的方式回复免费样张或体检报告。", "err_contact": "请填写至少 3 位有效微信号、手机号或邮箱。", "err_fail": "提交未成功，请检查联系方式或链接，或直接发邮件至 ", "err_net": "网络异常，请直接发邮件至 ", "mail_label": "或直接发邮件 · ziyang@ziyangcuts.com", "footer": "李梓扬 · 出版、音频与文档合规急修 · 独立异步交付"}, "zh-TW": {"title": "李梓揚 — 音訊合規、PDF 雙語與文件急修", "eyebrow": "出版 / 音訊合規 / 文件排版專家 · 獨立簽 NDA", "h1": "快速修復退稿檔案——ACX 音訊母帶、KDP EPUB、原版式雙語 PDF 與 ATS 履歷。", "lead": "我是李梓揚——把不合格音訊、多欄亂碼 PDF 與退稿文稿整理為合規交付件，先看免費樣張再付款。", "b0": "先看免費樣張 / 過審報告", "b1": "24–48h 非同步交付", "b2": "全程簽 NDA 保密處理", "b3": "2 輪修改", "cta_h2": "提交檔案連結，免費領取合規體檢或試修樣張", "cta_meta": "留下您的 LINE、微信或 Email，附上雲端檔案連結，先驗質再決定。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 樣稿或待修檔案連結（選填）", "ph_note": "備註：頁數/時長與交期（選填）", "btn_text": "申請免費試修樣張", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆免費樣張與體檢報告。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyang@ziyangcuts.com", "footer": "李梓揚 · 出版、音訊與文件合規急修 · 獨立非同步交付"}, "zh-HK": {"title": "李梓揚 — 音訊合規、PDF 雙語與文件急修", "eyebrow": "出版 / 音訊合規 / 文件排版專家 · 獨立簽 NDA", "h1": "快速修復退稿檔案——ACX 音訊母帶、KDP EPUB、原版式雙語 PDF 與 ATS 履歷。", "lead": "我是李梓揚——把不合格音訊、多欄亂碼 PDF 與退稿文稿整理為合規交付件，先看免費樣張再付款。", "b0": "先看免費樣張 / 過審報告", "b1": "24–48h 非同步交付", "b2": "全程簽 NDA 保密處理", "b3": "2 輪修改", "cta_h2": "提交檔案連結，免費領取合規體檢或試修樣張", "cta_meta": "留下您的 LINE、微信或 Email，附上雲端檔案連結，先驗質再決定。", "ph_contact": "您的 LINE / 微信 / Email（必填）", "ph_url": "https:// 樣稿或待修檔案連結（選填）", "ph_note": "備註：頁數/時長與交期（選填）", "btn_text": "申請免費試修樣張", "sending": "送出中...", "sent": "已送出", "ok_msg": "已收到！我會在 24 小時內透過您留下的方式回覆免費樣張與體檢報告。", "err_contact": "請填寫至少 3 字元有效的聯絡方式或 Email。", "err_fail": "送出未成功，請確認聯絡方式或連結，或直接寄信至 ", "err_net": "網路異常，請直接寄信至 ", "mail_label": "或直接寄信 · ziyang@ziyangcuts.com", "footer": "李梓揚 · 出版、音訊與文件合規急修 · 獨立非同步交付"}, "en": {"title": "Ziyang Li — Publishing, Audio Compliance & Document Specialist", "eyebrow": "Publishing, Audio Compliance & Document Specialist · Solo Under NDA", "h1": "Fix rejected files fast — ACX mastering, KDP EPUB, bilingual PDF & ATS resumes.", "lead": "I'm Ziyang — I work solo to turn failing audio, messy multi-column PDFs, and rejected manuscripts into clean, spec-compliant deliverables. Preview a free sample slice before you pay.", "b0": "Free sample / pass-fail check first", "b1": "24–48h async turnaround", "b2": "Confidential handling under NDA", "b3": "2 rounds of timestamped revisions", "cta_h2": "Request your free compliance check or preview slice", "cta_meta": "Share a link to your audio, PDF, manuscript, or resume (Drive / Dropbox / WeTransfer). Zero upfront payment required to test quality.", "ph_contact": "Work email or WeChat / Telegram (required)", "ph_url": "https:// public sample link (Drive / Dropbox / Loom)", "ph_note": "Scope, deadline, or target volume (optional)", "btn_text": "Request Free Preview Slice", "sending": "Sending...", "sent": "Request Sent", "ok_msg": "Got it — I'll review your file link and reply with your free preview or compliance report within 24h.", "err_contact": "Please enter a valid email, WeChat ID, or phone (min 3 chars).", "err_fail": "Could not submit — check your contact & https:// link, or email ", "err_net": "Network error — please email ", "mail_label": "Or email · ziyang@ziyangcuts.com", "footer": "Ziyang Li · Publishing, Audio & Document Compliance · Solo async delivery"}};
     var intakeEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake";
     var beaconEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping";
+    var selfCheckEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/self-check";
+    var turnstileSitekey = "";
+    var dfTsToken = "";
+    window.__dfTsLoad = function() {
+      try {
+        var box = document.getElementById("docfix-ts-box");
+        if (box && window.turnstile && turnstileSitekey) {
+          window.turnstile.render(box, {
+            sitekey: turnstileSitekey,
+            theme: "dark",
+            callback: function(tok) { dfTsToken = tok || ""; },
+            "expired-callback": function() { dfTsToken = ""; }
+          });
+        }
+      } catch (_ts) {}
+    };
     var fallbackEmail = "ziyang@ziyangcuts.com";
     var verticalName = "docfix";
     var pageSlug = "docfix-home";
@@ -249,6 +289,58 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
           }
         }).catch(function(){ if (timer) clearTimeout(timer); });
       } catch (_ge) {}
+    }
+    var dfForm = document.getElementById("docfix-check-form");
+    var dfRes = document.getElementById("df-check-result");
+    var dfFill = document.getElementById("df-fill-intake");
+    var DF_PRICES = { acx_audio: [45, "PFH", "Free 3-min mastered sample"], pdf_ocr: [29, "batch", "Free 3-page preview"], ats_audit: [59, "resume", "Free ATS score check"], kdp_epub: [49, "book", "Free 20-page preflight"] };
+    if (dfFill && dfForm) {
+      dfFill.addEventListener("click", function(){
+        var uIn = dfForm.querySelector('[name="url"]');
+        var dst = document.querySelector('#vertical-intake-form [name="raw_url"]');
+        if (uIn && dst && uIn.value) dst.value = uIn.value;
+        var ct = document.querySelector('#vertical-intake-form [name="contact"]');
+        if (ct) { if (ct.scrollIntoView) ct.scrollIntoView({behavior:"smooth"}); ct.focus(); }
+      });
+    }
+    if (dfForm && dfRes) {
+      dfForm.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var fd = new FormData(dfForm);
+        var tool = String(fd.get("tool") || "pdf_ocr");
+        var units = Math.max(1, Math.min(500, parseInt(String(fd.get("units") || "1"), 10) || 1));
+        var urlVal = String(fd.get("url") || "").trim();
+        dfRes.hidden = false;
+        var p = DF_PRICES[tool] || DF_PRICES.pdf_ocr;
+        if (urlVal && !/^https:\/\//i.test(urlVal)) {
+          dfRes.textContent = "Please provide a public https:// file URL (or leave blank for estimate only).";
+          return;
+        }
+        if (!selfCheckEndpoint || !turnstileSitekey || !dfTsToken) {
+          dfRes.textContent = "Instant estimate: $" + (p[0] * units) + " (" + units + " x $" + p[0] + "/" + p[1] + ") · " + p[2] + ". " +
+            (turnstileSitekey ? "Complete Turnstile above for live URL probe." : "Live URL probe unlocks once Turnstile is active — use the preview form below.");
+          return;
+        }
+        dfRes.textContent = "Checking link & calculating specs...";
+        fetch(selfCheckEndpoint, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ vertical: "docfix", tool: tool, units: units, url: urlVal, turnstileToken: dfTsToken })
+        }).then(function(r){ return r["json"]().then(function(d){ return { ok: r.ok, d: d || {} }; }); })
+        .then(function(out){
+          if (!out.ok || !out.d.ok) {
+            dfRes.textContent = "Estimate: $" + (p[0] * units) + " | Live probe blocked: " + ((out.d && out.d.error) || "retry_later");
+            return;
+          }
+          var q = out.d.quote || {};
+          dfRes.textContent = "Job: " + out.d.job_id + (out.d.cached ? " (24h cached)" : "") +
+            "\nEstimate: $" + (q.estimate_usd || (p[0] * units)) + " (" + (q.units || units) + " " + (q.unit_name || p[1]) + ") · Turnaround: " + (q.turnaround || "24-48h") +
+            "\nChecks: " + ((q.checks || []).join(" · "));
+        }).catch(function(){
+          dfRes.textContent = "Network error — instant estimate: $" + (p[0] * units) + ".";
+        });
+      });
     }
     var form = document.getElementById("vertical-intake-form");
     var statusEl = document.getElementById("v-intake-status");
