@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -19,6 +20,14 @@ from typing import Any
 
 MAX_BIDS_CAP = 25
 HIGH_SCORE_THRESHOLD = 70
+EMAIL_PII_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+PHONE_PII_RE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{6,}\d)(?!\w)")
+
+
+def redact_pii(text: str) -> str:
+    """Strip emails and phone-like sequences before writing to public summaries/artifacts."""
+    cleaned = EMAIL_PII_RE.sub("[redacted-email]", str(text or ""))
+    return PHONE_PII_RE.sub("[redacted-phone]", cleaned)
 
 VERTICAL_QUERIES: dict[str, list[str]] = {
     "a11y": ["pdf accessibility", "wcag pdf", "ada pdf remediation", "pdf/ua"],
@@ -98,7 +107,7 @@ def filter_and_rank_projects(raw_batches: list[tuple[str, str, list[dict[str, An
                 "id": pid,
                 "vertical": vertical,
                 "query": query,
-                "title": str(p.get("title") or "").strip()[:140],
+                "title": redact_pii(str(p.get("title") or "").strip())[:140],
                 "bid_count": bid_count,
                 "budget_min": float(budget.get("minimum") or 0),
                 "budget_max": float(budget.get("maximum") or 0),
@@ -172,11 +181,14 @@ def render_summary_md(report: dict[str, Any]) -> str:
     ]
     edge = report.get("edge") or {}
     if edge.get("enabled"):
+        ev_err = bool(edge.get("events_error"))
+        ld_err = bool(edge.get("leads_error"))
+        lg_err = bool(edge.get("ledger_error"))
         lines += [
             "",
             "## Edge Telemetry (24h counts only)",
-            f"- Hot slugs: `{edge.get('hot_slugs_count', '?')}` | WL downloads: `{edge.get('a11y_wl_downloads', '?')}` | Pricing clicks: `{edge.get('fb_pricing_clicks', '?')}`",
-            f"- Intake leads: `{edge.get('leads_24h', '?')}` | Self-check jobs: `{edge.get('jobs_24h', '?')}` | Credit tx: `{edge.get('credits_tx_24h', '?')}` (net `{edge.get('credits_net_delta_24h', '?')}`)",
+            f"- Hot slugs: `{'ERR' if ev_err else edge.get('hot_slugs_count', '?')}` | WL downloads: `{'ERR' if ev_err else edge.get('a11y_wl_downloads', '?')}` | Pricing clicks: `{'ERR' if ev_err else edge.get('fb_pricing_clicks', '?')}`",
+            f"- Intake leads: `{'ERR' if ld_err else edge.get('leads_24h', '?')}` | Self-check jobs: `{'ERR' if lg_err else edge.get('jobs_24h', '?')}` | Credit tx: `{'ERR' if lg_err else edge.get('credits_tx_24h', '?')}` (net `{'ERR' if lg_err else edge.get('credits_net_delta_24h', '?')}`)",
         ]
     lines += ["", "## Top Opportunities"]
     top = report["opportunities"][:15]
@@ -201,12 +213,17 @@ def build_webhook_payload(webhook_url: str, report: dict[str, Any]) -> dict[str,
         f"Qualified: {len(report['opportunities'])} | High-score: {report['high_score_count']}",
     ]
     if edge.get("enabled"):
+        ev_err = bool(edge.get("events_error"))
+        ld_err = bool(edge.get("leads_error"))
+        lg_err = bool(edge.get("ledger_error"))
         lines.append(
-            f"Edge 24h: leads={edge.get('leads_24h', 0)}, wl_dl={edge.get('a11y_wl_downloads', 0)}, "
-            f"jobs={edge.get('jobs_24h', 0)}, credits_delta={edge.get('credits_net_delta_24h', 0)}"
+            f"Edge 24h: leads={'ERR' if ld_err else edge.get('leads_24h', 0)}, "
+            f"wl_dl={'ERR' if ev_err else edge.get('a11y_wl_downloads', 0)}, "
+            f"jobs={'ERR' if lg_err else edge.get('jobs_24h', 0)}, "
+            f"credits_delta={'ERR' if lg_err else edge.get('credits_net_delta_24h', 0)}"
         )
     for item in top:
-        lines.append(f"[{item['score']}] {item['vertical']} | {item['title'][:60]} ({item['bid_count']} bids) {item['url']}")
+        lines.append(f"[{item['score']}] {item['vertical']} | {redact_pii(item['title'])[:60]} ({item['bid_count']} bids) {item['url']}")
     text = "\n".join(lines)
     host = urllib.parse.urlsplit(webhook_url).hostname or ""
     host = host.lower()
@@ -246,7 +263,7 @@ def send_webhook(webhook_url: str, report: dict[str, Any]) -> bool:
 def _run_self_test() -> int:
     mock_batches = [
         ("a11y", "pdf accessibility", [
-            {"id": 101, "title": "Remediate 30-page ADA PDF", "bid_stats": {"bid_count": 4}, "budget": {"minimum": 300, "maximum": 600}, "currency": {"code": "USD"}, "seo_url": "a11y-101"},
+            {"id": 101, "title": "Remediate 30-page ADA PDF contact bob@city.gov +1-555-234-5678", "bid_stats": {"bid_count": 4}, "budget": {"minimum": 300, "maximum": 600}, "currency": {"code": "USD"}, "seo_url": "a11y-101"},
             {"id": 102, "title": "Crowded PDF job", "bid_stats": {"bid_count": 25}, "budget": {"minimum": 500, "maximum": 800}, "currency": {"code": "USD"}, "seo_url": "a11y-102"},
             {"id": 101, "title": "Duplicate 30-page ADA PDF", "bid_stats": {"bid_count": 4}, "budget": {"minimum": 300, "maximum": 600}, "currency": {"code": "USD"}, "seo_url": "a11y-101"},
         ]),
@@ -257,18 +274,21 @@ def _run_self_test() -> int:
     ranked = filter_and_rank_projects(mock_batches)
     assert len(ranked) == 2, f"Expected 2 kept after dedup and >=25 bid filter, got {ranked}"
     assert ranked[0]["id"] == 101 and ranked[0]["score"] >= HIGH_SCORE_THRESHOLD, ranked
+    assert "bob@city.gov" not in ranked[0]["title"] and "555-234-5678" not in ranked[0]["title"]
+    assert "[redacted-email]" in ranked[0]["title"] and "[redacted-phone]" in ranked[0]["title"]
     report = {
         "generated_at": "2026-12-31T00:00:00Z",
         "opportunities": ranked,
         "high_score_count": sum(1 for r in ranked if r["score"] >= HIGH_SCORE_THRESHOLD),
         "errors": [],
-        "edge": {"enabled": True, "hot_slugs_count": 2, "a11y_wl_downloads": 1, "fb_pricing_clicks": 0, "leads_24h": 1, "jobs_24h": 3, "credits_tx_24h": 1, "credits_net_delta_24h": 100},
+        "edge": {"enabled": True, "hot_slugs_count": 2, "a11y_wl_downloads": 1, "fb_pricing_clicks": 0, "leads_error": "HTTPError", "jobs_24h": 3, "credits_tx_24h": 1, "credits_net_delta_24h": 100},
     }
     md = render_summary_md(report)
     assert "Remediate 30-page ADA PDF" in md and "Crowded PDF job" not in md and "net `100`" in md
+    assert "Intake leads: `ERR`" in md
     fs_payload = build_webhook_payload("https://open.feishu.cn/open-apis/bot/v2/hook/demo", report)
-    assert fs_payload.get("msg_type") == "text"
-    print("CLOUD_RADAR_SELF_TEST_PASS (4/4)")
+    assert fs_payload.get("msg_type") == "text" and "leads=ERR" in fs_payload["content"]["text"]
+    print("CLOUD_RADAR_SELF_TEST_PASS (5/5)")
     return 0
 
 
@@ -297,10 +317,24 @@ def main() -> int:
     md = render_summary_md(report)
     Path(args.out_md).write_text(md, encoding="utf-8")
 
+    total_queries = sum(len(qs) for qs in VERTICAL_QUERIES.values())
+    if total_queries > 0 and len(errors) >= total_queries:
+        print(f"FATAL: all radar queries failed ({len(errors)}/{total_queries})", file=sys.stderr)
+        return 2
+
     webhook = os.getenv("ALERT_WEBHOOK_URL", "").strip()
     if webhook:
+        has_hot_edge = bool(
+            int(edge.get("leads_24h") or 0) > 0
+            or int(edge.get("a11y_wl_downloads") or 0) > 0
+            or int(edge.get("credits_tx_24h") or 0) > 0
+        )
+        should_notify = report["high_score_count"] > 0 or has_hot_edge
         sent = send_webhook(webhook, report)
         print(f"webhook_sent={sent}")
+        if should_notify and not sent:
+            print("ERROR: webhook delivery failed", file=sys.stderr)
+            return 3
     print(f"opportunities={len(opps)} high_score={report['high_score_count']} errors={len(errors)}")
     return 0
 

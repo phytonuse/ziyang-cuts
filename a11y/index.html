@@ -115,11 +115,18 @@
 (function(){
   var cfg = {"slug": "a11y-showcase", "beacon": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping", "intake": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake", "selfCheck": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/self-check", "turnstileSitekey": ""};
   var a11yTsToken = '';
+  var a11yTsWidgetId = null;
+  function resetA11yTs() {
+    a11yTsToken = '';
+    try {
+      if (window.turnstile && a11yTsWidgetId !== null) window.turnstile.reset(a11yTsWidgetId);
+    } catch(_re) {}
+  }
   window.__a11yTsLoad = function() {
     try {
       var box = document.getElementById('a11y-ts-box');
       if (box && window.turnstile && cfg.turnstileSitekey) {
-        window.turnstile.render(box, {
+        a11yTsWidgetId = window.turnstile.render(box, {
           sitekey: cfg.turnstileSitekey,
           theme: 'dark',
           callback: function(tok) { a11yTsToken = tok || ''; },
@@ -211,6 +218,8 @@
         ping('a11y-selfcheck', 'copy_click');
       }).catch(function(){
         cRes.textContent = 'Network error running self-check. Use the 2-page sample form below.';
+      }).finally(function(){
+        resetA11yTs();
       });
     });
   }

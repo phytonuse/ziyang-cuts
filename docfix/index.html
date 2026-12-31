@@ -177,11 +177,18 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
     var selfCheckEndpoint = "https://ziyang-cuts-edge.ziyangcuts.workers.dev/api/self-check";
     var turnstileSitekey = "";
     var dfTsToken = "";
+    var dfTsWidgetId = null;
+    function resetDfTs() {
+      dfTsToken = "";
+      try {
+        if (window.turnstile && dfTsWidgetId !== null) window.turnstile.reset(dfTsWidgetId);
+      } catch (_tr) {}
+    }
     window.__dfTsLoad = function() {
       try {
         var box = document.getElementById("docfix-ts-box");
         if (box && window.turnstile && turnstileSitekey) {
-          window.turnstile.render(box, {
+          dfTsWidgetId = window.turnstile.render(box, {
             sitekey: turnstileSitekey,
             theme: "dark",
             callback: function(tok) { dfTsToken = tok || ""; },
@@ -294,8 +301,12 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
     var dfRes = document.getElementById("df-check-result");
     var dfFill = document.getElementById("df-fill-intake");
     var DF_PRICES = { acx_audio: [45, "PFH", "Free 3-min mastered sample"], pdf_ocr: [29, "batch", "Free 3-page preview"], ats_audit: [59, "resume", "Free ATS score check"], kdp_epub: [49, "book", "Free 20-page preflight"] };
+    var DF_PLAN_MAP = { acx_audio: "acx_master", pdf_ocr: "pdf_ops", ats_audit: "ats_audit", kdp_epub: "kdp_epub" };
     if (dfFill && dfForm) {
       dfFill.addEventListener("click", function(){
+        var tSel = dfForm.querySelector('[name="tool"]');
+        var planDst = document.querySelector('#vertical-intake-form [name="plan"]');
+        if (tSel && planDst && DF_PLAN_MAP[tSel.value]) planDst.value = DF_PLAN_MAP[tSel.value];
         var uIn = dfForm.querySelector('[name="url"]');
         var dst = document.querySelector('#vertical-intake-form [name="raw_url"]');
         if (uIn && dst && uIn.value) dst.value = uIn.value;
@@ -339,6 +350,8 @@ footer { margin-top: 44px; font-size: 12px; color: var(--muted); border-top: 1px
             "\nChecks: " + ((q.checks || []).join(" · "));
         }).catch(function(){
           dfRes.textContent = "Network error — instant estimate: $" + (p[0] * units) + ".";
+        }).finally(function(){
+          resetDfTs();
         });
       });
     }
