@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PDF/UA-1 &amp; WCAG 2.1 AA Preflight Audit — https://www.ivytech.edu</title>
+<style>
+  :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#f8fafc; --ok:#15803d; --warn:#b45309; --fail:#b91c1c; --pri:#0f172a; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); margin:0; padding:24px; background:#fff; line-height:1.45; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:18px; flex-wrap:wrap; }
+  h1 { margin:0 0 6px; font-size:22px; }
+  .meta { font-size:13px; color:var(--muted); }
+  .deadlines { display:flex; gap:8px; flex-wrap:wrap; }
+  .dl { background:#fef2f2; color:var(--fail); border:1px solid #fecaca; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; }
+  .kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:10px; }
+  .kpi { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .kpi .num { font-size:22px; font-weight:700; }
+  .kpi .lbl { font-size:11px; color:var(--muted); }
+  .triage { font-size:12px; color:var(--muted); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:7px 12px; margin-bottom:16px; }
+  .prepared { margin-top:6px; font-size:11px; color:var(--muted); }
+  h2 { font-size:15px; margin:18px 0 8px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--bg); font-weight:600; }
+  .fname { max-width:210px; word-break:break-all; font-weight:600; }
+  .blockers { max-width:200px; color:var(--muted); }
+  .err-cell { color:var(--fail); }
+  .badge,.pill { display:inline-block; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .badge-pass,.pill-ok { background:#dcfce7; color:var(--ok); }
+  .badge-warn,.pill-warn { background:#fef3c7; color:var(--warn); }
+  .badge-fail,.pill-fail { background:#fee2e2; color:var(--fail); }
+  ul.breakdown { margin:6px 0 0; padding-left:18px; font-size:13px; }
+  .sev { display:inline-block; padding:1px 5px; border-radius:3px; font-size:10px; font-weight:700; margin-right:4px; }
+  .sev-critical { background:#fee2e2; color:var(--fail); }
+  .sev-high { background:#fef3c7; color:var(--warn); }
+  .sev-medium { background:#e0f2fe; color:#0369a1; }
+  .muted { color:var(--muted); }
+  .cta-box { margin-top:20px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:10px; padding:16px; }
+  .cta-top { display:flex; flex-direction:column; gap:12px; }
+  .tiers { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0; }
+  .tier { background:#fff; border:1px solid var(--line); border-radius:6px; padding:10px; font-size:12px; }
+  .tier span { font-weight:700; color:#0f172a; font-size:14px; }
+  .nda-note { font-size:12px; color:#334155; margin:6px 0 0; }
+  .cta-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:9px 14px; border-radius:6px; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; border:1px solid var(--pri); }
+  .btn-pri { background:var(--pri); color:#fff; }
+  .btn-sec { background:#fff; color:var(--pri); }
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.55); align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal-card { background:#fff; border-radius:10px; padding:18px; width:100%; max-width:440px; }
+  .modal-card label { display:block; font-size:12px; font-weight:600; margin-bottom:8px; }
+  .modal-card input,.modal-card textarea { width:100%; margin-top:4px; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font:inherit; }
+  footer { margin-top:18px; padding-top:10px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2,1fr); } .tiers { grid-template-columns:1fr; } table { display:block; overflow-x:auto; } }
+  @media print { body { padding:0; } .wrap { max-width:none; } .cta-box,.modal { display:none !important; } tr { page-break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PDF/UA-1 &amp; WCAG 2.1 AA Preflight Audit</h1>
+      <div class="meta">Target: <strong>https://www.ivytech.edu</strong> &nbsp;|&nbsp; Date: 2026-12-31 &nbsp;|&nbsp; Pages: 41</div>
+    </div>
+    <div class="deadlines">
+      <div class="dl">ADA Title II (2027-04-26): 116 days</div>
+      <div class="dl">HHS 504 (2027-05-11): 131 days</div>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="num">8</div><div class="lbl">PDFs Audited</div></div>
+    <div class="kpi"><div class="num">8</div><div class="lbl">Need Remediation</div></div>
+    <div class="kpi"><div class="num">8</div><div class="lbl">DOJ Active Mandatory</div></div>
+    <div class="kpi"><div class="num">12</div><div class="lbl">Critical Violations</div></div>
+    <div class="kpi"><div class="num">0</div><div class="lbl">OCR Pages</div></div>
+    <div class="kpi"><div class="num">0</div><div class="lbl">Form Fields</div></div>
+  </section>
+
+  <div class="triage">
+    <strong>Scope Triage:</strong>
+    Standard Retag: <strong>8</strong> &nbsp;|&nbsp;
+    OCR Rebuild: <strong>0</strong> &nbsp;|&nbsp;
+    Complex Forms: <strong>0</strong> &nbsp;|&nbsp;
+    Archive Exempt Candidates: <strong>0</strong> (0 pages)
+  </div>
+
+  <h2>Document Risk Heatmap</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>File</th><th>Pages</th><th>Score</th><th>DOJ</th><th>Tagged</th><th>Lang</th>
+        <th>Title (3-slot)</th><th>Alt Text</th><th>Tables</th><th>Forms</th><th>Top Blockers</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="fname">01_course-delivery-methods-flyer-2023.pdf</td><td>2</td><td><span class="badge badge-fail">15/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-01 (CRITICAL); UA-02 (CRITICAL); UA-03 (HIGH)</td></tr><tr><td class="fname">02_condensed-online-payment-instructions.pdf</td><td>1</td><td><span class="badge badge-warn">85/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-ok">YES</span></td><td><span class="pill pill-ok">en-US</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-03 (HIGH); UA-04 (MEDIUM)</td></tr><tr><td class="fname">03_2026_strategicplan_statewide.pdf</td><td>2</td><td><span class="badge badge-fail">55/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-ok">YES</span></td><td><span class="pill pill-ok">en-US</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-03 (HIGH); UA-04 (MEDIUM); UA-05 (CRITICAL)</td></tr><tr><td class="fname">04_4-18-grade-appeals.pdf</td><td>2</td><td><span class="badge badge-fail">35/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-01 (CRITICAL); UA-02 (CRITICAL); UA-03 (HIGH)</td></tr><tr><td class="fname">05_statewide-transfer-general-education-core.pdf</td><td>15</td><td><span class="badge badge-fail">35/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-ok">YES</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-02 (CRITICAL); UA-03 (HIGH); UA-04 (MEDIUM)</td></tr><tr><td class="fname">06_9-11-smoking-tobacco-use-policy.pdf</td><td>3</td><td><span class="badge badge-warn">75/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-ok">YES</span></td><td><span class="pill pill-ok">EN-US</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-03 (HIGH); UA-04 (MEDIUM); UA-06 (HIGH)</td></tr><tr><td class="fname">07_2022-2023-ipeds-data-collection-system-graduation-rates-1.pdf</td><td>14</td><td><span class="badge badge-fail">55/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-ok">YES</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-02 (CRITICAL); UA-03 (HIGH); UA-04 (MEDIUM)</td></tr><tr><td class="fname">08_unusualenrollmenthistory03042015.pdf</td><td>2</td><td><span class="badge badge-fail">15/100</span></td><td><span class="pill pill-fail">ACTIVE</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">NO</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-fail">GAP</span></td><td><span class="pill pill-ok">OK</span></td><td><span class="pill pill-ok">NONE</span></td><td class="blockers">UA-01 (CRITICAL); UA-02 (CRITICAL); UA-03 (HIGH)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Top Remediation Priorities</h2>
+  <ul class="breakdown"><li><span class="sev sev-high">HIGH</span> <strong>UA-03</strong> — Document title metadata incomplete <span class="muted">(8/8 PDFs)</span></li><li><span class="sev sev-medium">MEDIUM</span> <strong>UA-04</strong> — PDF/UA XMP identifier missing <span class="muted">(8/8 PDFs)</span></li><li><span class="sev sev-high">HIGH</span> <strong>UA-06</strong> — Heading hierarchy issues <span class="muted">(6/8 PDFs)</span></li><li><span class="sev sev-critical">CRITICAL</span> <strong>UA-02</strong> — Document language (/Lang) missing <span class="muted">(5/8 PDFs)</span></li><li><span class="sev sev-critical">CRITICAL</span> <strong>UA-01</strong> — PDF is not properly tagged <span class="muted">(3/8 PDFs)</span></li><li><span class="sev sev-critical">CRITICAL</span> <strong>UA-05</strong> — Embedded images lack tagged Alt-Text <span class="muted">(2/8 PDFs)</span></li><li><span class="sev sev-critical">CRITICAL</span> <strong>UA-05</strong> — Figures missing meaningful Alt-Text <span class="muted">(2/8 PDFs)</span></li><li><span class="sev sev-high">HIGH</span> <strong>UA-07</strong> — Tables missing /TH header cells <span class="muted">(1/8 PDFs)</span></li></ul>
+  
+  <section class="cta-box">
+    <div class="cta-top">
+      <div>
+        <h2>Dual-Track Remediation Options &amp; Ghost White-Label Terms</h2>
+        <p class="muted" style="margin:4px 0 8px;">All 8 flagged active-service documents require priority attention before April 26, 2027.</p>
+        <div class="tiers">
+          <div class="tier"><strong>Option A · Pixel-Identical In-Place</strong><br><span>$4–$10 / page</span><br><small>Legal notices, board packets &amp; signed records</small></div>
+          <div class="tier"><strong>Option B · Accessible Rebuild + Mobile HTML</strong><br><span>$2–$3.50 / page</span><br><small>Handbooks, guides, catalogs &amp; scanned PDFs</small></div>
+          <div class="tier"><strong>Option C · Interactive AcroForms</strong><br><span>$15–$30 / page</span><br><small>Fillable PDF forms with full NVDA QA</small></div>
+          <div class="tier"><strong>Monthly Monitoring &amp; Care Plan</strong><br><span>$350–$600 / mo</span><br><small>Continuous scans + new uploads remediated</small></div>
+        </div>
+        <p class="nda-note"><strong>Agency Ghost Partner Guarantee:</strong> Mutual NDA + strict non-solicitation. Client-ready reports and PDF metadata contain zero third-party branding.</p>
+      </div>
+      <div class="cta-actions">
+        <button class="btn btn-pri" type="button" onclick="document.getElementById('intake-modal').style.display='flex';window.__pingEvt&&window.__pingEvt('reply_click');">Request Free 2-Page Sample Fix</button>
+        <a class="btn btn-sec" href="audit_whitelabel.html" download onclick="window.__pingEvt&&window.__pingEvt('a11y_wl_download')">Download Unbranded Client-Ready Report</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="intake-modal" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="intake-title">
+    <div class="modal-card">
+      <h3 id="intake-title" style="margin:0 0 8px;">Free 2-Page Accessible Sample Fix</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px;">Share your email and 1 public PDF URL (manual/guide/scan). Receive a compliant 2-page PDF/UA-1 rebuild + mobile HTML preview within 24h.</p>
+      <form id="intake-form">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;">
+        <label>Work Email<input type="email" name="email" required placeholder="you@agency.com"></label>
+        <label>Public PDF URL<input type="url" name="sample_url" placeholder="https://...pdf"></label>
+        <label>Notes (optional)<textarea name="note" rows="2" placeholder="White-label agency or direct deadline?"></textarea></label>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-pri" type="submit">Send Request</button>
+          <button class="btn btn-sec" type="button" onclick="document.getElementById('intake-modal').style.display='none'">Cancel</button>
+        </div>
+        <div id="intake-msg" style="margin-top:8px;font-size:12px;"></div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <strong>Verification Notice:</strong> Preflight structural audit only; final PDF/UA-1 delivery includes veraPDF + PAC 2026 + manual NVDA verification.
+    <div class="prepared">Solo specialist under mutual NDA &amp; non-solicitation.</div>
+  </footer>
+</div>
+<script>
+(function(){
+  var cfg = {"slug": "ivytech-edu", "beacon": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/ping", "intake": "https://ziyang-cuts-edge.ziyangcuts.workers.dev/v/intake", "target": "https://www.ivytech.edu"};
+  var vid = 'v_' + Math.random().toString(36).slice(2, 10);
+  window.__pingEvt = function(evt){
+    try {
+      var p = JSON.stringify({slug: cfg.slug, evt: evt, vid: vid, meta: 'a11y'});
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(cfg.beacon, new Blob([p], {type:'text/plain'}));
+      }
+    } catch(e) {}
+  };
+  window.__pingEvt('page_view');
+  var f = document.getElementById('intake-form');
+  if (f) {
+    f.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var msg = document.getElementById('intake-msg');
+      msg.textContent = 'Sending...';
+      var fd = new FormData(f);
+      fetch(cfg.intake, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          email: String(fd.get('email') || ''),
+          sample_url: String(fd.get('sample_url') || cfg.target),
+          note: '[A11Y] ' + String(fd.get('note') || ''),
+          vertical: 'a11y',
+          website: String(fd.get('website') || '')
+        })
+      }).then(function(res){ return res["json"](); }).then(function(data){
+        if (data && data.ok) {
+          msg.style.color = '#15803d';
+          msg.textContent = 'Received. Your 2-page sample preview will arrive within 24h.';
+          f.reset();
+        } else {
+          msg.style.color = '#b91c1c';
+          msg.textContent = (data && data.error) ? data.error : 'Could not submit right now.';
+        }
+      }).catch(function(){
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Network error. Please retry.';
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
