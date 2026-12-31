@@ -784,6 +784,166 @@ def parse_github_releases_atom(xml_text: str, repo: str, vertical: str = "intel"
     return rows[:3]
 
 
+NYC_PHYSICAL_NOISE_KWS = (
+    "pedestrian signal",
+    "signalized intersection",
+    "asphalt",
+    "pavement",
+    "sidewalk",
+    "hvac",
+    "boiler",
+    "elevator",
+    "roofing",
+    "plumbing",
+    "audio video equipment",
+    "hardware only",
+    "construction",
+    "renovation",
+)
+
+
+def parse_ocds_releases(
+    data: dict[str, Any],
+    source: str,
+    default_vertical: str,
+    cfg: dict[str, Any],
+    bonus: int = 6,
+    keyword_filter: list[str] | None = None,
+    notice_url_template: str = "",
+    strip_seq_suffix: bool = False,
+    now_dt: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Parse UK Contracts Finder / Find a Tender OCDS releases (active tenders only)."""
+    now_ref = now_dt or datetime.now(timezone.utc)
+    kw_l = [str(k).lower() for k in (keyword_filter or []) if str(k).strip()]
+    out: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    for rel in data.get("releases") or []:
+        if not isinstance(rel, dict):
+            continue
+        tender = rel.get("tender") or {}
+        if not isinstance(tender, dict):
+            continue
+        status = str(tender.get("status") or "").strip().lower()
+        if status and status != "active":
+            continue
+        period = tender.get("tenderPeriod") or {}
+        end_iso = parse_timestamp_iso(period.get("endDate") or "")
+        if end_iso:
+            try:
+                if datetime.fromisoformat(end_iso.replace("Z", "+00:00")) < now_ref:
+                    continue
+            except Exception:
+                pass
+        title = clean_text(tender.get("title") or "", 180)
+        desc = clean_text(tender.get("description") or "", 280)
+        rel_id = str(rel.get("id") or tender.get("id") or "").strip()
+        if not title or not rel_id or rel_id in seen_ids:
+            continue
+        hay = f"{title} {desc}".lower()
+        if kw_l and not any(contains_keyword(hay, k) for k in kw_l):
+            continue
+        notice_id = rel_id
+        if strip_seq_suffix and "-" in rel_id:
+            head, tail = rel_id.rsplit("-", 1)
+            if tail.isdigit() and len(tail) <= 8:
+                notice_id = head
+        url = notice_url_template.format(id=urllib.parse.quote(notice_id, safe="-")) if notice_url_template else ""
+        if not url:
+            continue
+        val = tender.get("value") or {}
+        raw_amt = float(val.get("amount") or 0) if isinstance(val, dict) else 0.0
+        # Contracts Finder uses placeholder 1 GBP when value is undisclosed
+        b_amt = raw_amt if raw_amt >= 10 else 0.0
+        cur = str((val.get("currency") if isinstance(val, dict) else "") or "GBP").upper()[:12]
+        vertical = match_vertical(hay, cfg, fallback=default_vertical) or default_vertical
+        seen_ids.add(rel_id)
+        out.append({
+            "signal_type": "lead",
+            "source": source,
+            "vertical": vertical,
+            "query": "",
+            "title": title,
+            "snippet": desc,
+            "url": url,
+            "budget_min": b_amt,
+            "budget_max": b_amt,
+            "currency": cur,
+            "bid_count": 0,
+            "published_at": str(rel.get("date") or ""),
+            "_weight_bonus": bonus,
+            "meta": {"ocid": str(rel.get("ocid") or ""), "end_date": end_iso},
+        })
+    return out
+
+
+def parse_socrata_nyc_notices(
+    data: Any,
+    source: str,
+    default_vertical: str,
+    cfg: dict[str, Any],
+    bonus: int = 6,
+    keyword_filter: list[str] | None = None,
+    notice_url_template: str = "https://a856-cityrecord.nyc.gov/RequestDetail/{id}",
+    now_dt: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Parse NYC City Record Online Socrata dg92-zbpx JSON rows (open solicitations only)."""
+    if not isinstance(data, list):
+        return []
+    now_ref = now_dt or datetime.now(timezone.utc)
+    kw_l = [str(k).lower() for k in (keyword_filter or []) if str(k).strip()]
+    out: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        req_id = str(row.get("request_id") or "").strip()
+        notice_type = str(row.get("type_of_notice_description") or "").strip().lower()
+        if not req_id or req_id in seen_ids:
+            continue
+        if "solicitation" not in notice_type and "rfp" not in notice_type:
+            continue
+        end_iso = parse_timestamp_iso(row.get("end_date") or "")
+        if end_iso:
+            try:
+                if datetime.fromisoformat(end_iso.replace("Z", "+00:00")) < now_ref:
+                    continue
+            except Exception:
+                pass
+        title = clean_text(row.get("short_title") or "", 180)
+        agency = clean_text(row.get("agency_name") or "", 80)
+        section = clean_text(row.get("section_name") or "", 60)
+        desc = clean_text(f"{agency} · {section} · {row.get('additional_description_1') or ''}", 280)
+        if not title:
+            continue
+        hay = f"{title} {desc}".lower()
+        if any(contains_keyword(hay, nk) for nk in NYC_PHYSICAL_NOISE_KWS):
+            continue
+        if kw_l and not any(contains_keyword(hay, k) for k in kw_l):
+            continue
+        vertical = match_vertical(hay, cfg, fallback=default_vertical) or default_vertical
+        seen_ids.add(req_id)
+        out.append({
+            "signal_type": "lead",
+            "source": source,
+            "vertical": vertical,
+            "query": "",
+            "title": f"[NYC] {title}"[:180],
+            "snippet": desc,
+            "url": notice_url_template.format(id=urllib.parse.quote(req_id, safe="")),
+            "budget_min": 0.0,
+            "budget_max": 0.0,
+            "currency": "USD",
+            "bid_count": 0,
+            "published_at": str(row.get("start_date") or ""),
+            "_weight_bonus": bonus,
+            "meta": {"request_id": req_id, "agency": agency, "end_date": end_iso},
+        })
+    return out
+
+
 # ---------------- Live Source Runners (isolated graceful degradation) ----------------
 
 def _run_source(
@@ -986,6 +1146,47 @@ def scan_all_sources(cfg: dict[str, Any], timeout: int = 12) -> tuple[list[dict[
         f_kws = list(feed.get("keywords") or [])
         f_bonus = int(feed.get("weight_bonus") or 6) if f_type == "lead" else int(feed.get("authority_bonus") or 26)
         add_result(f_name, f_type, lambda u=f_url, n=f_name, t=f_type, v=f_vert, k=f_kws, b=f_bonus: (parse_rss_or_atom(_http_get_text(u, timeout=timeout), n, t, v, cfg, bonus=b, keyword_filter=k or None, match_lead_vertical=(t == "lead" and not k)), ""))
+
+    # 13. Custom OCDS JSON procurement endpoints (UK Contracts Finder / Find a Tender)
+    for feed in sources_cfg.get("custom_ocds") or []:
+        if not isinstance(feed, dict) or not feed.get("enabled", True):
+            continue
+        f_name = str(feed.get("name") or "").strip()
+        base_url = str(feed.get("url") or "").strip()
+        if not f_name or not base_url.startswith("https://"):
+            continue
+        lookback = int(feed.get("lookback_days") or 7)
+        limit = int(feed.get("limit") or 100)
+        since_param = str(feed.get("since_param") or "publishedFrom").strip()
+        since_iso = (datetime.now(timezone.utc) - timedelta(days=lookback)).strftime("%Y-%m-%dT00:00:00Z")
+        sep = "&" if "?" in base_url else "?"
+        f_url = f"{base_url}{sep}{urllib.parse.urlencode({'stages': 'tender', since_param: since_iso, 'limit': str(limit)})}"
+        f_vert = str(feed.get("vertical") or "a11y")
+        f_kws = list(feed.get("keywords") or [])
+        f_bonus = int(feed.get("weight_bonus") or 6)
+        f_tmpl = str(feed.get("notice_url_template") or "")
+        f_strip = bool(feed.get("strip_seq_suffix", False))
+        add_result(f_name, "lead", lambda u=f_url, n=f_name, v=f_vert, k=f_kws, b=f_bonus, tm=f_tmpl, st=f_strip: (parse_ocds_releases(_http_get_json(u, timeout=timeout), n, v, cfg, bonus=b, keyword_filter=k or None, notice_url_template=tm, strip_seq_suffix=st), ""))
+
+    # 14. Custom Socrata open-data JSON solicitation endpoints (NYC City Record)
+    for feed in sources_cfg.get("custom_socrata") or []:
+        if not isinstance(feed, dict) or not feed.get("enabled", True):
+            continue
+        f_name = str(feed.get("name") or "").strip()
+        base_url = str(feed.get("url") or "").strip()
+        if not f_name or not base_url.startswith("https://"):
+            continue
+        lookback = int(feed.get("lookback_days") or 14)
+        limit = int(feed.get("limit") or 100)
+        since_day = (datetime.now(timezone.utc) - timedelta(days=lookback)).strftime("%Y-%m-%dT00:00:00.000")
+        where_clause = f"start_date >= '{since_day}' AND type_of_notice_description like '%Solicitation%'"
+        sep = "&" if "?" in base_url else "?"
+        f_url = f"{base_url}{sep}{urllib.parse.urlencode({'$where': where_clause, '$order': 'start_date DESC', '$limit': str(limit)})}"
+        f_vert = str(feed.get("vertical") or "a11y")
+        f_kws = list(feed.get("keywords") or [])
+        f_bonus = int(feed.get("weight_bonus") or 6)
+        f_tmpl = str(feed.get("notice_url_template") or "https://a856-cityrecord.nyc.gov/RequestDetail/{id}")
+        add_result(f_name, "lead", lambda u=f_url, n=f_name, v=f_vert, k=f_kws, b=f_bonus, tm=f_tmpl: (parse_socrata_nyc_notices(_http_get_json(u, timeout=timeout), n, v, cfg, bonus=b, keyword_filter=k or None, notice_url_template=tm), ""))
 
     signals, filtered_counts = apply_filters_and_rank(all_raw, cfg)
     kept_counts = Counter(s["source"] for s in signals)
@@ -1270,6 +1471,30 @@ def _run_self_test() -> int:
         {"title": "DOJ Nondiscrimination on the Basis of Disability: Accessibility of Web Information and Services (Title II)", "html_url": "https://www.federalregister.gov/d/403", "abstract": "WCAG 2.1 AA compliance deadline.", "publication_date": "2026-12-29"},
     ]}, "a11y", "ADA Title II", authority_bonus=42)
     assert len(reg_fr) == 1 and reg_fr[0]["url"].endswith("/403"), f"Expected only genuine Title II FR doc, got {reg_fr}"
+
+    # 6. Regression tests for OCDS + Socrata connectors and noise guards
+    reg_ocds = parse_ocds_releases({"releases": [
+        {"id": "uuid-abc-12345", "ocid": "ocds-1", "date": recent_iso, "tender": {"title": "WCAG PDF Remediation Services", "description": "Accessible PDF tagging", "status": "active", "value": {"amount": 1, "currency": "GBP"}, "tenderPeriod": {"endDate": "2027-01-15T17:00:00Z"}}},
+        {"id": "uuid-old-99999", "ocid": "ocds-2", "date": recent_iso, "tender": {"title": "WCAG Audit Completed", "status": "complete", "tenderPeriod": {"endDate": "2027-01-15T17:00:00Z"}}},
+        {"id": "uuid-exp-88888", "ocid": "ocds-3", "date": recent_iso, "tender": {"title": "WCAG Expired Tender", "status": "active", "tenderPeriod": {"endDate": "2026-12-01T17:00:00Z"}}},
+        {"id": "uuid-irrel-777", "ocid": "ocds-4", "date": recent_iso, "tender": {"title": "Grounds Maintenance", "status": "active", "tenderPeriod": {"endDate": "2027-01-15T17:00:00Z"}}},
+    ]}, "uk_contracts_finder_ocds", "a11y", cfg, bonus=6, keyword_filter=["wcag", "pdf"], notice_url_template="https://www.contractsfinder.service.gov.uk/Notice/{id}", strip_seq_suffix=True, now_dt=now_fixed)
+    assert len(reg_ocds) == 1 and reg_ocds[0]["url"].endswith("/Notice/uuid-abc") and reg_ocds[0]["budget_max"] == 0.0, f"Unexpected OCDS result: {reg_ocds}"
+
+    reg_soc = parse_socrata_nyc_notices([
+        {"request_id": "20261230001", "type_of_notice_description": "Solicitation", "short_title": "PDF Accessibility & WCAG Remediation Services", "agency_name": "DoITT", "start_date": "2026-12-30T00:00:00.000", "end_date": "2027-01-20T00:00:00.000"},
+        {"request_id": "20261230002", "type_of_notice_description": "Public Hearings", "short_title": "PDF Accessibility Hearing", "agency_name": "DoITT", "start_date": "2026-12-30T00:00:00.000", "end_date": "2027-01-20T00:00:00.000"},
+        {"request_id": "20261230003", "type_of_notice_description": "Solicitation", "short_title": "Retrofit of Signalized Intersections Accessible Pedestrian Signals", "agency_name": "DOT", "start_date": "2026-12-30T00:00:00.000", "end_date": "2027-01-20T00:00:00.000"},
+        {"request_id": "20261230004", "type_of_notice_description": "Solicitation", "short_title": "Video Captioning Services", "agency_name": "DCAS", "start_date": "2026-12-01T00:00:00.000", "end_date": "2026-12-10T00:00:00.000"},
+    ], "nyc_city_record_socrata", "a11y", cfg, bonus=6, keyword_filter=["accessibility", "wcag", "pdf", "captioning"], now_dt=now_fixed)
+    assert len(reg_soc) == 1 and reg_soc[0]["url"].endswith("/RequestDetail/20261230001"), f"Unexpected Socrata result: {reg_soc}"
+
+    reg_noise, reg_noise_filt = apply_filters_and_rank([
+        {"signal_type": "lead", "source": "freelancer", "vertical": "b2bops", "title": "Commission-Only B2B ERP Sales Representative", "url": "https://example.com/1", "budget_min": 150, "budget_max": 750, "currency": "USD"},
+        {"signal_type": "lead", "source": "make_community_hire_help", "vertical": "b2bops", "title": "AI Lead Capture — White-Label Friendly", "snippet": "I'm an AI automation specialist", "url": "https://example.com/2", "published_at": recent_iso},
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "Jobs Category Guidelines: Posting and Applying", "url": "https://example.com/3", "published_at": recent_iso},
+    ], cfg, now_dt=now_fixed)
+    assert not reg_noise and sum(reg_noise_filt.values()) == 3, f"Expected 3 noisy items blocked, got kept={reg_noise} filt={reg_noise_filt}"
 
     print(f"CLOUD_RADAR_V2_SELF_TEST_PASS (signals={len(signals)}, filtered={sum(filt.values())})")
     return 0

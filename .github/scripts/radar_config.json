@@ -57,7 +57,13 @@
     "available for hire",
     "available for projects",
     "open to work",
-    "seeking employment"
+    "seeking employment",
+    "white-label friendly",
+    "i'm an ai automation specialist",
+    "category guidelines",
+    "free build",
+    "revenue-sharing model",
+    "revenue sharing"
   ],
   "vertical_match_keywords": {
     "a11y": [
@@ -624,6 +630,90 @@
           "chapters",
           "streaming",
           "ai"
+        ],
+        "enabled": true
+      }
+    ],
+    "custom_ocds": [
+      {
+        "name": "uk_contracts_finder_ocds",
+        "url": "https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search",
+        "since_param": "publishedFrom",
+        "lookback_days": 7,
+        "limit": 100,
+        "strip_seq_suffix": true,
+        "notice_url_template": "https://www.contractsfinder.service.gov.uk/Notice/{id}",
+        "vertical": "a11y",
+        "weight_bonus": 6,
+        "keywords": [
+          "accessibility",
+          "wcag",
+          "pdf",
+          "remediation",
+          "ocr",
+          "epub",
+          "audiobook",
+          "transcription",
+          "captioning",
+          "subtitling",
+          "video production",
+          "video editing",
+          "n8n",
+          "workflow automation"
+        ],
+        "enabled": true
+      },
+      {
+        "name": "uk_find_a_tender_ocds",
+        "url": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages",
+        "since_param": "updatedFrom",
+        "lookback_days": 7,
+        "limit": 100,
+        "strip_seq_suffix": false,
+        "notice_url_template": "https://www.find-tender.service.gov.uk/Notice/{id}",
+        "vertical": "a11y",
+        "weight_bonus": 6,
+        "keywords": [
+          "accessibility",
+          "wcag",
+          "pdf",
+          "remediation",
+          "ocr",
+          "epub",
+          "audiobook",
+          "transcription",
+          "captioning",
+          "subtitling",
+          "video production",
+          "video editing",
+          "n8n",
+          "workflow automation"
+        ],
+        "enabled": true
+      }
+    ],
+    "custom_socrata": [
+      {
+        "name": "nyc_city_record_socrata",
+        "url": "https://data.cityofnewyork.us/resource/dg92-zbpx.json",
+        "lookback_days": 14,
+        "limit": 100,
+        "notice_url_template": "https://a856-cityrecord.nyc.gov/RequestDetail/{id}",
+        "vertical": "a11y",
+        "weight_bonus": 6,
+        "keywords": [
+          "accessibility",
+          "wcag",
+          "508",
+          "pdf",
+          "remediation",
+          "ocr",
+          "captioning",
+          "subtitling",
+          "transcription",
+          "video production",
+          "video editing",
+          "automation"
         ],
         "enabled": true
       }
