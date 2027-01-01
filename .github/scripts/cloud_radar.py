@@ -63,6 +63,7 @@ from radar_core.observability import (
     build_ingest_payload,
     build_observability_summary,
     fetch_edge_counts,
+    fetch_remote_radar_bundle,
     fetch_remote_radar_state,
     finalize_source_health,
     post_radar_ingest,
@@ -70,6 +71,7 @@ from radar_core.observability import (
 )
 from radar_core.scoring import (
     apply_filters_and_rank,
+    compute_bayesian_source_overrides,
     filter_score_and_route,
     route_for_tier,
     score_signal,
@@ -411,6 +413,22 @@ def _run_self_test() -> int:
     assert gts_open["https://community.n8n.io/t/hb/901"]["tier"] == "P0" and gts_open["https://community.n8n.io/t/hb/901"]["score"] == 99
     assert gts_open["https://community.n8n.io/t/hb/901"]["meta"]["score_breakdown"]["channel_boost"] == 4
 
+    # 7c. Empirical Bayes source|vertical dynamic overrides (n>=10, Beta(2,8), clamped [-6..+6])
+    fb_overrides = compute_bayesian_source_overrides({
+        "new_src|a11y": {"won": 3, "contacted": 0, "dismissed": 0},          # n=3 < 10 -> ignored
+        "noisy_src|b2bops": {"won": 1, "contacted": 0, "dismissed": 19},     # n=20, 5% -> negative penalty
+        "gold_src|a11y": {"won": 10, "contacted": 5, "dismissed": 5},        # n=20, strong -> positive lift
+    })
+    assert "new_src|a11y" not in fb_overrides, fb_overrides
+    assert -6 <= fb_overrides["noisy_src|b2bops"] <= -1, fb_overrides
+    assert 1 <= fb_overrides["gold_src|a11y"] <= 6, fb_overrides
+    cfg_fb = json.loads(json.dumps(cfg))
+    cfg_fb["_source_weight_overrides"] = fb_overrides
+    sample_lead = {"signal_type": "lead", "source": "noisy_src", "vertical": "b2bops", "title": "n8n help", "url": "https://ex.com/1", "budget_min": 200, "budget_max": 200, "currency": "USD", "bid_count": 0, "published_at": recent_iso}
+    s_base, _, _ = score_signal_with_breakdown(sample_lead, cfg, now_dt=now_fixed)
+    s_pen, _, bd_pen = score_signal_with_breakdown(sample_lead, cfg_fb, now_dt=now_fixed)
+    assert s_pen == s_base + fb_overrides["noisy_src|b2bops"] and bd_pen["feedback_bonus"] == fb_overrides["noisy_src|b2bops"]
+
     # 8. v3 Modular tests: Circuit Breaker (OPEN skip + HALF_OPEN recovery), Incremental Cursor, Cross-Source Dedup & Push Envelope
     prev_health = {
         "open_src": {"status": "CIRCUIT_OPEN", "consecutive_failures": 4, "last_run_at": "2026-12-30T22:00:00Z", "last_error": "HTTP 503"},
@@ -513,8 +531,12 @@ def main() -> int:
 
     prev_health: dict[str, dict[str, Any]] = {}
     stored_cursors: dict[str, str] = {}
+    feedback_stats: dict[str, dict[str, Any]] = {}
     if edge_url and bridge_token and not args.no_circuit_sync:
-        prev_health, stored_cursors = fetch_remote_radar_state(edge_url, bridge_token, timeout=run_timeout)
+        prev_health, stored_cursors, feedback_stats = fetch_remote_radar_bundle(edge_url, bridge_token, timeout=run_timeout)
+    source_weight_overrides = compute_bayesian_source_overrides(feedback_stats)
+    if source_weight_overrides:
+        cfg["_source_weight_overrides"] = source_weight_overrides
 
     signals, source_health, errors = scan_all_sources(
         cfg,
@@ -543,6 +565,7 @@ def main() -> int:
         "observability": observability,
         "escalation": escalation,
         "cursors": next_cursors,
+        "source_weight_overrides": source_weight_overrides,
         "errors": errors,
         "edge": edge,
         "l15_stats": l15_stats,

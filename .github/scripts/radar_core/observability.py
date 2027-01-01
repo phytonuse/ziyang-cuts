@@ -119,21 +119,21 @@ def fetch_edge_counts(edge_url: str, bridge_token: str, hours: int = 24, timeout
     return out
 
 
-def fetch_remote_radar_state(
+def fetch_remote_radar_bundle(
     edge_url: str,
     bridge_token: str,
     *,
     timeout: int = 12,
-) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
-    """Pull prior D1 source health (for circuit breaker) and incremental cursors (`cursor:*`)."""
+) -> tuple[dict[str, dict[str, Any]], dict[str, str], dict[str, dict[str, Any]]]:
+    """Pull prior D1 source health, incremental cursors (`cursor:*`), and labeled `feedback_stats` in 1 call."""
     base = edge_url.rstrip("/")
     if not base or not bridge_token:
-        return {}, {}
+        return {}, {}, {}
     headers = {"Authorization": f"Bearer {bridge_token}"}
     try:
         data = http_get_json(f"{base}/api/bridge/radar/summary?days=1&limit=1", headers=headers, timeout=timeout)
     except Exception:
-        return {}, {}
+        return {}, {}, {}
 
     prev_health: dict[str, dict[str, Any]] = {}
     for row in data.get("source_health") or []:
@@ -149,6 +149,19 @@ def fetch_remote_radar_state(
             if src and val:
                 cursors[src] = val
 
+    raw_fb = data.get("feedback_stats")
+    feedback_stats = raw_fb if isinstance(raw_fb, dict) else {}
+    return prev_health, cursors, feedback_stats
+
+
+def fetch_remote_radar_state(
+    edge_url: str,
+    bridge_token: str,
+    *,
+    timeout: int = 12,
+) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+    """Backward-compatible wrapper returning (prev_health, cursors)."""
+    prev_health, cursors, _ = fetch_remote_radar_bundle(edge_url, bridge_token, timeout=timeout)
     return prev_health, cursors
 
 

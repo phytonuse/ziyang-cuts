@@ -25,6 +25,43 @@ def route_for_tier(tier: str) -> str:
     return ROUTE_BY_TIER.get(str(tier or "P2").upper(), "archive_only")
 
 
+def compute_bayesian_source_overrides(
+    feedback_stats: dict[str, dict[str, Any]] | None,
+    *,
+    min_n: int = 10,
+    prior_a: float = 2.0,
+    prior_b: float = 8.0,
+    max_abs_delta: int = 6,
+) -> dict[str, int]:
+    """Compute bounded [-6, +6] source|vertical score deltas via Beta(2,8) shrinkage (n >= 10 only)."""
+    if not isinstance(feedback_stats, dict) or not feedback_stats:
+        return {}
+    prior_total = max(0.01, float(prior_a) + float(prior_b))
+    prior_mean = float(prior_a) / prior_total
+    cap = max(1, int(max_abs_delta))
+    overrides: dict[str, int] = {}
+    for key, rec in feedback_stats.items():
+        if not isinstance(rec, dict):
+            continue
+        won = max(0, int(rec.get("won") or 0))
+        contacted = max(0, int(rec.get("contacted") or 0))
+        dismissed = max(0, int(rec.get("dismissed") or 0))
+        n = won + contacted + dismissed
+        if n < int(min_n):
+            continue
+        pos = min(float(n), won * 1.0 + contacted * 0.35)
+        post_mean = (float(prior_a) + pos) / (prior_total + n)
+        diff = post_mean - prior_mean
+        if diff >= 0:
+            raw_delta = (diff / 0.35) * cap
+        else:
+            raw_delta = (diff / max(0.05, prior_mean)) * cap
+        delta = max(-cap, min(cap, int(round(raw_delta))))
+        if delta != 0:
+            overrides[str(key)] = delta
+    return overrides
+
+
 def score_signal_with_breakdown(
     item: dict[str, Any],
     cfg: dict[str, Any],
@@ -107,7 +144,12 @@ def score_signal_with_breakdown(
     # Direct email detected inline (before PII stripping) gives a small actionability lift
     actionability = 3 if meta.get("inline_email_detected") else 0
 
-    raw_score = base + source_bonus + comp_pts + budget_pts + fresh_bonus + cross_bonus + actionability
+    # Empirical Bayes feedback bonus from D1 labeled outcomes (source|vertical, n>=10, [-6..+6])
+    overrides = cfg.get("_source_weight_overrides") if isinstance(cfg.get("_source_weight_overrides"), dict) else {}
+    ov_key = f"{item.get('source') or 'unknown'}|{vertical}"
+    fb_delta = max(-6, min(6, int(overrides.get(ov_key) or 0)))
+
+    raw_score = base + source_bonus + comp_pts + budget_pts + fresh_bonus + cross_bonus + actionability + fb_delta
     score = min(100, max(0, raw_score))
     breakdown = {
         "base": base,
@@ -118,6 +160,8 @@ def score_signal_with_breakdown(
         "cross_source": cross_bonus,
         "actionability": actionability,
     }
+    if fb_delta != 0:
+        breakdown["feedback_bonus"] = fb_delta
     p0_min = int(th.get("p0_min_score", 85))
     p1_min = int(th.get("p1_min_score", 65))
     tier = "P0" if score >= p0_min else ("P1" if score >= p1_min else "P2")
