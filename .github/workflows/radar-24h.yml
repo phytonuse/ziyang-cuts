@@ -26,7 +26,7 @@ jobs:
           python-version: '3.12'
 
       - name: Run radar self-test
-        run: python .github/scripts/cloud_radar.py --self-test --config .github/scripts/radar_config.json
+        run: python .github/scripts/cloud_radar.py --self-test --config .github/scripts/radar_config.json --policy .github/scripts/policy.json
 
       - name: Run 24h multi-vertical radar
         env:
@@ -34,7 +34,11 @@ jobs:
           EDGE_API_URL: ${{ secrets.EDGE_API_URL }}
           BRIDGE_TOKEN: ${{ secrets.BRIDGE_TOKEN }}
         run: |
-          python .github/scripts/cloud_radar.py --config .github/scripts/radar_config.json --out-json radar_report.json --out-md radar_summary.md
+          EXTRA_FLAGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            EXTRA_FLAGS="--daily-policy-card"
+          fi
+          python .github/scripts/cloud_radar.py --config .github/scripts/radar_config.json --policy .github/scripts/policy.json --out-json radar_report.json --out-md radar_summary.md $EXTRA_FLAGS
           cat radar_summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload radar artifacts

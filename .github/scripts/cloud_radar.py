@@ -59,10 +59,12 @@ from radar_core.normalize import (
     sanitize_url_for_public,
 )
 from radar_core.observability import (
+    build_daily_policy_and_prune_card,
     build_direct_webhook_payload,
     build_ingest_payload,
     build_observability_summary,
     fetch_edge_counts,
+    fetch_edge_ledger_window,
     fetch_remote_radar_bundle,
     fetch_remote_radar_state,
     finalize_source_health,
@@ -493,6 +495,22 @@ def _run_self_test() -> int:
     assert "Source Health" in md and "Lead Track" in md and "Intel Track" in md and "json radar-patch" in md
     assert "Pipeline Funnel:" in md and "Intake leads: `ERR`" in md and "bob@city.gov" not in md
     assert "botproof@muse.ai" not in render_summary_md({**report, "signals": enriched, "l15_stats": l15_st}, cfg)
+
+    # 9b. Daily Shadow Policy & Prune Card (breaks int deadlock 3->2 on high burn, flags >=5 fails, 0-PII)
+    pol_obj = json.loads(DEFAULT_POLICY_PATH.read_text(encoding="utf-8")) if DEFAULT_POLICY_PATH.exists() else {}
+    dpc = build_daily_policy_and_prune_card(
+        signals,
+        health_fin,
+        pol_obj,
+        ledger_7d={"source": "d1_ledger", "hours": 168, "jobs_count": 200, "compute_ms_total": 18_000_000.0},
+        feedback_stats={"noisy_src|b2bops": {"won": 1, "contacted": 0, "dismissed": 9}},
+        prev_health={"dead_src": {"consecutive_failures": 6, "status": "CIRCUIT_OPEN"}},
+    )
+    assert dpc["ledger_source"] == "d1_ledger" and dpc["prune_candidates"] == ["dead_src"]
+    assert any(p["key"] == "compute_budget.self_check_ip_daily_limit" and p["proposed"] == 2 and p["action"] == "ADJUST" for p in dpc["proposals"])
+    assert any(p["key"] == "radar.p1_min_score" and p["action"] == "ADJUST" for p in dpc["proposals"])
+    md_dpc = render_summary_md({**report, "daily_policy_card": dpc}, cfg)
+    assert "Daily Shadow Policy & Prune Card" in md_dpc and "--sync-edge --dry-run" in md_dpc and "dead_src" in md_dpc
     ing_payload = build_ingest_payload(signals, health_fin, report["edge"], cfg, force_digest=False, cursors=c_diag["next_cursors"])
     assert "edge_snapshot" not in ing_payload and ing_payload["cursors"]["w3c_wai"] == "2026-12-30T10:00:00Z"
 
@@ -513,6 +531,7 @@ def main() -> int:
     ap.add_argument("--hours", type=int, default=24)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--force-digest", action="store_true")
+    ap.add_argument("--daily-policy-card", action="store_true")
     ap.add_argument("--no-l15", action="store_true")
     ap.add_argument("--no-circuit-sync", action="store_true")
     args = ap.parse_args()
@@ -524,7 +543,16 @@ def main() -> int:
             json.loads(Path(args.policy).read_text(encoding="utf-8"))
         return _run_self_test()
 
-    cfg = apply_policy_overrides(load_config(Path(args.config)), Path(args.policy) if args.policy else None)
+    policy_path = Path(args.policy) if args.policy else None
+    policy_obj: dict[str, Any] = {}
+    if policy_path and policy_path.exists():
+        try:
+            loaded_pol = json.loads(policy_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_pol, dict):
+                policy_obj = loaded_pol
+        except Exception:
+            policy_obj = {}
+    cfg = apply_policy_overrides(load_config(Path(args.config)), policy_path)
     run_timeout = int(cfg.get("_policy_radar_timeout_sec") or 12)
     edge_url = os.getenv("EDGE_API_URL", "").strip()
     bridge_token = os.getenv("BRIDGE_TOKEN", "").strip()
@@ -552,10 +580,27 @@ def main() -> int:
     escalation = build_escalation_plan(signals, source_health, cfg)
     edge = fetch_edge_counts(edge_url, bridge_token, hours=args.hours, timeout=run_timeout)
 
+    now_utc = datetime.now(timezone.utc)
+    th = cfg.get("thresholds") or {}
+    d_start = int(th.get("digest_utc_hour_start", 0))
+    d_end = int(th.get("digest_utc_hour_end", 2))
+    emit_daily_card = bool(args.daily_policy_card or args.force_digest or (d_start <= now_utc.hour <= d_end))
+    daily_policy_card: dict[str, Any] | None = None
+    if emit_daily_card:
+        ledger_7d = fetch_edge_ledger_window(edge_url, bridge_token, hours=168, timeout=run_timeout)
+        daily_policy_card = build_daily_policy_and_prune_card(
+            signals,
+            source_health,
+            policy_obj,
+            ledger_7d=ledger_7d,
+            feedback_stats=feedback_stats,
+            prev_health=prev_health,
+        )
+
     report: dict[str, Any] = {
         "schema_version": CANONICAL_SCHEMA_VERSION,
         "core_version": RADAR_CORE_VERSION,
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "signals": signals,
         "lead_count": sum(1 for s in signals if s["signal_type"] == "lead"),
         "intel_count": sum(1 for s in signals if s["signal_type"] == "intel"),
@@ -570,6 +615,8 @@ def main() -> int:
         "edge": edge,
         "l15_stats": l15_stats,
     }
+    if daily_policy_card is not None:
+        report["daily_policy_card"] = daily_policy_card
 
     ok_sources = sum(1 for h in source_health if h.get("ok"))
     active_sources = sum(1 for h in source_health if not h.get("skipped_by_circuit"))

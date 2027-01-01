@@ -119,6 +119,172 @@ def fetch_edge_counts(edge_url: str, bridge_token: str, hours: int = 24, timeout
     return out
 
 
+def fetch_edge_ledger_window(
+    edge_url: str,
+    bridge_token: str,
+    *,
+    hours: int = 168,
+    timeout: int = 12,
+) -> dict[str, Any]:
+    """Fetch 7-day aggregate job/compute ledger counts from Worker D1 (zero PII)."""
+    base = edge_url.rstrip("/")
+    if not base or not bridge_token:
+        return {"source": "unavailable", "hours": int(hours), "jobs_count": 0, "compute_ms_total": 0.0}
+    headers = {"Authorization": f"Bearer {bridge_token}"}
+    try:
+        data = http_get_json(f"{base}/api/bridge/ledger?hours={int(hours)}", headers=headers, timeout=timeout)
+        summary = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+        return {
+            "source": "d1_ledger",
+            "hours": int(hours),
+            "jobs_count": int(summary.get("jobs_count") or 0),
+            "compute_ms_total": float(summary.get("compute_ms_total") or 0.0),
+            "credits_tx_count": int(summary.get("credits_tx_count") or 0),
+            "credits_net_delta": int(summary.get("credits_net_delta") or 0),
+        }
+    except Exception as exc:
+        return {"source": "error", "error": type(exc).__name__, "hours": int(hours), "jobs_count": 0, "compute_ms_total": 0.0}
+
+
+def _clamp_int_step(cur: int, target: int, lo: int, hi: int, cap_pct: float = 20.0) -> int:
+    max_step = max(1, int(abs(cur) * (min(20.0, max(0.0, cap_pct)) / 100.0)))
+    stepped = max(cur - max_step, min(cur + max_step, int(target)))
+    return max(int(lo), min(int(hi), stepped))
+
+
+def build_daily_policy_and_prune_card(
+    signals: list[dict[str, Any]],
+    source_health: list[dict[str, Any]],
+    policy: dict[str, Any] | None,
+    *,
+    ledger_7d: dict[str, Any] | None = None,
+    feedback_stats: dict[str, dict[str, Any]] | None = None,
+    prev_health: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Read-only daily shadow policy backtest + source prune card (0-PII, safe for public Summary)."""
+    pol = policy if isinstance(policy, dict) else {}
+    knobs = pol.get("knobs") if isinstance(pol.get("knobs"), dict) else {}
+    bounds = pol.get("bounds") if isinstance(pol.get("bounds"), dict) else {}
+    cap = float(pol.get("step_cap_pct", 20.0))
+    rk = knobs.get("radar") if isinstance(knobs.get("radar"), dict) else {}
+    cb = knobs.get("compute_budget") if isinstance(knobs.get("compute_budget"), dict) else {}
+
+    cur_p1 = int(rk.get("p1_min_score", 65))
+    cur_bids = int(rk.get("max_bids_cap", 25))
+    cur_l15 = int(rk.get("l15_max_fetches_per_run", 25))
+    cur_ip = int(cb.get("self_check_ip_daily_limit", 3))
+    monthly_cap = float(cb.get("modal_monthly_cap_usd", 30.0))
+
+    p01_all = sum(1 for s in signals if int(s.get("score") or 0) >= cur_p1)
+    p01_leads = [s for s in signals if s.get("signal_type") == "lead" and int(s.get("score") or 0) >= cur_p1]
+    l15_tot = 0
+    l15_keep = 0
+    direct_leads = 0
+    for s in p01_leads:
+        meta = s.get("meta") if isinstance(s.get("meta"), dict) else {}
+        l15 = meta.get("l15") if isinstance(meta.get("l15"), dict) else None
+        if isinstance(l15, dict) and l15.get("verdict"):
+            l15_tot += 1
+            if l15.get("verdict") == "KEEP":
+                l15_keep += 1
+        ch = str(meta.get("contact_channel") or "").lower()
+        if ch in ("email", "form"):
+            direct_leads += 1
+
+    l15_snr = round((l15_keep / l15_tot) * 100.0, 1) if l15_tot > 0 else None
+    direct_pct = round((direct_leads / len(p01_leads)) * 100.0, 1) if p01_leads else None
+
+    fb_won = fb_contacted = fb_dismissed = 0
+    for rec in (feedback_stats or {}).values():
+        if isinstance(rec, dict):
+            fb_won += int(rec.get("won") or 0)
+            fb_contacted += int(rec.get("contacted") or 0)
+            fb_dismissed += int(rec.get("dismissed") or 0)
+    fb_labeled = fb_won + fb_contacted + fb_dismissed
+    fb_dismiss_pct = round((fb_dismissed / fb_labeled) * 100.0, 1) if fb_labeled > 0 else None
+
+    # Radar proposals
+    t_p1, t_bids = cur_p1, cur_bids
+    r_p1 = f"l15_snr={l15_snr if l15_snr is not None else 'unverified'}, direct={direct_leads}/{len(p01_leads)}, vol={p01_all}"
+    r_bids = "bid cap healthy"
+    if l15_snr is not None and l15_snr < 60.0:
+        t_p1, t_bids = cur_p1 + 5, cur_bids - 4
+        r_p1, r_bids = f"l15_snr={l15_snr}% < 60% — tighten", "tighten bid cap"
+    elif fb_labeled >= 5 and fb_dismiss_pct is not None and fb_dismiss_pct > 60.0:
+        t_p1, t_bids = cur_p1 + 4, cur_bids - 3
+        r_p1, r_bids = f"dismiss_rate={fb_dismiss_pct}% ({fb_dismissed}/{fb_labeled}) > 60% — tighten", "tighten bid cap"
+    elif p01_all > 25:
+        t_p1 = cur_p1 + 3
+        r_p1 = f"P0+P1 vol={p01_all} > 25 — gentle tighten"
+    elif p01_all < 3 and signals:
+        t_p1 = cur_p1 - 4
+        r_p1 = f"P0+P1 vol={p01_all} < 3 — gentle explore"
+
+    b_p1 = bounds.get("radar.p1_min_score", [50, 80])
+    b_bids = bounds.get("radar.max_bids_cap", [10, 40])
+    b_ip = bounds.get("compute_budget.self_check_ip_daily_limit", [1, 10])
+    b_l15 = bounds.get("radar.l15_max_fetches_per_run", [10, 60])
+
+    prop_p1 = _clamp_int_step(cur_p1, t_p1, b_p1[0], b_p1[1], cap)
+    prop_bids = _clamp_int_step(cur_bids, t_bids, b_bids[0], b_bids[1], cap)
+
+    # Compute burn proposal from live 7d D1 ledger
+    lg = ledger_7d if isinstance(ledger_7d, dict) else {"source": "unavailable", "jobs_count": 0, "compute_ms_total": 0.0}
+    jobs_7d = int(lg.get("jobs_count") or 0)
+    ms_7d = float(lg.get("compute_ms_total") or 0.0)
+    if ms_7d <= 0 and jobs_7d > 0:
+        ms_7d = jobs_7d * 8000.0
+    proj_mo = round(((ms_7d / 1000.0) * 0.0005) * (30.0 / 7.0), 3)
+    burn_pct = round((proj_mo / monthly_cap) * 100.0, 1) if monthly_cap > 0 else 0.0
+
+    proposals = [
+        {"key": "radar.p1_min_score", "current": cur_p1, "proposed": prop_p1, "action": "ADJUST" if prop_p1 != cur_p1 else "HOLD", "reason": r_p1},
+        {"key": "radar.max_bids_cap", "current": cur_bids, "proposed": prop_bids, "action": "ADJUST" if prop_bids != cur_bids else "HOLD", "reason": r_bids},
+    ]
+    if lg.get("source") == "d1_ledger" and proj_mo > monthly_cap * 0.70:
+        prop_ip = _clamp_int_step(cur_ip, max(1, cur_ip - 1), b_ip[0], b_ip[1], cap)
+        prop_l15 = _clamp_int_step(cur_l15, int(cur_l15 * 0.8), b_l15[0], b_l15[1], cap)
+        proposals.append({"key": "compute_budget.self_check_ip_daily_limit", "current": cur_ip, "proposed": prop_ip, "action": "ADJUST" if prop_ip != cur_ip else "HOLD", "reason": f"proj_burn={burn_pct}% > 70% cap"})
+        proposals.append({"key": "radar.l15_max_fetches_per_run", "current": cur_l15, "proposed": prop_l15, "action": "ADJUST" if prop_l15 != cur_l15 else "HOLD", "reason": f"proj_burn={burn_pct}% > 70% cap"})
+    else:
+        ip_reason = f"ledger={lg.get('source', 'unavailable')}, proj_burn=${proj_mo:.3f}/mo ({burn_pct}%)"
+        proposals.append({"key": "compute_budget.self_check_ip_daily_limit", "current": cur_ip, "proposed": cur_ip, "action": "HOLD", "reason": ip_reason})
+
+    prune_candidates = sorted({
+        str(src) for src, rec in (prev_health or {}).items()
+        if isinstance(rec, dict) and int(rec.get("consecutive_failures") or 0) >= 5
+    })
+    low_snr_sources = sorted({
+        str(h["source"]) for h in source_health
+        if h.get("ok") and int(h.get("fetched_count") or 0) >= 5 and float(h.get("snr_pct") or 0.0) < 15.0
+    })
+    sets = [f"--set {p['key']}={p['proposed']}" for p in proposals if p["action"] == "ADJUST"]
+    apply_hint = f"python tune_policy.py apply {' '.join(sets)} --sync-edge --dry-run" if sets else ""
+    return {
+        "mode": "read_only_shadow",
+        "ledger_source": str(lg.get("source") or "unavailable"),
+        "metrics": {
+            "p01_all": p01_all,
+            "p01_leads": len(p01_leads),
+            "l15_verified_keep": l15_keep,
+            "l15_verified_total": l15_tot,
+            "l15_snr_pct": l15_snr,
+            "direct_channel_leads": direct_leads,
+            "direct_channel_pct": direct_pct,
+            "feedback_won": fb_won,
+            "feedback_contacted": fb_contacted,
+            "feedback_dismissed": fb_dismissed,
+            "jobs_7d": jobs_7d,
+            "projected_monthly_usd": proj_mo,
+            "burn_pct_of_cap": burn_pct,
+        },
+        "proposals": proposals,
+        "prune_candidates": prune_candidates,
+        "low_snr_sources": low_snr_sources,
+        "apply_hint": apply_hint,
+    }
+
+
 def fetch_remote_radar_bundle(
     edge_url: str,
     bridge_token: str,
@@ -335,6 +501,27 @@ def render_summary_md(report: dict[str, Any], cfg: dict[str, Any] | None = None)
     else:
         for s in tactical:
             lines.append(f"- Verify `{s['signal_type']}` `[{s['score']}]` **{s['source']}**: {s['title']} — {s['url']}")
+
+    dpc = report.get("daily_policy_card")
+    if isinstance(dpc, dict) and dpc.get("proposals"):
+        m = dpc.get("metrics") or {}
+        l15_txt = f"{m.get('l15_verified_keep', 0)}/{m.get('l15_verified_total', 0)} ({m.get('l15_snr_pct')}%)" if m.get("l15_snr_pct") is not None else "unverified"
+        lines += [
+            "",
+            "## Daily Shadow Policy & Prune Card (Read-Only)",
+            f"- Ledger (`{dpc.get('ledger_source', 'unavailable')}`): `jobs_7d={m.get('jobs_7d', 0)}` | proj_monthly=`${float(m.get('projected_monthly_usd') or 0):.3f}` (`{m.get('burn_pct_of_cap', 0)}%` of cap)",
+            f"- Funnel Quality: `l15_verified={l15_txt}` | `direct_channel={m.get('direct_channel_leads', 0)}/{m.get('p01_leads', 0)}` (`{m.get('direct_channel_pct')}%`) | `feedback=W:{m.get('feedback_won', 0)}/C:{m.get('feedback_contacted', 0)}/D:{m.get('feedback_dismissed', 0)}`",
+            f"- Prune candidates (`>=5` fails): `{', '.join(dpc.get('prune_candidates') or []) or 'none'}` | Low-SNR (`<15%`): `{', '.join(dpc.get('low_snr_sources') or []) or 'none'}`",
+            "",
+            "| Knob | Current | Proposed | Action | Reason |",
+            "| --- | ---: | ---: | --- | --- |",
+        ]
+        for p in dpc["proposals"]:
+            lines.append(f"| `{p['key']}` | `{p['current']}` | `{p['proposed']}` | **{p['action']}** | {redact_pii(str(p.get('reason') or ''))} |")
+        if dpc.get("apply_hint"):
+            lines.append(f"- Local apply (dry-run first): `{dpc['apply_hint']}`")
+        else:
+            lines.append("- Action: **All knobs HOLD — zero intervention required.**")
 
     l3 = esc_plan.get("l3_triggers") or {}
     v_counts = Counter(s["vertical"] for s in report["signals"])
