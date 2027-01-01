@@ -65,12 +65,23 @@ SOURCE_DEFAULT_CHANNEL: dict[str, str] = {
     "remoteok": "job_apply",
     "weworkremotely": "job_apply",
     "wordpress_jobs": "job_apply",
+    "n8n_community_jobs": "dm",
+    "make_community_hire_help": "reply_or_dm",
     "la_county_open_bids": "tender_portal",
     "eib_procurements": "tender_portal",
     "uk_contracts_finder_ocds": "tender_portal",
     "uk_find_a_tender_ocds": "tender_portal",
     "nyc_city_record_socrata": "tender_portal",
 }
+
+CHANNEL_ALIAS_MAP: dict[str, str] = {
+    "forum_dm": "dm",
+}
+
+
+def _normalize_channel_name(raw: str) -> str:
+    ch = str(raw or "web").strip().lower()
+    return CHANNEL_ALIAS_MAP.get(ch, ch)
 
 
 def discourse_json_url(raw_url: str, allowed_hosts: set[str]) -> tuple[str, str] | None:
@@ -252,14 +263,8 @@ def enrich_signals_l15(
             out.append(updated)
             continue
 
-        # KEEP: prioritize direct email/form outreach over gated forum DMs
+        # KEEP: defer channel gating/boosting to apply_channel_gate_and_boost (single source of truth)
         new_score = int(sig.get("score") or 0)
-        if res["has_email"] or res["has_form"]:
-            boost = 5
-            new_score = min(100, new_score + boost)
-            bd = dict(meta.get("score_breakdown") or {}) if isinstance(meta.get("score_breakdown"), dict) else {}
-            bd["actionability"] = int(bd.get("actionability") or 0) + boost
-            meta["score_breakdown"] = bd
         updated["score"] = new_score
         updated["tier"] = "P0" if new_score >= p0_min else ("P1" if new_score >= p1_min else "P2")
         updated["route"] = route_for_tier(updated["tier"])
@@ -292,6 +297,96 @@ def annotate_contact_channel(signals: list[dict[str, Any]]) -> list[dict[str, An
     return out
 
 
+def apply_channel_gate_and_boost(
+    signals: list[dict[str, Any]],
+    cfg: dict[str, Any] | None = None,
+    *,
+    now_dt: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Gate-Then-Score: enforce reachability gates before applying high-conversion channel boosts."""
+    now_ref = now_dt or datetime.now(timezone.utc)
+    cfg_d = cfg or {}
+    th = cfg_d.get("thresholds") or {}
+    p0_min = int(th.get("p0_min_score", 85))
+    p1_min = int(th.get("p1_min_score", 65))
+    cp = cfg_d.get("channel_policy") if isinstance(cfg_d.get("channel_policy"), dict) else {}
+
+    raw_blocked = cp.get("blocked_channels") if "blocked_channels" in cp else ["dm"]
+    blocked_channels = {_normalize_channel_name(c) for c in (raw_blocked or []) if str(c).strip()}
+    blocked_penalty = min(0, int(cp.get("blocked_penalty", -10)))
+    blocked_tier_cap = str(cp.get("blocked_tier_cap") or "P1").strip().upper()
+    if blocked_tier_cap not in ("P1", "P2"):
+        blocked_tier_cap = "P1"
+
+    email_bonus = max(0, int(cp.get("email_bonus", 8)))
+    form_bonus = max(0, int(cp.get("form_bonus", 6)))
+    early_bid_bonus = max(0, int(cp.get("early_bid_bonus", 5)))
+    early_bid_max = max(0, int(cp.get("early_bid_max_count", 3)))
+    unlocked_fresh_h = max(0.0, float(cp.get("unlocked_forum_fresh_hours", 12)))
+    unlocked_fresh_bonus = max(0, int(cp.get("unlocked_forum_fresh_bonus", 4)))
+
+    out: list[dict[str, Any]] = []
+    for sig in signals:
+        if sig.get("signal_type") != "lead":
+            out.append(sig)
+            continue
+
+        meta = dict(sig.get("meta") or {}) if isinstance(sig.get("meta"), dict) else {}
+        l15 = meta.get("l15") if isinstance(meta.get("l15"), dict) else {}
+        is_soft_p2 = l15.get("verdict") == "SOFT_P2"
+        ch = _normalize_channel_name(str(meta.get("contact_channel") or "web"))
+        meta["contact_channel"] = ch
+
+        base_score = int(sig.get("score") or 0)
+        bd = dict(meta.get("score_breakdown") or {}) if isinstance(meta.get("score_breakdown"), dict) else {}
+
+        if ch in blocked_channels:
+            new_score = max(0, min(100, base_score + blocked_penalty))
+            bd["channel_gate"] = blocked_penalty
+            meta["channel_gate"] = f"BLOCKED_CAP_{blocked_tier_cap}"
+            tier = "P0" if new_score >= p0_min else ("P1" if new_score >= p1_min else "P2")
+            if tier == "P0" and blocked_tier_cap == "P1":
+                tier = "P1"
+            elif blocked_tier_cap == "P2":
+                tier = "P2"
+        else:
+            meta["channel_gate"] = "OPEN"
+            delta = 0
+            if ch == "email":
+                # Avoid double-counting scoring.py's inline_email_detected actionability (+3)
+                prior_act = max(0, int(bd.get("actionability") or 0))
+                delta = max(0, email_bonus - prior_act)
+            elif ch == "form":
+                delta = form_bonus
+            elif ch == "marketplace_bid" and 0 <= int(sig.get("bid_count") or 0) <= early_bid_max:
+                delta = early_bid_bonus
+            elif ch in ("dm", "reply_or_dm") and unlocked_fresh_bonus > 0:
+                age_h: float | None = None
+                pub_dt = parse_iso_utc(str(sig.get("published_at") or ""))
+                if pub_dt is not None:
+                    age_h = max(0.0, (now_ref - pub_dt).total_seconds() / 3600.0)
+                elif isinstance(l15.get("age_days"), (int, float)):
+                    age_h = max(0.0, float(l15["age_days"]) * 24.0)
+                if age_h is not None and age_h <= unlocked_fresh_h:
+                    delta = unlocked_fresh_bonus
+            if delta > 0:
+                bd["channel_boost"] = delta
+            new_score = max(0, min(100, base_score + delta))
+            tier = "P0" if new_score >= p0_min else ("P1" if new_score >= p1_min else "P2")
+
+        if is_soft_p2:
+            tier = "P2"
+            new_score = min(new_score, max(0, p1_min - 1))
+
+        meta["score_breakdown"] = bd
+        updated = {**sig, "score": new_score, "tier": tier, "route": route_for_tier(tier), "meta": meta}
+        out.append(updated)
+
+    tier_rank = {"P0": 3, "P1": 2, "P2": 1}
+    out.sort(key=lambda r: (tier_rank.get(r["tier"], 0), r["score"], -r["bid_count"], r["budget_max"]), reverse=True)
+    return out
+
+
 def run_enrichment_pipeline(
     signals: list[dict[str, Any]],
     cfg: dict[str, Any],
@@ -300,7 +395,7 @@ def run_enrichment_pipeline(
     fetcher=None,
     now_dt: datetime | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, int], Counter[str]]:
-    """Run all configured enrichment stages in sequence (L1.5 Discourse -> universal channel tag)."""
+    """Run all configured enrichment stages in sequence (L1.5 Discourse -> channel tag -> Gate-Then-Score)."""
     if enable_l15:
         enriched, l15_stats, l15_filtered = enrich_signals_l15(signals, cfg, fetcher=fetcher, now_dt=now_dt)
     else:
@@ -308,6 +403,7 @@ def run_enrichment_pipeline(
         l15_stats = {"enriched": 0, "dropped": 0, "soft_p2": 0, "errors": 0}
         l15_filtered = Counter()
     enriched = annotate_contact_channel(enriched)
+    enriched = apply_channel_gate_and_boost(enriched, cfg, now_dt=now_dt)
     return enriched, l15_stats, l15_filtered
 
 

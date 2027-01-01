@@ -25,6 +25,7 @@ from radar_core import RADAR_CORE_VERSION
 from radar_core.enrichment import (
     analyze_discourse_l15,
     annotate_contact_channel,
+    apply_channel_gate_and_boost,
     build_escalation_plan,
     discourse_json_url,
     enrich_signals_l15,
@@ -379,12 +380,36 @@ def _run_self_test() -> int:
     assert l15_st["dropped"] == 5 and l15_st["soft_p2"] == 2 and l15_st["enriched"] == 11
     assert sum(l15_filt.values()) == 5
     for gid in ("336010", "340912", "341078"):
-        assert by_id[gid]["tier"] == "P1" and by_id[gid]["meta"]["l15"]["verdict"] == "KEEP"
-    assert by_id["336010"]["meta"]["l15"]["contact_channel"] == "dm"
-    assert by_id["341358"]["meta"]["l15"]["has_email"] is True and by_id["341358"]["score"] == 72
+        assert by_id[gid]["meta"]["l15"]["verdict"] == "KEEP"
+        assert by_id[gid]["meta"]["channel_gate"] == "BLOCKED_CAP_P1"
+    assert by_id["336010"]["meta"]["l15"]["contact_channel"] == "dm" and by_id["336010"]["score"] == 64
+    assert by_id["340912"]["tier"] == "P1" and by_id["340912"]["score"] == 67
+    assert by_id["341358"]["meta"]["l15"]["has_email"] is True and by_id["341358"]["score"] == 75 and by_id["341358"]["meta"]["channel_gate"] == "OPEN"
     for sid in ("124428", "340599"):
         assert by_id[sid]["tier"] == "P2" and by_id[sid]["score"] < 65 and "geo_lock" in by_id[sid]["meta"]["l15"]["soft_reasons"]
     assert "botproof@muse.ai" not in json.dumps(enriched)
+
+    # 7b. Gate-Then-Score high-conversion contract (blocked DM capped at P1; unlocked <12h DM boosted; direct email/form & early bid boosted)
+    gts_inputs = annotate_contact_channel([
+        {"signal_type": "lead", "source": "n8n_community_jobs", "vertical": "b2bops", "title": "High budget n8n", "url": "https://community.n8n.io/t/hb/901", "score": 95, "tier": "P0", "bid_count": 0, "budget_max": 500, "published_at": recent_iso, "meta": {}},
+        {"signal_type": "lead", "source": "custom_rss", "vertical": "b2bops", "title": "Direct email lead", "url": "https://acme.com/j1", "score": 78, "tier": "P1", "bid_count": 0, "budget_max": 500, "published_at": recent_iso, "meta": {"inline_email_detected": True, "score_breakdown": {"actionability": 3}}},
+        {"signal_type": "lead", "source": "custom_rss", "vertical": "b2bops", "title": "Direct form lead", "url": "https://forms.gle/abc123", "score": 79, "tier": "P1", "bid_count": 0, "budget_max": 400, "published_at": recent_iso, "meta": {}},
+        {"signal_type": "lead", "source": "freelancer", "vertical": "a11y", "title": "Early bid PDF UA", "url": "https://freelancer.com/p/1", "score": 80, "tier": "P1", "bid_count": 2, "budget_max": 600, "published_at": recent_iso, "meta": {}},
+        {"signal_type": "lead", "source": "freelancer", "vertical": "a11y", "title": "Late bid PDF UA", "url": "https://freelancer.com/p/2", "score": 80, "tier": "P1", "bid_count": 6, "budget_max": 600, "published_at": recent_iso, "meta": {}},
+    ])
+    gts_blocked = {s["url"]: s for s in apply_channel_gate_and_boost(gts_inputs, cfg, now_dt=now_fixed)}
+    assert gts_blocked["https://community.n8n.io/t/hb/901"]["tier"] == "P1" and gts_blocked["https://community.n8n.io/t/hb/901"]["score"] == 85
+    assert gts_blocked["https://community.n8n.io/t/hb/901"]["route"] == "daily_digest"
+    assert gts_blocked["https://acme.com/j1"]["score"] == 83 and gts_blocked["https://acme.com/j1"]["meta"]["score_breakdown"]["channel_boost"] == 5
+    assert gts_blocked["https://forms.gle/abc123"]["score"] == 85 and gts_blocked["https://forms.gle/abc123"]["tier"] == "P0"
+    assert gts_blocked["https://freelancer.com/p/1"]["score"] == 85 and gts_blocked["https://freelancer.com/p/1"]["tier"] == "P0"
+    assert gts_blocked["https://freelancer.com/p/2"]["score"] == 80 and gts_blocked["https://freelancer.com/p/2"]["tier"] == "P1"
+
+    unlocked_cfg = json.loads(json.dumps(cfg))
+    unlocked_cfg.setdefault("channel_policy", {})["blocked_channels"] = []
+    gts_open = {s["url"]: s for s in apply_channel_gate_and_boost(gts_inputs, unlocked_cfg, now_dt=now_fixed)}
+    assert gts_open["https://community.n8n.io/t/hb/901"]["tier"] == "P0" and gts_open["https://community.n8n.io/t/hb/901"]["score"] == 99
+    assert gts_open["https://community.n8n.io/t/hb/901"]["meta"]["score_breakdown"]["channel_boost"] == 4
 
     # 8. v3 Modular tests: Circuit Breaker (OPEN skip + HALF_OPEN recovery), Incremental Cursor, Cross-Source Dedup & Push Envelope
     prev_health = {

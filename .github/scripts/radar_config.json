@@ -739,6 +739,19 @@
     "max_age_days_soft": 30,
     "max_age_days_drop": 90
   },
+  "channel_policy": {
+    "blocked_channels": [
+      "dm"
+    ],
+    "blocked_penalty": -10,
+    "blocked_tier_cap": "P1",
+    "email_bonus": 8,
+    "form_bonus": 6,
+    "early_bid_bonus": 5,
+    "early_bid_max_count": 3,
+    "unlocked_forum_fresh_hours": 12,
+    "unlocked_forum_fresh_bonus": 4
+  },
   "escalation": {
     "tactical_min_score": 80,
     "tactical_max_items": 5,
