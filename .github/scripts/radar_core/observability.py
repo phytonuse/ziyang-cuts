@@ -225,7 +225,8 @@ def build_daily_policy_and_prune_card(
     b_ip = bounds.get("compute_budget.self_check_ip_daily_limit", [1, 10])
     b_l15 = bounds.get("radar.l15_max_fetches_per_run", [10, 60])
 
-    prop_p1 = _clamp_int_step(cur_p1, t_p1, b_p1[0], b_p1[1], cap)
+    p0_ceil = min(int(rk.get("p0_min_score", 85)) - 1, int(rk.get("intel_p0_min_score", 92)) - 1)
+    prop_p1 = _clamp_int_step(cur_p1, t_p1, b_p1[0], min(b_p1[1], p0_ceil), cap)
     prop_bids = _clamp_int_step(cur_bids, t_bids, b_bids[0], b_bids[1], cap)
 
     # Compute burn proposal from live 7d D1 ledger
